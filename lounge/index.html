@@ -52,6 +52,12 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 #chatIn::placeholder{color:rgba(255,255,255,.45)}
 #chatIn:focus{outline:none;border-color:var(--blue)}
 #sendBtn{min-width:46px;border-radius:12px}
+#ptt{min-width:52px;border-radius:14px;background:linear-gradient(180deg,#ff5a5a,#c81e2c);border:0;box-shadow:0 3px 0 #6b0b12,0 0 12px rgba(255,70,70,.4);touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+#ptt.dn{transform:translateY(2px) scale(1.08);box-shadow:0 0 0 #6b0b12,0 0 22px rgba(255,70,70,.9)}
+#rec{left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:10px 18px;border-radius:16px;background:rgba(200,30,44,.92);font:18px/1 'Lilita One',sans-serif;box-shadow:0 0 20px rgba(255,60,60,.6);pointer-events:none}
+#rec[hidden]{display:none}
+.rdot{width:12px;height:12px;border-radius:50%;background:#fff;animation:rb 1s infinite}@keyframes rb{50%{opacity:.25}}
+#log .vplay{border:0;cursor:pointer;margin-left:6px;padding:2px 10px;min-height:28px;border-radius:9px;background:rgba(255,255,255,.14);font:13px/1 'Lilita One',sans-serif;color:#fff}
 #emotes{left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));display:flex;gap:6px}
 .ebtn{border:0;cursor:pointer;min-width:58px;min-height:48px;border-radius:14px;padding:0 10px;font:15px/1 'Lilita One',sans-serif;color:#fff;background:linear-gradient(180deg,rgba(155,92,255,.9),rgba(98,40,210,.9));box-shadow:0 3px 0 #3a1690,0 0 12px rgba(155,92,255,.35)}
 .ebtn:active{transform:translateY(2px);box-shadow:0 1px 0 #3a1690}
@@ -155,7 +161,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 </div>
 <div class="ui glass" id="chat">
   <div id="log" aria-live="polite" aria-label="Chat"></div>
-  <form id="chatForm" autocomplete="off"><label for="chatIn" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Message</label><input id="chatIn" maxlength="80" placeholder="Type a message…" enterkeyhint="send"><button class="ibtn" id="sendBtn" type="submit" aria-label="Send"><svg viewBox="0 0 24 24" fill="#fff"><path d="M3 20l18-8L3 4l2 7 9 1-9 1z"/></svg></button></form>
+  <form id="chatForm" autocomplete="off"><label for="chatIn" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Message</label><input id="chatIn" maxlength="80" placeholder="Message…" enterkeyhint="send"><button class="ibtn" id="sendBtn" type="submit" aria-label="Send"><svg viewBox="0 0 24 24" fill="#fff"><path d="M3 20l18-8L3 4l2 7 9 1-9 1z"/></svg></button><button class="ibtn" id="ptt" type="button" aria-label="Hold to talk"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="#fff"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button></form>
 </div>
 <div class="ui" id="emotes">
   <button class="ebtn" data-emo="wave" type="button">Wave</button>
@@ -170,6 +176,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
   <button class="ebtn" id="dDone" type="button" style="background:linear-gradient(180deg,#7dff7a,#2fbf2c);box-shadow:0 3px 0 #156b13;color:#0b2a0a">Done</button>
 </div>
 <div class="ui glass" id="toast" role="status"></div>
+<div class="ui" id="rec" hidden><span class="rdot"></span><span id="recT">Recording… release to send</span></div>
 
 <div id="sheet" hidden><div id="panel" class="glass" role="dialog" aria-modal="true" aria-labelledby="pTitle"><div class="ph"><h2 id="pTitle"></h2><button class="xbtn" id="pClose" type="button" aria-label="Close">✕</button></div><div class="pbody" id="pBody"></div></div></div>
 
@@ -303,29 +310,45 @@ function dress(A,L){L=Object.assign({},DEF_LOOK,L||{});A.look=L;[A.torso,A.legL,
     part(l,box(.52,.26,.7,mat(SHOECOL[L.shoes]||0xf4f4f8),0,-.95,.08));part(l,box(.54,.08,.72,mat(L.shoes==='white'?0xd9dce6:0xf4f4f8),0,-1.04,.08))});
   const fm=new THREE.MeshLambertMaterial({map:faceTex(L.face,L.skin)});fm.userData.own=true;
   part(A.head,box(.9,.9,.9,[skin,skin,skin,skin,fm,skin],0,.48,0));part(A.head,box(.4,.14,.4,skin,0,-.02,0));
+  /* head is a box: x,z from -.45 to .45, y from .03 to .93. Hats are boxes too, so nothing pokes through.
+     Under a cap, beanie or bucket hat only the hair below the hat line shows. */
   const hc=mat(HAIRPAL[L.hairCol]||HAIRPAL[0]);
-  const hatOn=L.hat!=='none';
-  if(L.hair==='buzz')part(A.head,box(.94,.18,.94,hc,0,.88,0));
-  else if(L.hair==='dreads'){part(A.head,box(.96,.22,.96,hc,0,.9,0));const geo=new THREE.CylinderGeometry(.065,.06,1,6);
-    for(let i=0;i<26;i++){const a=i/26*Math.PI*2;if(Math.cos(a)>.82&&!hatOn)continue;const len=.5+((i*37)%10)/14;const d=new THREE.Mesh(geo,hc);d.scale.y=len;const r=.5;d.position.set(Math.sin(a)*r,.85-len/2+.1,Math.cos(a)*r*.95);d.rotation.set(Math.cos(a)*.25,0,-Math.sin(a)*.25);part(A.head,d)}
-    if(!hatOn)for(let i=0;i<7;i++){const d=new THREE.Mesh(geo,hc);d.scale.y=.45;d.position.set(-.36+i*.12,.98,.4);d.rotation.x=1.1;part(A.head,d)}}
-  else if(L.hair==='curls'){for(let i=0;i<22;i++){const a=i/22*Math.PI*2,r=.42+(i%3)*.06;part(A.head,sph(.19,hc,Math.sin(a)*r,.86+(i%2)*.1,Math.cos(a)*r*.9-.04,null,8))}part(A.head,sph(.36,hc,0,.98,-.02,null,10))}
-  else if(L.hair==='long'){part(A.head,box(.98,.22,.98,hc,0,.9,0));part(A.head,box(1,1.25,.32,hc,0,.25,-.38));part(A.head,box(.18,1.05,.6,hc,-.5,.32,-.08));part(A.head,box(.18,1.05,.6,hc,.5,.32,-.08));if(!hatOn)part(A.head,box(.96,.16,.2,hc,0,.84,.42))}
-  else if(L.hair==='spiky'){part(A.head,box(.96,.2,.96,hc,0,.9,0));const cg=new THREE.ConeGeometry(.15,.6,5);for(let i=0;i<16;i++){const a=i/16*Math.PI*2;const c=new THREE.Mesh(cg,hc);c.position.set(Math.sin(a)*.38,1.06,Math.cos(a)*.34);c.rotation.set(Math.cos(a)*.9,0,-Math.sin(a)*.9);part(A.head,c)}
-    for(let i=0;i<5;i++){const c=new THREE.Mesh(cg,hc);c.position.set(-.2+i*.1,1.18,-.05+(i%2)*.1);c.rotation.z=(i-2)*.25;part(A.head,c)}}
-  else if(L.hair==='puffs'){part(A.head,box(.95,.2,.95,hc,0,.9,0));part(A.head,sph(.34,hc,-.42,1.08,-.05,null,12));part(A.head,sph(.34,hc,.42,1.08,-.05,null,12))}
-  const hcm=mat(PAL[L.hatCol]||PAL[3]);
-  if(L.hat==='cap'){const d=sph(.5,hcm,0,.9,0,null,16);d.scale.set(1,.55,1);part(A.head,d);part(A.head,box(.86,.06,.5,hcm,0,.9,.62));
-    const em=ctex(64,64,(x)=>{x.fillStyle='#fff';x.font='bold 46px sans-serif';x.textAlign='center';x.fillText('★',32,48)});const e=new THREE.Mesh(new THREE.PlaneGeometry(.32,.32),new THREE.MeshBasicMaterial({map:em,transparent:true}));e.material.userData.own=true;e.position.set(0,1.04,.47);e.rotation.x=-.35;part(A.head,e)}
-  else if(L.hat==='beanie'){part(A.head,cyl(.5,.5,.42,hcm,0,1,0));part(A.head,cyl(.52,.52,.16,mat(0xf4f4f8),0,.84,0));part(A.head,sph(.13,mat(0xf4f4f8),0,1.25,0,null,8))}
-  else if(L.hat==='bucket'){part(A.head,cyl(.42,.5,.36,hcm,0,1.04,0));part(A.head,cyl(.72,.72,.05,hcm,0,.88,0,null,20))}
-  else if(L.hat==='crown'){const gm=new THREE.MeshStandardMaterial({color:0xffc21f,metalness:.8,roughness:.25,emissive:0x5a3c00});part(A.head,cyl(.42,.42,.2,gm,0,1.02,0));const cg=new THREE.ConeGeometry(.09,.26,5);for(let i=0;i<6;i++){const a=i/6*Math.PI*2;const c=new THREE.Mesh(cg,gm);c.position.set(Math.sin(a)*.38,1.24,Math.cos(a)*.38);part(A.head,c)}}
+  const hatOn=['cap','beanie','bucket'].includes(L.hat);
+  const H=A.head;let hairTop=.99;
+  if(L.hair==='buzz'){part(H,box(.95,.14,.95,hc,0,.93,0));part(H,box(.95,.5,.06,hc,0,.68,-.46));[-1,1].forEach(k=>part(H,box(.06,.36,.5,hc,k*.46,.75,-.18)))}
+  else if(L.hair==='dreads'){hairTop=1.03;part(H,box(.97,.18,.97,hc,0,.94,0));part(H,box(.97,.32,.08,hc,0,.78,-.47));const geo=new THREE.CylinderGeometry(.062,.055,1,6);
+    const strand=(x,z,len)=>{const d=new THREE.Mesh(geo,hc);d.scale.y=len;d.position.set(x,.92-len/2,z);part(H,d)};
+    for(let i=0;i<5;i++){const z=-.42+i*.14,len=i>3?.38:.6+((i*37)%5)/10;strand(-.51,z,len);strand(.51,z,len)}   // sides, shorter near the face
+    for(let i=0;i<7;i++)strand(-.39+i*.13,-.52,.75+((i*53)%5)/12);                                          // back
+    if(!hatOn)for(let i=0;i<6;i++){const d=new THREE.Mesh(geo,hc);d.scale.y=.3;d.position.set(-.3+i*.12,.96,.42);d.rotation.x=1.25;part(H,d)}}   // little bangs that stay above the eyes
+  else if(L.hair==='curls'){if(hatOn){for(let i=0;i<14;i++){const a=Math.PI*.3+i/13*Math.PI*1.4;part(H,sph(.15,hc,Math.sin(a)*.5,.74+(i%2)*.06,Math.cos(a)*.5,null,8))}}
+    else{hairTop=1.24;part(H,box(.95,.14,.95,hc,0,.93,0));for(let i=0;i<20;i++){const a=i/20*Math.PI*2,r=.44+(i%3)*.04;part(H,sph(.18,hc,Math.sin(a)*r,.9+(i%2)*.1,Math.cos(a)*r*.92-.03,null,8))}
+      part(H,sph(.38,hc,0,1.02,-.03,null,10));for(let i=0;i<8;i++){const a=Math.PI*.35+i/7*Math.PI*1.3;part(H,sph(.15,hc,Math.sin(a)*.5,.7,Math.cos(a)*.5,null,8))}}}
+  else if(L.hair==='long'){hairTop=1.01;part(H,box(.98,.18,.98,hc,0,.93,0));part(H,box(1,1.25,.3,hc,0,.28,-.38));part(H,box(.16,1.05,.62,hc,-.5,.36,-.08));part(H,box(.16,1.05,.62,hc,.5,.36,-.08));if(!hatOn)part(H,box(.98,.16,.18,hc,0,.84,.42))}
+  else if(L.hair==='spiky'){const cg=new THREE.ConeGeometry(.15,.6,5);
+    if(hatOn){part(H,box(.95,.42,.06,hc,0,.7,-.46));[-1,1].forEach(k=>part(H,box(.06,.3,.42,hc,k*.46,.76,-.22)));for(let i=0;i<4;i++){const c=new THREE.Mesh(cg,hc);c.scale.setScalar(.7);c.position.set(-.3+i*.2,.72,-.6);c.rotation.x=-2.1;part(H,c)}}
+    else{hairTop=1.42;part(H,box(.96,.2,.96,hc,0,.92,0));for(let i=0;i<14;i++){const a=i/14*Math.PI*2;const c=new THREE.Mesh(cg,hc);c.position.set(Math.sin(a)*.36,1.08,Math.cos(a)*.34);c.rotation.set(Math.cos(a)*.85,0,-Math.sin(a)*.85);part(H,c)}
+      for(let i=0;i<5;i++){const c=new THREE.Mesh(cg,hc);c.position.set(-.2+i*.1,1.18,-.05+(i%2)*.1);c.rotation.z=(i-2)*.25;part(H,c)}}}
+  else if(L.hair==='puffs'){part(H,box(.95,.16,.95,hc,0,.92,0));
+    if(hatOn){part(H,sph(.23,hc,-.42,.7,-.48,null,12));part(H,sph(.23,hc,.42,.7,-.48,null,12))}   // low puffs at the back under a hat
+    else{hairTop=1.36;part(H,sph(.33,hc,-.38,1.12,-.06,null,12));part(H,sph(.33,hc,.38,1.12,-.06,null,12))}}
+  const hcm=mat(PAL[L.hatCol]||PAL[3]);let hatTop=0;
+  if(L.hat==='cap'){hatTop=1.27;part(H,box(1,.3,1,hcm,0,1.07,0));part(H,box(.84,.08,.84,hcm,0,1.24,0));part(H,box(.92,.06,.48,hcm,0,.95,.7));part(H,box(.12,.1,.12,mat(0xf4f4f8),0,1.29,0));
+    const em=ctex(64,64,(x)=>{x.fillStyle='#fff';x.font='bold 46px sans-serif';x.textAlign='center';x.fillText('★',32,48)});const e=new THREE.Mesh(new THREE.PlaneGeometry(.3,.3),new THREE.MeshBasicMaterial({map:em,transparent:true}));e.material.userData.own=true;e.position.set(0,1.08,.505);part(H,e)}
+  else if(L.hat==='beanie'){hatTop=1.42;part(H,box(1,.44,1,hcm,0,1.04,0));part(H,box(.86,.08,.86,hcm,0,1.29,0));part(H,box(1.04,.17,1.04,mat(0xf4f4f8),0,.86,0));part(H,sph(.14,mat(0xf4f4f8),0,1.4,0,null,8))}
+  else if(L.hat==='bucket'){hatTop=1.3;part(H,box(.96,.36,.96,hcm,0,1.11,0));part(H,box(1.38,.05,1.38,hcm,0,.94,0));part(H,box(.98,.06,.98,mat(0x15131c),0,1,0))}
+  else if(L.hat==='crown'){const y={spiky:.98,curls:1.06,puffs:.98}[L.hair]||hairTop+.02;hatTop=y+.36;const gm=new THREE.MeshStandardMaterial({color:0xffc21f,metalness:.8,roughness:.25,emissive:0x5a3c00});
+    [[0,.48,1.02,.08],[0,-.48,1.02,.08],[.48,0,.08,1.02],[-.48,0,.08,1.02]].forEach(([x,z,w,d])=>part(H,box(w,.2,d,gm,x,y+.1,z)));
+    const cg=new THREE.ConeGeometry(.08,.26,4);[[-.48,-.48],[.48,-.48],[-.48,.48],[.48,.48],[0,.48],[0,-.48],[.48,0],[-.48,0]].forEach(([x,z])=>{const c=new THREE.Mesh(cg,gm);c.position.set(x,y+.32,z);c.rotation.y=Math.PI/4;part(H,c)});
+    [[0,.53],[.53,0],[-.53,0]].forEach(([x,z],i)=>part(H,box(.1,.1,.03,glow([0xff3ea5,0x2fb8ff,0x6dff6a][i]),x,y+.1,z)))}
+  A.topY=Math.max(hairTop,hatTop||0);
   const acc=L.acc||[];
-  if(acc.includes('chain')||acc.includes('gold')){const gold=acc.includes('gold');const cm=new THREE.MeshStandardMaterial({color:gold?0xffc21f:0xdfe4ee,metalness:.9,roughness:.25,emissive:gold?0x3a2600:0x1a1a1a});
-    const t=new THREE.Mesh(new THREE.TorusGeometry(.34,.035,6,24,Math.PI),cm);t.rotation.z=Math.PI;t.position.set(0,.98,.3);t.rotation.x=-.12;part(A.torso,t);part(A.torso,box(.16,.2,.05,cm,0,.56,.32))}
+  if(acc.includes('phones')){const pm=mat(0xff6fb8),dark=mat(0x2a2338);const top=Math.max(hatOn||L.hat==='crown'?hatTop:hairTop,1)+.05,hw=.6,cy=.5,hh=top-cy;
+    const pts=[];for(let i=0;i<=16;i++){const t=i/16*Math.PI;pts.push(new THREE.Vector3(Math.cos(t)*hw,cy+Math.sin(t)*hh,0))}
+    part(H,new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),32,.055,6,false),pm));
+    [-1,1].forEach(k=>{part(H,box(.16,.4,.4,pm,k*.55,cy,0));part(H,box(.05,.3,.3,dark,k*.465,cy,0));part(H,box(.04,.18,.18,glow(0x2fb8ff),k*.635,cy,0))})}
   if(acc.includes('shades'))[-.2,.2].forEach(x=>{part(A.head,box(.3,.16,.05,mat(0x0a0a10),x,.58,.47))}),part(A.head,box(.9,.05,.04,mat(0x0a0a10),0,.62,.47));
   if(acc.includes('mask'))part(A.head,box(.92,.36,.06,mat(0x15131c),0,.28,.46));
-  if(acc.includes('phones')){const pm=mat(0xff6fb8);const band=new THREE.Mesh(new THREE.TorusGeometry(.52,.06,6,20,Math.PI),pm);band.position.y=.62;part(A.head,band);[-.5,.5].forEach(x=>{const c=cyl(.2,.2,.14,pm,x,.5,0);c.rotation.z=Math.PI/2;part(A.head,c)})}
   if(acc.includes('wings')){const wm=new THREE.MeshBasicMaterial({color:0x2fd3ff,transparent:true,opacity:.55,side:THREE.DoubleSide});[-1,1].forEach(k=>{const w=new THREE.Mesh(new THREE.CircleGeometry(.75,3),wm);w.position.set(k*.55,.8,-.4);w.rotation.set(0,k*.5,k*.6);part(A.torso,w)})}
   return A}
 function animate(A,dt,t){A.at+=dt;const a=A.anim,s=A.at;const L=A.legL,R=A.legR,AL=A.armL,AR=A.armR;
@@ -342,6 +365,7 @@ function animate(A,dt,t){A.at+=dt;const a=A.anim,s=A.at;const L=A.legL,R=A.legR,
   if(A.seat&&a!=='sit'){lx=rx=-1.45;hipY=.72}
   const k=Math.min(1,dt*14),lerp=(o,p,v)=>{o[p]+=(v-o[p])*k};
   lerp(A.hip.position,'y',hipY);lerp(L.rotation,'x',lx);lerp(R.rotation,'x',rx);lerp(AL.rotation,'x',alx);lerp(AR.rotation,'x',arx);lerp(AL.rotation,'z',alz);lerp(AR.rotation,'z',arz);
+  if(A.talkT>0)hx+=Math.sin(s*14)*.06+Math.sin(s*5)*.04;
   lerp(A.head.rotation,'x',hx);lerp(A.head.rotation,'y',hy);lerp(A.torso.rotation,'x',ty);lerp(A.torso.rotation,'z',tz);
   A.g.position.set(A.x,0,A.z);A.g.rotation.y=A.yaw+(a.startsWith('dance')?body:0)}
 
@@ -499,7 +523,7 @@ function collide(p,area){for(const o of OBST){if(o.area!==area)continue;const cx
    ========================================================================================= */
 const PEOPLE=new Map();const NCOL=['#2fb8ff','#ff3ea5','#6dff6a','#ffd23f','#9b5cff','#ff7a1a','#2fd3ff','#ff6b6b'];
 const colorFor=id=>{let h=0;for(const c of String(id))h=(h*31+c.charCodeAt(0))>>>0;return NCOL[h%NCOL.length]};
-function addPerson(id,name,look,kind){const A=makeAvatar(look);A.id=id;A.name=name;A.kind=kind;A.col=colorFor(id);A.area='lounge';A.path=[];A.seat=null;A.say='';A.sayT=0;A.emT=0;scene.add(A.g);
+function addPerson(id,name,look,kind){const A=makeAvatar(look);A.talkT=0;A.id=id;A.name=name;A.kind=kind;A.col=colorFor(id);A.area='lounge';A.path=[];A.seat=null;A.say='';A.sayT=0;A.emT=0;scene.add(A.g);
   A.bub=document.createElement('div');A.bub.className='bub';A.bub.style.setProperty('--c',A.col);A.bub.hidden=true;$('bubbles').append(A.bub);
   A.tag=document.createElement('div');A.tag.className='tag';A.tag.innerHTML=kind==='me'?'':esc(name)+(kind==='bot'?'<i>REGULAR</i>':'');A.tag.hidden=kind==='me';$('bubbles').append(A.tag);PEOPLE.set(id,A);return A}
 function removePerson(id){const A=PEOPLE.get(id);if(!A)return;if(A.seat)A.seat.who=null;scene.remove(A.g);A.bub.remove();A.tag.remove();PEOPLE.delete(id)}
@@ -512,7 +536,7 @@ function stepPerson(A,dt){if(A.path.length){const[tx,tz]=A.path[0],dx=tx-A.x,dz=
     if(d<=sp){A.x=tx;A.z=tz;A.path.shift();if(!A.path.length){A.anim='idle';if(A.then){const f=A.then;A.then=null;f()}}}else{A.x+=dx/d*sp;A.z+=dz/d*sp;A.yaw=turnTo(A.yaw,Math.atan2(dx,dz),dt*12);A.anim='walk'}
     const p={x:A.x,z:A.z};collide(p,A.area);A.x=p.x;A.z=p.z}
   if(A.emT>0){A.emT-=dt;if(A.emT<=0&&A.anim!=='sit'&&A.anim!=='walk'){A.anim=A.seat?'sit':'idle';A.at=0}}
-  A.sayT=Math.max(0,A.sayT-dt)}
+  A.sayT=Math.max(0,A.sayT-dt);if(A.talkT>0&&A.talkT<90)A.talkT=Math.max(0,A.talkT-dt)}
 const turnTo=(a,b,k)=>{let d=Math.atan2(Math.sin(b-a),Math.cos(b-a));return a+d*Math.min(1,k)};
 function emote(A,e,net=true){if(A.anim==='walk')return;const sitting=A.anim==='sit';if(sitting&&e!=='wave'&&e!=='laugh'&&e!=='cheer'){stand(A)}
   if(e==='dance'){A.danceN=((A.danceN||0)%3)+1;A.anim='dance'+A.danceN;A.emT=9}else{A.anim=e;A.emT=e==='wave'?2.4:3}A.at=0;
@@ -637,6 +661,51 @@ $('chatTog').onclick=()=>{const c=$('chat');c.classList.toggle('min');$('chatTog
 document.querySelectorAll('[data-emo]').forEach(b=>b.onclick=()=>{if(ME){if(ME.anim==='walk'){ME.path=[];ME.anim='idle'}emote(ME,b.dataset.emo)}});
 
 /* =========================================================================================
+   HOLD TO TALK: record a clip while the mic key is held, send it to the crew on release
+   ========================================================================================= */
+const TX={on:false,want:false,rec:null,stream:null,chunks:[],t0:0,mime:''},VOICES=new Map();
+function pickMime(){if(!window.MediaRecorder)return null;for(const m of['audio/mp4','audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus'])try{if(MediaRecorder.isTypeSupported(m))return m}catch(_){}return''}
+function duck(){if(musicNode&&AC)musicNode.gain.setTargetAtTime(TX.on||RX.on?.008:(!$('arcade').hidden?.012:.05),AC.currentTime,.1)}
+function recUI(on,text){$('rec').hidden=!on;if(text)$('recT').textContent=text;$('ptt').classList.toggle('dn',on)}
+async function txStart(){if(TX.on||!ME)return;audio();const mime=pickMime();if(mime===null||!navigator.mediaDevices){toast('This browser can\'t record voice');return}
+  TX.on=true;TX.want=true;recUI(true,'Connecting the mic…');
+  try{if(!TX.stream||!TX.stream.active)TX.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}
+  catch(_){TX.on=false;recUI(false);toast('Microphone blocked: allow it in your browser settings');return}
+  if(!TX.want){TX.on=false;recUI(false);return}
+  RX.stop();tone(1200,.05,.05,'square');tone(1600,.06,.05,'square',.07);duck();
+  TX.chunks=[];TX.mime=mime;try{TX.rec=new MediaRecorder(TX.stream,mime?{mimeType:mime,audioBitsPerSecond:32000}:undefined)}catch(_){TX.rec=new MediaRecorder(TX.stream)}
+  TX.rec.ondataavailable=e=>{if(e.data&&e.data.size)TX.chunks.push(e.data)};TX.rec.onstop=txDone;TX.rec.start();TX.t0=performance.now();
+  recUI(true,'Recording… release to send');ME.talkT=99;send({k:'talk',id:ME.id,on:true});TX.max=setTimeout(txStop,15000)}
+function txStop(){TX.want=false;if(!TX.on||!TX.rec)return;clearTimeout(TX.max);try{TX.rec.state!=='inactive'&&TX.rec.stop()}catch(_){txDone()}}
+function txDone(){const dur=(performance.now()-TX.t0)/1000;const mimeT=(TX.rec&&TX.rec.mimeType)||TX.mime||'audio/webm';TX.on=false;TX.rec=null;recUI(false);ME.talkT=0;send({k:'talk',id:ME.id,on:false});duck();
+  tone(900,.05,.05,'square');tone(620,.12,.05,'square',.06);
+  if(dur<.5||!TX.chunks.length){toast('Hold the mic button while you talk');return}
+  const fr=new FileReader();fr.onload=()=>{const clip={id:rid(),from:SAVE.id,name:SAVE.name,a:fr.result,dur:+dur.toFixed(1)};logVoice(clip,ME.col);
+    if(SAVE.ch&&NET.state==='on'&&[...PEOPLE.values()].some(p=>p.kind==='friend')){send({k:'voice',c:clip});toast('Sent your '+clip.dur+'s voice message')}
+    else toast('Only you can hear this one. Start a crew from the V menu to talk with friends')};
+  fr.readAsDataURL(new Blob(TX.chunks,{type:mimeT}))}
+function logVoice(c,col){VOICES.set(c.id,c);if(VOICES.size>12)VOICES.delete(VOICES.keys().next().value);
+  const d=document.createElement('div');const b=document.createElement('b');b.style.color=col;b.textContent=(c.from===SAVE.id?SAVE.name:c.name)+': ';
+  const pl=document.createElement('button');pl.className='vplay';pl.type='button';pl.textContent='▶ Play';pl.dataset.v=c.id;d.append(b,document.createTextNode('🎙️ Voice · '+c.dur+'s'),pl);
+  const L=$('log');const atB=L.scrollHeight-L.scrollTop-L.clientHeight<30;L.append(d);while(L.children.length>60)L.firstChild.remove();if(atB)L.scrollTop=L.scrollHeight}
+$('log').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;const c=VOICES.get(b.dataset.v);if(!c){toast('That clip has expired');return}audio();RX.stop();RX.queue(c)});
+const RX={on:false,auto:true,list:[],cur:null,src:null,
+  queue(c){this.list.push(c);if(!this.on)this.next()},
+  async next(){const c=this.list.shift();if(!c){this.on=false;this.cur=null;duck();return}
+    this.on=true;this.cur=c.id;duck();const P=PEOPLE.get(c.from);if(P)P.talkT=c.dur+.4;
+    const done=()=>{if(this.cur===c.id){if(P)P.talkT=0;setTimeout(()=>this.next(),200)}};
+    try{const a=audio();if(!a)throw 0;const bin=atob(c.a.split(',')[1]);const buf=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)buf[i]=bin.charCodeAt(i);
+      const ab=await new Promise((res,rej)=>a.decodeAudioData(buf.buffer,res,rej));const s=a.createBufferSource(),g=a.createGain();g.gain.value=1.4;s.buffer=ab;s.connect(g).connect(a.destination);s.onended=done;this.src=s;s.start()}
+    catch(_){try{const el=new Audio(c.a);this.src=el;el.onended=done;el.onerror=done;await el.play()}catch(__){toast('Tap ▶ Play in the chat to hear '+c.name);done()}}},
+  stop(){this.list=[];try{this.src&&(this.src.stop?this.src.stop():this.src.pause())}catch(_){}this.src=null;if(this.cur){for(const P of PEOPLE.values())if(P!==ME)P.talkT=0}this.cur=null;this.on=false;duck()}};
+const ptt=$('ptt');
+ptt.addEventListener('pointerdown',e=>{e.preventDefault();try{ptt.setPointerCapture(e.pointerId)}catch(_){}txStart()});
+['pointerup','pointercancel','lostpointercapture'].forEach(ev=>ptt.addEventListener(ev,()=>txStop()));
+ptt.addEventListener('contextmenu',e=>e.preventDefault());
+ptt.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();txStart()}});ptt.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter')txStop()});
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if((e.key==='t'||e.key==='T')&&!e.repeat&&$('arcade').hidden)txStart()});addEventListener('keyup',e=>{if(e.key==='t'||e.key==='T')txStop()});
+
+/* =========================================================================================
    COINS, DAILY REWARDS, PLAYTIME
    ========================================================================================= */
 const DAILY=[50,75,100,150,200,250,500];
@@ -736,7 +805,7 @@ async function copyLink(){try{await navigator.clipboard.writeText(crewLink());to
 const acv=$('acv'),ax=acv.getContext('2d');let AG=null;
 function openArcade(game){$('arcade').hidden=false;stand(ME);ME.anim='idle';sizeArcade();AG={game,state:'title',score:0,t:0,blocks:[],cut:[],items:[],cur:{x:0,w:0,dir:1},bh:26,px:innerWidth/2,lives:3};$('aScore').textContent=game==='stack'?'STACK':'CATCH';sfx('door');stopMusicTemp(true)}
 function closeArcade(){$('arcade').hidden=true;AG=null;stopMusicTemp(false)}
-function stopMusicTemp(on){if(musicNode)musicNode.gain.value=on?.012:.05}
+function stopMusicTemp(on){duck()}
 $('aClose').onclick=()=>{sfx('tap');closeArcade()};
 function sizeArcade(){const r=acv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);acv.width=r.width*d;acv.height=r.height*d;ax.setTransform(d,0,0,d,0,0)}
 addEventListener('resize',()=>{if(!$('arcade').hidden)sizeArcade()});
@@ -806,12 +875,14 @@ function onData(d){if(!d||typeof d!=='object')return;NET.lastRx=Date.now();
     if(ME&&ME.area==='room'&&ME.room===q.id&&!q.rd&&q.area!=='room'){goLounge();toast(P.name+' closed their room')}}
   else if(d.k==='chat'){const P=PEOPLE.get(d.id);if(!P)return;const t=String(d.t||'').slice(0,80);say(P,t);logLine(P.name,t,P.col);sfx('chat')}
   else if(d.k==='emo'){const P=PEOPLE.get(d.id);if(P&&P.net){P.netEmo=d.e;P.netEmoT=d.e.startsWith('dance')?9:3}}
+  else if(d.k==='talk'){const P=PEOPLE.get(d.id);if(P&&!RX.on)P.talkT=d.on?99:0}
+  else if(d.k==='voice'){const c=d.c;if(!c||typeof c.a!=='string'||c.a.length>900000||!String(c.a).startsWith('data:audio'))return;const P=PEOPLE.get(c.from);if(!P)return;c.name=P.name;c.dur=Math.min(20,+c.dur||0);logVoice(c,P.col);if(RX.auto)RX.queue(c)}
   else if(d.k==='bye')leave(d.id)}
 function stepFriend(P,dt){const q=P.net;if(!q)return;P.area=q.area;P.room=q.room;const seat=q.seat>=0?SEATS[q.seat]:null;
   if(seat&&q.anim==='sit'){P.x+=(seat.x-P.x)*Math.min(1,dt*8);P.z+=(seat.z-P.z)*Math.min(1,dt*8);P.yaw=seat.yaw;P.anim='sit'}
   else{const dx=q.x-P.x,dz=q.z-P.z,d=Math.hypot(dx,dz);if(d>6){P.x=q.x;P.z=q.z}else if(d>.03){const sp=Math.min(d,6*dt);P.x+=dx/d*sp;P.z+=dz/d*sp;P.yaw=turnTo(P.yaw,Math.atan2(dx,dz),dt*12);P.anim='walk'}
     else{P.yaw=turnTo(P.yaw,q.yaw,dt*8);if(P.netEmoT>0){P.netEmoT-=dt;if(P.anim!==P.netEmo){P.anim=P.netEmo;P.at=0}}else P.anim=q.anim==='walk'?'idle':(q.anim||'idle')}}
-  P.sayT=Math.max(0,P.sayT-dt)}
+  P.sayT=Math.max(0,P.sayT-dt);if(P.talkT>0&&P.talkT<90)P.talkT=Math.max(0,P.talkT-dt)}
 setInterval(()=>{if(!ME)return;sendPos(true);const n=Date.now();for(const[id,p]of[...PEOPLE])if(p.kind==='friend'&&n-p.lastT>14000)leave(id);
   if(SAVE.ch&&!NET.hub&&NET.conn&&n-NET.lastRx>10000)lost(NET.gen);if(SAVE.ch&&NET.state==='off')netStart()},3000);
 
@@ -825,8 +896,9 @@ function bubbles(){const W=innerWidth,H=innerHeight;for(const A of PEOPLE.values
     if(!vis||!$('arcade').hidden){A.bub.hidden=true;A.tag.hidden=true;continue}
     tmpV.set(A.x,A.anim==='sit'?3.05:3.45,A.z).project(camera);const on=tmpV.z<1&&tmpV.x>-1.2&&tmpV.x<1.2&&tmpV.y>-1.2&&tmpV.y<1.3;const sx=(tmpV.x+1)/2*W,sy=(1-tmpV.y)/2*H;
     const dist=camera.position.distanceTo(tmpV.set(A.x,2,A.z)),sc=Math.max(.78,Math.min(1.1,10/dist));
-    if(A.sayT>0&&on){A.bub.hidden=false;A.bub.style.transform=`translate(${sx}px,${sy}px) translate(-50%,-100%) scale(${sc})`;A.bub.style.opacity=Math.min(1,A.sayT*2)}else A.bub.hidden=true;
-    if(A.kind!=='me'&&on&&!(A.sayT>0)){A.tag.hidden=false;A.tag.style.transform=`translate(${sx}px,${sy+6}px) translate(-50%,-100%) scale(${sc})`}else A.tag.hidden=true}}
+    if(A.talkT>0&&on){A.bub.hidden=false;const dots=['🔊 ·','🔊 · ·','🔊 · · ·'][Math.floor(performance.now()/300)%3];if(A.bub.textContent!==dots)A.bub.textContent=dots;A.bub.style.transform=`translate(${sx}px,${sy}px) translate(-50%,-100%) scale(${sc})`;A.bub.style.opacity=1;A.bubTalk=true}
+    else if(A.sayT>0&&on){if(A.bubTalk){A.bub.textContent=A.say;A.bubTalk=false}A.bub.hidden=false;A.bub.style.transform=`translate(${sx}px,${sy}px) translate(-50%,-100%) scale(${sc})`;A.bub.style.opacity=Math.min(1,A.sayT*2)}else A.bub.hidden=true;
+    if(A.kind!=='me'&&on&&!(A.sayT>0)&&!(A.talkT>0)){A.tag.hidden=false;A.tag.style.transform=`translate(${sx}px,${sy+6}px) translate(-50%,-100%) scale(${sc})`}else A.tag.hidden=true}}
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000;
   if(!$('arcade').hidden){arcadeFrame(dt);return}
   keyMove(dt);if(ME&&ME.keyWalk>0){ME.keyWalk-=dt;if(ME.keyWalk<=0&&!ME.path.length&&ME.anim==='walk')ME.anim='idle'}
@@ -838,7 +910,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
   updCamera(dt);renderer.render(scene,camera);bubbles();
   fpsT+=dt;fpsN++;if(fpsT>3){const fps=fpsN/fpsT;fpsT=0;fpsN=0;if(SAVE.set.quality==='auto'&&fps<32&&renderer.getPixelRatio()>1){renderer.setPixelRatio(1);slow++}}}
 
-function enter(){$('hello').hidden=true;if(ME)return;ME=addPerson(SAVE.id,SAVE.name,SAVE.look,'me');ME.x=-1;ME.z=4;ME.yaw=Math.PI;CAM.yaw=.25;
+function enter(){$('hello').hidden=true;if(ME)return;ME=addPerson(SAVE.id,SAVE.name,SAVE.look,'me');{const sp=[[-1,4],[2.5,3.8],[-4,3.2],[4,1.2],[-3,-2],[2,-3]];const k=sp[Math.floor(Math.random()*sp.length)];ME.x=k[0]+(Math.random()-.5);ME.z=k[1]+(Math.random()-.5)}ME.yaw=Math.PI;CAM.yaw=.25;
   $('coinN').textContent=SAVE.coins.toLocaleString();refreshDot();updBots();
   logLine('','Welcome to the lounge, '+SAVE.name+'! Tap the floor to walk, tap a couch to sit, tap an arcade to play.','',true);
   const crew=(QS.get('crew')||'').replace(/\D/g,'');if(crew.length===6&&crew!==SAVE.ch){SAVE.ch=crew;save();history.replaceState(null,'',location.pathname+(SLOT?'?slot='+SLOT:''))}
@@ -855,7 +927,7 @@ function hello(){$('hello').hidden=false;$('loadMsg').hidden=true;$('hName').val
 $('loadMsg').hidden=true;
 if(!SAVE.name||!SAVE.look)hello();else enter();
 requestAnimationFrame(loop);
-window.__VL={get ME(){return ME},PEOPLE,SAVE,SEATS,OBST,NET,openPanel,closePanel,openArcade,arcadeTap,get AG(){return AG},goRoom,goLounge,decoStart,ROOMOBJ,tap,CAM,emote,buy,addCoins,camera,renderer};
+window.__VL={mk:makeAvatar,get ME(){return ME},PEOPLE,SAVE,SEATS,OBST,NET,openPanel,closePanel,openArcade,arcadeTap,get AG(){return AG},goRoom,goLounge,decoStart,ROOMOBJ,tap,CAM,emote,buy,addCoins,camera,renderer};
 }
 </script>
 </body>
