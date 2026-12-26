@@ -1382,16 +1382,22 @@ function buildRaccoon(R){{const fur=mat(0x8d8fa3),dark=mat(0x2a2a35),light=mat(0
  R.tail=new THREE.Group();R.tail.position.set(0,.7,-.6);g.add(R.tail);
  for(let i=0;i<5;i++){const s=new THREE.Mesh(new THREE.CylinderGeometry(.2-i*.02,.21-i*.02,.32,10),i%2?dark:fur);s.rotation.x=Math.PI/2.6;s.position.set(0,i*.13,-i*.26);s.castShadow=true;R.tail.add(s)}
  R.feet=[-.25,.25].map(x=>add(new THREE.SphereGeometry(.16,10,8),dark,x,.15,.1,1,.6,1.3));
+ {const am=mat(0x63657a),pm=dark;R.arms=[-1,1].map(k=>{const a=new THREE.Group();a.position.set(k*.5,1.02,.24);a.userData.k=k;g.add(a);   // arms: shoulder pivot, furry arm, little dark paw
+   const up=new THREE.Mesh(new THREE.CylinderGeometry(.11,.09,.5,10),am);up.position.y=-.25;up.castShadow=true;a.add(up);
+   const ring=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,.06,10),pm);ring.position.y=-.42;a.add(ring);
+   const paw=new THREE.Mesh(new THREE.SphereGeometry(.115,10,8),pm);paw.position.set(0,-.54,.02);paw.scale.set(1,.85,1.1);paw.castShadow=true;a.add(paw);
+   [-.05,0,.05].forEach(x=>{const f=new THREE.Mesh(new THREE.SphereGeometry(.035,6,4),pm);f.position.set(x,-.62,.09);a.add(f)});
+   a.rotation.set(-.25,0,k*.3);return a})}
  R.back=add(new THREE.SphereGeometry(.45,14,10),mat(0xc9a46a),0,1.05,-.55);R.back.visible=false;   // classic sack on the back
  {const blk=mat(0x15151c,{roughness:.6}),tie=mat(0x3a3a48);
-  R.sack=new THREE.Group();R.sack.position.set(.62,.62,-.05);g.add(R.sack);   // little black loot bag on the hip
+  R.sack=new THREE.Group();R.sack.position.set(.64,.62,-.2);g.add(R.sack);   // little black loot bag on the hip
   const s=new THREE.Mesh(new THREE.SphereGeometry(.26,14,10),blk);s.scale.set(1,1.1,.9);s.castShadow=true;R.sack.add(s);R.sackBody=s;
   const n=new THREE.Mesh(new THREE.CylinderGeometry(.07,.11,.12,10),blk);n.position.y=.3;R.sack.add(n);R.sackNeck=n;
   const k=new THREE.Mesh(new THREE.TorusGeometry(.08,.025,6,12),tie);k.position.y=.37;k.rotation.x=Math.PI/2;R.sack.add(k);
   const sash=new THREE.Group();R.sash=sash;sash.position.set(0,.8,0);sash.rotation.z=.6;g.add(sash);R.sashMat=mat(0x15151c,{roughness:.6});const st=new THREE.Mesh(new THREE.TorusGeometry(.66,.035,6,28),R.sashMat);st.rotation.y=Math.PI/2;st.scale.set(1,1,1.05);sash.add(st);
   const stripe=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,64,64);x.fillStyle='#d62839';for(let i=-64;i<128;i+=16){x.beginPath();x.moveTo(i,0);x.lineTo(i+8,0);x.lineTo(i-56,64);x.lineTo(i-64,64);x.fill()}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(3,2);return t})();
   const cm=new THREE.MeshStandardMaterial({map:stripe,roughness:.4});
-  R.cane=new THREE.Group();R.cane.position.set(.62,.62,-.05);g.add(R.cane);R.cane.visible=false;   // candy cane bag
+  R.cane=new THREE.Group();R.cane.position.set(.64,.62,-.2);g.add(R.cane);R.cane.visible=false;   // candy cane bag
   const cs=new THREE.Mesh(new THREE.SphereGeometry(.26,16,12),cm);cs.scale.set(1,1.1,.9);cs.castShadow=true;R.cane.add(cs);
   const cn=new THREE.Mesh(new THREE.CylinderGeometry(.07,.11,.12,10),mat(0xffffff));cn.position.y=.3;R.cane.add(cn);
   const stick=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.5,8),cm);stick.position.set(.12,.45,0);R.cane.add(stick);
@@ -2062,7 +2068,7 @@ function updSmoke(){$('smokeN').textContent='×'+save.smoke;smokeBtn.style.displ
 const DANCES=['spin','hop','wiggle'];
 function startDance(){if(state!=='play'&&state!=='home')return;P.dance=2.4;P.dk=(P.dk==null?0:(P.dk+1))%3;if(state==='play'){if(guards.some(G=>G.on&&G.state==='chase'))award('dance');say(['Spin move!','Happy hops!','Wiggle time!'][P.dk],'#FF7EB6')}
   beep(660,.08,'square',.04);setTimeout(()=>beep(880,.08,'square',.04),150);setTimeout(()=>beep(990,.12,'square',.04),300)}
-function danceAnim(R,k,u,t){const g=R.g;if(k===0){g.rotation.y+=u*9;g.position.y+=Math.abs(Math.sin(t*10))*.25}else if(k===1){g.position.y+=Math.abs(Math.sin(t*9))*.65;g.rotation.z=Math.sin(t*18)*.22}else{g.rotation.z=Math.sin(t*12)*.38;g.position.y+=Math.abs(Math.sin(t*12))*.12;R.tail.rotation.y=Math.sin(t*20)*.8}}
+function danceAnim(R,k,u,t){const g=R.g;R.armUp=k+1;if(k===0){g.rotation.y+=u*9;g.position.y+=Math.abs(Math.sin(t*10))*.25}else if(k===1){g.position.y+=Math.abs(Math.sin(t*9))*.65;g.rotation.z=Math.sin(t*18)*.22}else{g.rotation.z=Math.sin(t*12)*.38;g.position.y+=Math.abs(Math.sin(t*12))*.12;R.tail.rotation.y=Math.sin(t*20)*.8}}
 function throwSmoke(){if(state!=='play'||save.smoke<=0)return;save.smoke--;store();updSmoke();
   for(let i=0;i<12;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.7,10,8),new THREE.MeshBasicMaterial({color:0xaab0c4,transparent:true,opacity:.85,depthWrite:false}));
     m.position.set(P.x+(Math.random()-.5)*1.6,.6+Math.random()*1.4,P.z+(Math.random()-.5)*1.6);scene.add(m);puffs.push({m,t:0,vx:(Math.random()-.5)*4,vz:(Math.random()-.5)*4})}
@@ -2103,6 +2109,11 @@ let closetPv=null;
 function myLook(){const o=save.outfit||{},sk=SKINS.find(s=>s.id===save.bag),pv=state==='home'&&closetPv;let bs=sk&&skinOk(sk)?sk.id:'classic';if(pv&&pv.k==='bag')bs=pv.id;
   return{b:bs,h:fitOk('head',o.head),f:fitOk('face',o.face),n:fitOk('neck',o.neck),...(()=>{const mk=pv&&pv.k==='mask'?MASKS.find(x=>x.id===pv.id):(MASKS.find(x=>x.id===save.mask&&maskOk(x))||MASKS[0]);return{m:mk.col,mfx:mk.fx||''}})()}}
 function dress(R,o,bagN,moving,t){
+  if(R.arms){const up=R.armUp;R.armUp=0;R.arms.forEach((a,i)=>{const k=a.userData.k,sw=Math.sin(t*14)*(i?-1:1);
+    if(up===2){a.rotation.x=-.3;a.rotation.z=k*(2.7+Math.sin(t*9)*.12)}                 // jump: both paws up high
+    else if(up){a.rotation.x=-.4+Math.sin(t*10+i*Math.PI)*.3;a.rotation.z=k*(2.2+Math.sin(t*12+i)*.35)}   // wave them around
+    else if(moving){a.rotation.x=-.2+sw*.55;a.rotation.z=k*.3}                         // swing opposite the feet
+    else{a.rotation.x=-.3+Math.sin(t*2+i)*.06;a.rotation.z=k*(.3+Math.sin(t*1.6)*.03)}})}
   R.tail.rotation.y=Math.sin(t*(moving?12:3))*.35;R.feet[0].position.z=.1+(moving?Math.sin(t*14)*.18:0);R.feet[1].position.z=.1-(moving?Math.sin(t*14)*.18:0);
   const bs=o.b||'classic';R.back.visible=bs==='classic'&&bagN>0;R.back.scale.setScalar(.7+bagN*.12);
   const hip=bs!=='classic'&&bs!=='cane';R.sack.visible=hip;R.cane.visible=bs==='cane';R.sash.visible=bs!=='classic';

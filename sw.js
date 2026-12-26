@@ -2,7 +2,7 @@
    The game's own files are saved when the app is installed. The 3D engine, the two-player library
    and the fonts come from public CDNs: they are saved the first time they load, then work offline.
    The page itself is checked online first, so updates show up as soon as there's a connection. */
-const VERSION='tph-v5';
+const VERSION='tph-v6';
 const CORE=['./','./index.html','./intro.jpg','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VERSION).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
