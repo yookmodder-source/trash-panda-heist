@@ -24,7 +24,15 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#0b0718;color:#fff;font:600 14px/1.35 Nunito,system-ui,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none}
 button,input{font:inherit;color:inherit}
-#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;z-index:1}
+#tvBox{position:fixed;left:0;top:0;width:820px;height:420px;transform-origin:0 0;z-index:0;pointer-events:none;background:#000;overflow:hidden}
+#tvBox[hidden]{display:none}
+#tvBox iframe,#tvBox>div{width:100%;height:100%;border:0;display:block}
+.tvnow{display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:16px;padding:8px;margin:6px 0 10px}
+.tvnow img{width:120px;height:68px;border-radius:10px;object-fit:cover;background:#000;flex:none}
+.btnrow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.btnrow .big{margin-top:0;font-size:17px;min-height:48px}
+.big.dark{background:rgba(255,255,255,.1);box-shadow:0 4px 0 rgba(0,0,0,.4)}
 .ui{position:fixed;z-index:3}
 .glass{background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:18px}
 .lil{font-family:'Lilita One',Impact,sans-serif;letter-spacing:.02em;font-weight:400}
@@ -143,6 +151,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 </style>
 </head>
 <body>
+<div id="tvBox" hidden aria-hidden="true"><div id="ytp"></div></div>
 <canvas id="gl" aria-label="The lounge. Tap the floor to walk, tap a couch to sit, drag to look around."></canvas>
 <div id="bubbles" aria-hidden="true"></div>
 <div id="loadMsg">Loading the lounge…</div>
@@ -249,8 +258,8 @@ const furnCount=v=>SAVE.owned.filter(x=>x==='furn:'+v).length;
    RENDERER, SCENE, LIGHTS
    ========================================================================================= */
 const cv=$('gl');
-const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});
-renderer.outputEncoding=THREE.sRGBEncoding;renderer.setClearColor(0x0b0718);
+const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true,powerPreference:'high-performance'});
+renderer.outputEncoding=THREE.sRGBEncoding;renderer.setClearColor(0x0b0718,1);
 const scene=new THREE.Scene();scene.fog=new THREE.Fog(0x0b0718,30,70);
 const camera=new THREE.PerspectiveCamera(55,1,.1,200);
 scene.add(new THREE.AmbientLight(0x6a58b0,.32));scene.add(new THREE.HemisphereLight(0xa48cff,0x1a1030,.32));
@@ -393,7 +402,7 @@ const WORLD={lounge:new THREE.Group(),room:new THREE.Group()};scene.add(WORLD.lo
 const WALLS=[];   // {g, nx, nz, d, area}: hidden when the camera is on its far side
 function wallGroup(parent,area,nx,nz,d){const g=new THREE.Group();parent.add(g);WALLS.push({g,nx,nz,d,area});return g}
 const CEIL=[];
-let tvMat=null,ringMesh=null,LW=null;const ANIMS=[];
+let tvMat=null,ringMesh=null,LW=null;const TVM={screen:null,halo:null,hole:new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:0,blending:THREE.NoBlending,fog:false,depthWrite:true})};const ANIMS=[];
 function buildLounge(){const G=WORLD.lounge,{x0,x1,z0,z1}=LOUNGE,W=x1-x0,D=z1-z0,H=6.5;
   const fl=new THREE.Mesh(new THREE.PlaneGeometry(W,D),smat(0xffffff,{map:(()=>{const t=floorTex('#7a5232','#3e2716');t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(3,2.4);return t})(),roughness:.55}));
   fl.rotation.x=-Math.PI/2;fl.userData.floor='lounge';G.add(fl);FLOORS.push(fl);
@@ -404,14 +413,14 @@ function buildLounge(){const G=WORLD.lounge,{x0,x1,z0,z1}=LOUNGE,W=x1-x0,D=z1-z0
   const gw=new THREE.Mesh(new THREE.PlaneGeometry(D,H),smat(0xffffff,{map:graffitiTex(),roughness:.9}));gw.position.set(x0+.01,H/2,0);gw.rotation.y=Math.PI/2;WL.add(gw);box(.3,H,D,wallM,x0-.16,H/2,0,WL);
   CEIL.push(box(W,.3,D,smat(0x140e26),0,H,0,G));
   // ceiling ring light + LED strips
-  ringMesh=new THREE.Mesh(new THREE.TorusGeometry(1.6,.12,8,40),glow(0xfff2e0));ringMesh.rotation.x=Math.PI/2;ringMesh.position.set(0,H-.3,0);G.add(ringMesh);
-  const rh=halo(0xfff0d8,6,.35);rh.position.set(0,H-.4,0);G.add(rh);
+  ringMesh=new THREE.Mesh(new THREE.TorusGeometry(1.6,.12,8,40),glow(0xfff2e0));ringMesh.rotation.x=Math.PI/2;ringMesh.position.set(0,H-.3,0);G.add(ringMesh);CEIL.push(ringMesh);
+  const rh=halo(0xfff0d8,6,.35);rh.position.set(0,H-.4,0);G.add(rh);CEIL.push(rh);
   box(W,.12,.12,glow(0x2fb8ff),0,H-.25,z0+.2,WB);box(W,.12,.12,glow(0xff3ea5),0,H-.25,z1-.2,WF);
   box(.12,.12,D,glow(0x9b5cff),x0+.2,H-.25,0,WL);box(.12,.12,D,glow(0x2fb8ff),x1-.2,H-.25,0,WR);
   box(.1,.1,D,glow(0xff3ea5),x0+.22,.1,0,WL);box(.1,.1,D,glow(0x9b5cff),x1-.22,.1,0,WR);
   // TV wall
-  tvMat=new THREE.MeshBasicMaterial({map:tvTex()});box(8.6,4.6,.3,mat(0x08060e),0,3.3,z0+.2,G);const tv=new THREE.Mesh(new THREE.PlaneGeometry(8.2,4.2),tvMat);tv.position.set(0,3.3,z0+.36);G.add(tv);
-  const th=halo(0xff3ea5,12,.18);th.position.set(0,3.3,z0+.6);G.add(th);
+  tvMat=new THREE.MeshBasicMaterial({map:tvTex()});box(8.6,4.6,.3,mat(0x08060e),0,3.3,z0+.2,G);const tv=new THREE.Mesh(new THREE.PlaneGeometry(8.2,4.2),tvMat);tv.position.set(0,3.3,z0+.36);G.add(tv);TVM.screen=tv;act(tv,{type:'tv'});
+  const th=halo(0xff3ea5,12,.18);th.position.set(0,3.3,z0+.6);G.add(th);TVM.halo=th;
   box(7,.9,1.3,mat(0x1b1530),0,.45,z0+.9,G);obst(-3.6,z0,3.6,z0+1.7);box(6.6,.06,1.1,glow(0x2fb8ff),0,.92,z0+.9,G);
   [-4.6,4.6].forEach(x=>{const sp=box(1.1,2.2,1,mat(0x15121f),x,1.1,z0+.8,G);cyl(.32,.32,.05,mat(0x2a2338),x,1.5,z0+1.32,G).rotation.x=Math.PI/2;const r=new THREE.Mesh(new THREE.TorusGeometry(.38,.04,6,24),glow(0x9b5cff));r.position.set(x,1.5,z0+1.33);G.add(r);obst(x-.6,z0,x+.6,z0+1.4)});
   const sm=new THREE.PointLight(0xff3ea5,1.4,16,1.6);sm.position.set(0,3.4,z0+2.5);G.add(sm);
@@ -579,6 +588,7 @@ function tap(cx,cy){if(!ME)return;if(DECO.on){decoTap(cx,cy);return}
     const a=h.object.userData.act;
     if(a){if(a.type==='couch'){goSit(a.seats,h.point);return}
       if(a.type==='arcade'){const g=ACTS.find(x=>{let f=false;x.traverse(m=>{if(m===h.object)f=true});return f});const wp=g.position;walkTo(ME,wp.x-1.8,wp.z,()=>{ME.yaw=Math.PI/2;openArcade(a.game)});sfx('tap');return}
+      if(a.type==='tv'){openPanel('tv');return}
       if(a.type==='door'){if(a.to==='room')walkTo(ME,LOUNGE.x1-1.5,5.6,()=>goRoom(SAVE.id));else walkTo(ME,ROOM.x0+1.5,0,()=>goLounge());sfx('tap');return}}
     if(h.object.userData.floor===ME.area){walkTo(ME,h.point.x,h.point.z);sendPos(true);sfx('step');marker(h.point);return}}}
 function isChild(root,o){while(o){if(o===root)return true;o=o.parent}return false}
@@ -665,7 +675,7 @@ document.querySelectorAll('[data-emo]').forEach(b=>b.onclick=()=>{if(ME){if(ME.a
    ========================================================================================= */
 const TX={on:false,want:false,rec:null,stream:null,chunks:[],t0:0,mime:''},VOICES=new Map();
 function pickMime(){if(!window.MediaRecorder)return null;for(const m of['audio/mp4','audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus'])try{if(MediaRecorder.isTypeSupported(m))return m}catch(_){}return''}
-function duck(){if(musicNode&&AC)musicNode.gain.setTargetAtTime(TX.on||RX.on?.008:(!$('arcade').hidden?.012:.05),AC.currentTime,.1)}
+function duck(){if(musicNode&&AC)musicNode.gain.setTargetAtTime(TX.on||RX.on?.008:(!$('arcade').hidden||(TVS.vid&&!TVS.paused&&ME&&ME.area==='lounge'))?.012:.05,AC.currentTime,.1)}
 function recUI(on,text){$('rec').hidden=!on;if(text)$('recT').textContent=text;$('ptt').classList.toggle('dn',on)}
 async function txStart(){if(TX.on||!ME)return;audio();const mime=pickMime();if(mime===null||!navigator.mediaDevices){toast('This browser can\'t record voice');return}
   TX.on=true;TX.want=true;recUI(true,'Connecting the mic…');
@@ -704,6 +714,46 @@ ptt.addEventListener('pointerdown',e=>{e.preventDefault();try{ptt.setPointerCapt
 ptt.addEventListener('contextmenu',e=>e.preventDefault());
 ptt.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();txStart()}});ptt.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter')txStop()});
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if((e.key==='t'||e.key==='T')&&!e.repeat&&$('arcade').hidden)txStart()});addEventListener('keyup',e=>{if(e.key==='t'||e.key==='T')txStop()});
+
+/* =========================================================================================
+   VIBE TV: paste a YouTube link, it plays on the big screen for the whole crew
+   ========================================================================================= */
+const TVS={vid:null,v:0,pos:0,at:0,paused:false,by:''};let YTP=null,ytReady=null,ytLoaded='',tvSound=true,tvAudible=null,tvMutedFallback=false;
+function ytId(u){u=String(u||'').trim();if(/^[\w-]{11}$/.test(u))return{id:u,t:0};let m;try{const x=new URL(u.startsWith('http')?u:'https://'+u);const h=x.hostname.replace(/^www\.|^m\.|^music\./,'');
+    let id=null;if(h==='youtu.be')id=x.pathname.slice(1,12);else if(h.endsWith('youtube.com')||h.endsWith('youtube-nocookie.com')){id=x.searchParams.get('v');if(!id&&(m=x.pathname.match(/\/(shorts|embed|live|v)\/([\w-]{11})/)))id=m[2]}
+    if(!id||!/^[\w-]{11}$/.test(id))return null;const t=x.searchParams.get('t')||x.searchParams.get('start')||'0';let sec=0;if(/^\d+$/.test(t))sec=+t;else{const mm=t.match(/(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?/);if(mm)sec=(+mm[1]||0)*3600+(+mm[2]||0)*60+(+mm[3]||0)}return{id,t:sec}}catch(_){return null}}
+function loadYT(){if(ytReady)return ytReady;ytReady=new Promise(res=>{if(window.YT&&YT.Player){res();return}const prev=window.onYouTubeIframeAPIReady;window.onYouTubeIframeAPIReady=()=>{prev&&prev();res()};
+  const sc=document.createElement('script');sc.src='https://www.youtube.com/iframe_api';sc.onerror=()=>{toast('YouTube didn\'t load. Check your connection');ytReady=null};document.head.append(sc)});return ytReady}
+const tvPos=()=>TVS.paused?TVS.pos:TVS.pos+(Date.now()-TVS.at)/1000;
+function tvShare(){return{vid:TVS.vid,v:TVS.v,pos:+tvPos().toFixed(1),paused:TVS.paused,by:TVS.by}}
+function tvSet(vid,pos,paused){TVS.vid=vid;TVS.v=Date.now()+Math.random();TVS.pos=pos||0;TVS.at=Date.now();TVS.paused=!!paused;TVS.by=SAVE.name;applyTv(true);send({k:'tv',s:tvShare()})}
+function tvAdopt(s,fromHi){if(!s||typeof s!=='object')return;if(s.vid!==null&&!(typeof s.vid==='string'&&/^[\w-]{11}$/.test(s.vid)))return;
+  if(s.v>TVS.v){const had=TVS.vid;Object.assign(TVS,{vid:s.vid,v:s.v,pos:Math.max(0,+s.pos||0),at:Date.now(),paused:!!s.paused,by:String(s.by||'').slice(0,14)});applyTv(false);
+    if(TVS.vid&&TVS.vid!==had&&!fromHi)logLine('',TVS.by+' put a video on the TV','',true);if(!TVS.vid&&had)logLine('','The TV is back to vibes','',true);if(panelKind==='tv')renderPanel()}
+  else if(s.v===TVS.v&&TVS.vid&&!TVS.paused&&YTP&&YTP.getCurrentTime){const want=Math.max(0,+s.pos||0);if(Math.abs(YTP.getCurrentTime()-want)>4){TVS.pos=want;TVS.at=Date.now();YTP.seekTo(want,true)}}}
+async function applyTv(mine){const on=!!TVS.vid;TVM.screen.material=on?TVM.hole:tvMat;TVM.halo.visible=!on;$('tvBox').hidden=!on;duck();
+  if(!on){ytLoaded='';try{YTP&&YTP.stopVideo&&YTP.stopVideo()}catch(_){}return}
+  await loadYT();if(!window.YT||!YT.Player)return;
+  if(!YTP){YTP='loading';YTP=new YT.Player('ytp',{width:820,height:420,videoId:TVS.vid,host:'https://www.youtube.com',playerVars:{autoplay:1,playsinline:1,controls:0,rel:0,modestbranding:1,disablekb:1,fs:0,iv_load_policy:3,start:Math.floor(tvPos())},
+      events:{onReady:()=>{ytLoaded=TVS.vid;tvAudible=null;syncPlayer(true)},onError:e=>tvError(e&&e.data),onStateChange:e=>{if(e.data===0&&TVS.vid)tvEnded()}}});return}
+  if(YTP==='loading'||!YTP.loadVideoById)return;
+  if(ytLoaded!==TVS.vid){ytLoaded=TVS.vid;YTP.loadVideoById({videoId:TVS.vid,startSeconds:tvPos()});tvAudible=null;setTimeout(()=>syncPlayer(true),300)}else syncPlayer(false)}
+function syncPlayer(fresh){if(!YTP||!YTP.getPlayerState)return;try{if(TVS.paused){YTP.pauseVideo();YTP.seekTo(TVS.pos,true)}else{if(Math.abs(YTP.getCurrentTime()-tvPos())>3)YTP.seekTo(tvPos(),true);YTP.playVideo()}}catch(_){}
+  if(fresh&&!TVS.paused)setTimeout(()=>{try{if(TVS.vid&&YTP.getPlayerState()!==1&&YTP.getPlayerState()!==3){YTP.mute();YTP.playVideo();tvMutedFallback=true;toast('Tap the TV and press Sound on to hear it',3500)}}catch(_){}},2500)}
+function tvError(code){const msg={2:'That link doesn\'t look like a YouTube video',5:'That video can\'t play here',100:'That video was removed or is private',101:'That video\'s owner doesn\'t allow it to play outside YouTube',150:'That video\'s owner doesn\'t allow it to play outside YouTube'}[code]||'That video can\'t play here';
+  toast(msg,3500);if(TVS.by===SAVE.name)tvSet(null,0,false);else{TVS.vid=null;applyTv(false)}}
+function tvEnded(){if(TVS.by===SAVE.name||NET.hub||!SAVE.ch)tvSet(null,0,false)}
+function tvAudio(){if(!YTP||!YTP.isMuted||!TVS.vid)return;const want=tvSound&&!tvMutedFallback&&ME&&ME.area==='lounge'&&$('arcade').hidden;if(want===tvAudible)return;tvAudible=want;try{want?YTP.unMute():YTP.mute();if(want)YTP.setVolume(100)}catch(_){}}
+/* place the player exactly over the TV screen, matching the camera's perspective */
+const TVC=[[-4.1,5.4],[4.1,5.4],[4.1,1.2],[-4.1,1.2]],tvV=new THREE.Vector3();
+function adj(m){return[m[4]*m[8]-m[5]*m[7],m[2]*m[7]-m[1]*m[8],m[1]*m[5]-m[2]*m[4],m[5]*m[6]-m[3]*m[8],m[0]*m[8]-m[2]*m[6],m[2]*m[3]-m[0]*m[5],m[3]*m[7]-m[4]*m[6],m[1]*m[6]-m[0]*m[7],m[0]*m[4]-m[1]*m[3]]}
+function mm(a,b){const c=[];for(let i=0;i<3;i++)for(let j=0;j<3;j++){let t=0;for(let k=0;k<3;k++)t+=a[3*i+k]*b[3*k+j];c.push(t)}return c}
+function mv(m,v){return[m[0]*v[0]+m[1]*v[1]+m[2]*v[2],m[3]*v[0]+m[4]*v[1]+m[5]*v[2],m[6]*v[0]+m[7]*v[1]+m[8]*v[2]]}
+function basis(p){const m=[p[0],p[2],p[4],p[1],p[3],p[5],1,1,1];const v=mv(adj(m),[p[6],p[7],1]);return mm(m,[v[0],0,0,0,v[1],0,0,0,v[2]])}
+function placeTv(){const box=$('tvBox');if(!TVS.vid||!ME||ME.area!=='lounge'){box.style.visibility='hidden';return}const z=LOUNGE.z0+.36,W=innerWidth,H=innerHeight,q=[];
+  for(const[x,y]of TVC){tvV.set(x,y,z).applyMatrix4(camera.matrixWorldInverse);if(tvV.z>-.05){box.style.visibility='hidden';return}tvV.applyMatrix4(camera.projectionMatrix);q.push((tvV.x+1)/2*W,(1-tvV.y)/2*H)}
+  const s=basis([0,0,820,0,820,420,0,420]),d=basis(q);const t=mm(d,adj(s));for(let i=0;i<9;i++)t[i]/=t[8];
+  box.style.visibility='visible';box.style.transform=`matrix3d(${t[0]},${t[3]},0,${t[6]},${t[1]},${t[4]},0,${t[7]},0,0,1,0,${t[2]},${t[5]},0,${t[8]})`}
 
 /* =========================================================================================
    COINS, DAILY REWARDS, PLAYTIME
@@ -769,6 +819,16 @@ function renderPanel(){const T=$('pTitle'),B=$('pBody');const k=panelKind;
     B.querySelectorAll('[data-room]').forEach(b=>b.onclick=()=>{SAVE.roomCol[b.dataset.room]=+b.dataset.i;save();if(ME.area==='room'&&ME.room===SAVE.id)paintRoom(SAVE.roomCol);sfx('tap');renderPanel()});
     B.querySelectorAll('[data-wear]').forEach(b=>b.onclick=()=>{const i=IT[b.dataset.wear];if(i.slot==='acc'){const a=new Set(SAVE.look.acc||[]);if(a.has(i.v))a.delete(i.v);else{a.add(i.v);if(i.v==='gold')a.delete('chain');if(i.v==='chain')a.delete('gold')}SAVE.look.acc=[...a]}else SAVE.look[i.slot]=i.v;relook();renderPanel()});
     B.querySelectorAll('[data-place]').forEach(b=>b.onclick=()=>{closePanel();decoStart(b.dataset.place)});const dn=$('decoNow');if(dn)dn.onclick=()=>{closePanel();decoStart(null)}}
+  else if(k==='tv'){T.textContent='Vibe TV';$('panel').style.setProperty('--pc','#ff3ea5');loadYT();
+    let h='';if(TVS.vid){h+=`<div class="tvnow"><img alt="" src="https://i.ytimg.com/vi/${TVS.vid}/mqdefault.jpg"><div><div class="lil" style="font-size:18px">Now on the TV</div><div class="muted">Put on by ${esc(TVS.by||'someone')}${SAVE.ch?' · everyone in your crew sees it':''}</div></div></div>
+      <div class="btnrow"><button class="big blue" id="tvPause" type="button">${TVS.paused?'Play':'Pause'}</button><button class="big dark" id="tvSnd" type="button">${tvSound&&!tvMutedFallback?'Sound off':'Sound on'}</button><button class="big" id="tvStop" type="button">Stop</button></div>`}
+    h+=`<div class="lbl" style="margin-top:14px">${TVS.vid?'Play something else':'Paste a YouTube link'}</div><div style="display:flex;gap:8px"><input class="tin" id="tvUrl" placeholder="Paste a YouTube link" aria-label="YouTube link" inputmode="url" autocomplete="off"><button class="tog on" id="tvGo" type="button" style="min-width:84px">Play</button></div>
+      <p class="muted" style="margin-top:8px">Paste a link from the YouTube app (Share → Copy link). ${SAVE.ch?'It plays for everyone in the lounge at the same time.':'Start a crew from the V menu to watch with friends.'} Some videos only play on YouTube itself.</p>`;
+    B.innerHTML=h;const go=()=>{const r=ytId($('tvUrl').value);if(!r){sfx('err');toast('That doesn\'t look like a YouTube link');return}tvMutedFallback=false;tvSound=true;tvSet(r.id,r.t,false);sfx('buy');closePanel();toast('Playing on the Vibe TV!')};
+    $('tvGo').onclick=go;$('tvUrl').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}};
+    const pz=$('tvPause');if(pz)pz.onclick=()=>{const p=tvPos();tvSet(TVS.vid,p,!TVS.paused);sfx('tap');renderPanel()};
+    const sn=$('tvSnd');if(sn)sn.onclick=()=>{if(tvMutedFallback){tvMutedFallback=false;tvSound=true}else tvSound=!tvSound;tvAudible=null;try{if(tvSound&&YTP&&YTP.unMute){YTP.unMute();YTP.playVideo()}}catch(_){}tvAudio();sfx('tap');renderPanel()};
+    const st=$('tvStop');if(st)st.onclick=()=>{tvSet(null,0,false);sfx('tap');renderPanel()}}
   else if(k==='settings'){T.textContent='Settings';$('panel').style.setProperty('--pc','#9b5cff');const s=SAVE.set;
     const tog=(key,label,sub)=>`<div class="row2"><div><div class="lil" style="font-size:17px">${label}</div>${sub?`<div class="muted">${sub}</div>`:''}</div><button class="tog ${s[key]?'on':''}" data-set="${key}" type="button" aria-pressed="${!!s[key]}">${s[key]?'ON':'OFF'}</button></div>`;
     B.innerHTML=`<div class="lbl">Your name</div><input class="tin" id="sName" maxlength="14" value="${esc(SAVE.name)}" aria-label="Your name">`+tog('sound','Sound effects')+tog('music','Lo-fi music')+tog('regulars','Lounge regulars','Characters who hang out when your crew is small')+
@@ -857,8 +917,8 @@ function lost(g){if(g!==NET.gen)return;NET.gen++;const G=NET.gen;netStop(true);N
 function tryHub(g){const p=new Peer(hubId(),{debug:0});NET.peer=p;p.on('open',()=>{if(g!==NET.gen){p.destroy();return}NET.hub=true;NET.state='on'});p.on('connection',c=>hubAccept(c,g));
   p.on('disconnected',()=>{if(g===NET.gen&&!p.destroyed)try{p.reconnect()}catch(_){}});p.on('error',e=>{if(g!==NET.gen)return;if(e&&e.type==='unavailable-id'){try{p.destroy()}catch(_){}joinHub(g)}else if(!NET.hub)lost(g)})}
 function joinHub(g){const p=new Peer({debug:0});NET.peer=p;p.on('open',()=>{if(g!==NET.gen){p.destroy();return}const c=p.connect(hubId(),{reliable:true});
-    c.on('open',()=>{if(g!==NET.gen)return;NET.conn=c;NET.state='on';NET.lastRx=Date.now();c.send({k:'hi',p:me()})});c.on('data',d=>{if(g===NET.gen)onData(d,c)});c.on('close',()=>lost(g));c.on('error',()=>lost(g));setTimeout(()=>{if(g===NET.gen&&!NET.conn)lost(g)},7000)});p.on('error',()=>lost(g))}
-function hubAccept(c,g){c.on('open',()=>{if(g!==NET.gen){c.close();return}NET.clients.set(c,null);c.send({k:'hi',p:me()});for(const p of PEOPLE.values())if(p.kind==='friend'&&p.last)c.send({k:'hi',p:p.last})});
+    c.on('open',()=>{if(g!==NET.gen)return;NET.conn=c;NET.state='on';NET.lastRx=Date.now();c.send({k:'hi',p:me()});if(TVS.v)c.send({k:'tvs',s:tvShare()})});c.on('data',d=>{if(g===NET.gen)onData(d,c)});c.on('close',()=>lost(g));c.on('error',()=>lost(g));setTimeout(()=>{if(g===NET.gen&&!NET.conn)lost(g)},7000)});p.on('error',()=>lost(g))}
+function hubAccept(c,g){c.on('open',()=>{if(g!==NET.gen){c.close();return}NET.clients.set(c,null);c.send({k:'hi',p:me()});if(TVS.v)c.send({k:'tvs',s:tvShare()});for(const p of PEOPLE.values())if(p.kind==='friend'&&p.last)c.send({k:'hi',p:p.last})});
   c.on('data',d=>{if(g!==NET.gen)return;if(d&&d.k==='hi'&&d.p)NET.clients.set(c,d.p.id);onData(d,c);for(const o of NET.clients.keys())if(o!==c&&o.open)try{o.send(d)}catch(_){}});
   c.on('close',()=>{const id=NET.clients.get(c);NET.clients.delete(c);if(id){leave(id);send({k:'bye',id})}})}
 function send(d){if(!SAVE.ch||NET.state!=='on')return;if(NET.hub){for(const c of NET.clients.keys())if(c.open)try{c.send(d)}catch(_){}}else if(NET.conn&&NET.conn.open)try{NET.conn.send(d)}catch(_){}}
@@ -875,6 +935,7 @@ function onData(d){if(!d||typeof d!=='object')return;NET.lastRx=Date.now();
     if(ME&&ME.area==='room'&&ME.room===q.id&&!q.rd&&q.area!=='room'){goLounge();toast(P.name+' closed their room')}}
   else if(d.k==='chat'){const P=PEOPLE.get(d.id);if(!P)return;const t=String(d.t||'').slice(0,80);say(P,t);logLine(P.name,t,P.col);sfx('chat')}
   else if(d.k==='emo'){const P=PEOPLE.get(d.id);if(P&&P.net){P.netEmo=d.e;P.netEmoT=d.e.startsWith('dance')?9:3}}
+  else if(d.k==='tv'||d.k==='tvs')tvAdopt(d.s,d.k==='tvs');
   else if(d.k==='talk'){const P=PEOPLE.get(d.id);if(P&&!RX.on)P.talkT=d.on?99:0}
   else if(d.k==='voice'){const c=d.c;if(!c||typeof c.a!=='string'||c.a.length>900000||!String(c.a).startsWith('data:audio'))return;const P=PEOPLE.get(c.from);if(!P)return;c.name=P.name;c.dur=Math.min(20,+c.dur||0);logVoice(c,P.col);if(RX.auto)RX.queue(c)}
   else if(d.k==='bye')leave(d.id)}
@@ -883,7 +944,7 @@ function stepFriend(P,dt){const q=P.net;if(!q)return;P.area=q.area;P.room=q.room
   else{const dx=q.x-P.x,dz=q.z-P.z,d=Math.hypot(dx,dz);if(d>6){P.x=q.x;P.z=q.z}else if(d>.03){const sp=Math.min(d,6*dt);P.x+=dx/d*sp;P.z+=dz/d*sp;P.yaw=turnTo(P.yaw,Math.atan2(dx,dz),dt*12);P.anim='walk'}
     else{P.yaw=turnTo(P.yaw,q.yaw,dt*8);if(P.netEmoT>0){P.netEmoT-=dt;if(P.anim!==P.netEmo){P.anim=P.netEmo;P.at=0}}else P.anim=q.anim==='walk'?'idle':(q.anim||'idle')}}
   P.sayT=Math.max(0,P.sayT-dt);if(P.talkT>0&&P.talkT<90)P.talkT=Math.max(0,P.talkT-dt)}
-setInterval(()=>{if(!ME)return;sendPos(true);const n=Date.now();for(const[id,p]of[...PEOPLE])if(p.kind==='friend'&&n-p.lastT>14000)leave(id);
+setInterval(()=>{if(!ME)return;sendPos(true);if(NET.hub&&TVS.v)send({k:'tvs',s:tvShare()});const n=Date.now();for(const[id,p]of[...PEOPLE])if(p.kind==='friend'&&n-p.lastT>14000)leave(id);
   if(SAVE.ch&&!NET.hub&&NET.conn&&n-NET.lastRx>10000)lost(NET.gen);if(SAVE.ch&&NET.state==='off')netStart()},3000);
 
 /* =========================================================================================
@@ -907,7 +968,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
   if(mk.visible){mk.userData.t-=dt;mk.material.opacity=Math.max(0,mk.userData.t);mk.scale.setScalar(1+(.8-mk.userData.t));if(mk.userData.t<=0)mk.visible=false}
   if(ringMesh&&!RM)ringMesh.material.color.setHSL(.08,.6,.85+Math.sin(t*2)*.05);
   WORLD.lounge.visible=!ME||ME.area==='lounge';WORLD.room.visible=!!ME&&ME.area==='room';
-  updCamera(dt);renderer.render(scene,camera);bubbles();
+  updCamera(dt);renderer.render(scene,camera);bubbles();if(TVS.vid){placeTv();tvAudio()}
   fpsT+=dt;fpsN++;if(fpsT>3){const fps=fpsN/fpsT;fpsT=0;fpsN=0;if(SAVE.set.quality==='auto'&&fps<32&&renderer.getPixelRatio()>1){renderer.setPixelRatio(1);slow++}}}
 
 function enter(){$('hello').hidden=true;if(ME)return;ME=addPerson(SAVE.id,SAVE.name,SAVE.look,'me');{const sp=[[-1,4],[2.5,3.8],[-4,3.2],[4,1.2],[-3,-2],[2,-3]];const k=sp[Math.floor(Math.random()*sp.length)];ME.x=k[0]+(Math.random()-.5);ME.z=k[1]+(Math.random()-.5)}ME.yaw=Math.PI;CAM.yaw=.25;
@@ -927,7 +988,7 @@ function hello(){$('hello').hidden=false;$('loadMsg').hidden=true;$('hName').val
 $('loadMsg').hidden=true;
 if(!SAVE.name||!SAVE.look)hello();else enter();
 requestAnimationFrame(loop);
-window.__VL={mk:makeAvatar,get ME(){return ME},PEOPLE,SAVE,SEATS,OBST,NET,openPanel,closePanel,openArcade,arcadeTap,get AG(){return AG},goRoom,goLounge,decoStart,ROOMOBJ,tap,CAM,emote,buy,addCoins,camera,renderer};
+window.__VL={mk:makeAvatar,TVS,tvSet,ytId,get YTP(){return YTP},get ME(){return ME},PEOPLE,SAVE,SEATS,OBST,NET,openPanel,closePanel,openArcade,arcadeTap,get AG(){return AG},goRoom,goLounge,decoStart,ROOMOBJ,tap,CAM,emote,buy,addCoins,camera,renderer};
 }
 </script>
 </body>
