@@ -91,6 +91,13 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 .ibtns .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ibtns .sbtn{min-height:52px;font-size:17px}
 #intro:not(.wide) .ibtns{display:flex}#intro:not(.wide){justify-content:center}#intro:not(.wide) #introArt{margin:calc(10px + env(safe-area-inset-top)) 0 0}
 #startBack{align-self:flex-start;margin-bottom:-4px}
+.vipgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.vc{border-radius:14px;padding:10px 6px;background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.1);text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:132px}
+.vc .vd{font:12px/1 'Lilita One',Impact,sans-serif;letter-spacing:.5px;color:#D6D0F5}.vc .vn{font:800 12px/1.25 Nunito,sans-serif;color:#fff}
+.vc .vi{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font:20px/1 'Lilita One',Impact,sans-serif;color:#1B1030}
+.vc.done{opacity:.55}.vc.done .vd::after{content:' ✓';color:#5CF2A6}.vc.lock .vi{filter:grayscale(.8) brightness(.6)}
+.vc.ready{border-color:#FFD84D;box-shadow:0 0 16px rgba(255,216,77,.45);background:rgba(255,216,77,.12)}.vc .sbtn{min-height:34px;padding:0 10px;font-size:14px}
+.vipbar{height:12px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden}.vipbar i{display:block;height:100%;background:linear-gradient(90deg,#8b5cf6,#FFD84D)}
 html.land .sheet{left:auto;right:0;top:0;bottom:0;transform:none;width:min(420px,50%);max-height:none;border-radius:26px 0 0 26px;border-top:0;border-left:2px solid rgba(255,255,255,.1);padding-bottom:18px;padding-right:calc(18px + env(safe-area-inset-right))}
 html.rotR body,html.rotL body{position:fixed;top:0;left:0;transform-origin:0 0}
 html.rotR body{transform:rotate(90deg) translateY(-100%)}html.rotL body{transform:rotate(-90deg) translateX(-100%)}
@@ -188,8 +195,14 @@ body.home .hud,body.home #joy{display:none!important}
     <div class="grid"><button class="sbtn alt" id="iShop2">Shop</button><button class="sbtn alt" id="iChar2">Characters</button><button class="sbtn alt" id="iUpg2">Upgrades</button><button class="sbtn alt" id="iMap2">Map select</button></div>
     <div class="grid"><button class="sbtn alt" id="iMp2">Play together</button><button class="sbtn alt" id="iGear2">Settings</button></div>
     <button class="sbtn" id="iInstall" hidden>Get the app</button>
+    <button class="sbtn" id="iVip2" style="background:linear-gradient(135deg,#FFD84D,#ffb020);color:#1B1030">VIP Pass</button>
   </div>
 </div>
+<div class="ov" id="vip" hidden role="dialog" aria-labelledby="vipT" style="z-index:40"><div class="panel" style="max-width:640px;gap:12px">
+  <div class="hrow"><h2 id="vipT" style="margin:0">VIP Pass</h2><button class="sbtn alt" id="vipX" type="button">Close</button></div>
+  <p id="vipSub" style="margin:0"></p><div class="vipbar" aria-hidden="true"><i id="vipFill" style="width:0"></i></div>
+  <div class="vipgrid" id="vipGrid"></div>
+  <p class="keys" id="vipNote" style="margin:0"></p></div></div>
 <div class="ov" id="installHow" hidden role="dialog" aria-labelledby="ihT" style="z-index:40"><div class="panel" style="max-width:420px">
   <h2 id="ihT" style="margin:0">Get Trash Panda on your Home Screen</h2>
   <img src="icon-192.png" alt="" width="96" height="96" style="border-radius:22px;align-self:center">
@@ -214,6 +227,7 @@ body.home .hud,body.home #joy{display:none!important}
       <li><b>More heists:</b> the <b>Armored Truck</b> (level 2) drives up and down Main Street dropping money bags, and running right behind it knocks more loose. <b>The Museum</b> (level 3) has paintings, dinosaur bones and a royal crown in a glass case, with red pressure plates on the floor. <b>The Casino</b> (level 4) has slot machines, poker chips, a cashier cage and a very fast pit boss.</li>
       <li><b>The Hotel</b> (level 2) has a fountain lobby, luggage carts full of suitcases, guest rooms down the hall and a penthouse with a diamond necklace. The hotel safe behind the front desk needs your kit.</li>
       <li><b>The Airport</b> (level 4) is different: your getaway is a plane, so stash loot in its cargo hold at the end of the jet bridge. Suitcases ride the baggage carousel, moving walkways speed you along, the metal detector beeps if you walk through with loot (use the staff door instead), and a fast K9 dog patrols the gates.</li>
+      <li>The <b>VIP Pass</b> gives you a prize for every day you finish a night: cash, smoke bombs, a VIP mask, a crown snapback cap, a gold bag, VIP shades and, on day 14, a VIP limo. Play days in a row for bigger cash prizes.</li>
       <li>Every level gives up to <b>3 stars</b>: stash the target amount, don’t get caught, and don’t get spotted.</li>
       <li>The <b>daily heist</b> picks a level and a twist each day, like lights out or faster guards. Finish it for a 50% bonus.</li>
       <li>Press <b>Dance</b> (or Q) to show off. Your friend sees it when you play together.</li>
@@ -266,6 +280,7 @@ body.home .hud,body.home #joy{display:none!important}
     <h1 id="endTitle">Sunrise!</h1>
     <div class="big" id="endCash">$0</div>
     <p id="starLine" class="starL"></p>
+    <p id="vipEnd" class="keys" style="color:#FFD84D;font-weight:800" hidden></p><button class="sbtn" id="vipEndBtn" type="button" hidden style="align-self:center">Open VIP Pass</button>
     <p id="endLine"></p>
     <p id="best"></p>
     <p id="goalLine" style="font-weight:800"></p>
@@ -527,8 +542,8 @@ const VAN_LV=3;
 const RIDES=[{id:'dump',name:'Dumpster',blurb:'Where it all started.'},{id:'van',name:'Getaway van',lv:3,blurb:'Purple, roomy and fast.'},
  {id:'taxi',name:'Taxi',price:1200,blurb:'Nobody looks twice at a taxi.'},{id:'icecream',name:'Ice cream truck',price:2000,blurb:'Comes with a giant cone on the roof.'},
  {id:'monster',name:'Monster truck',price:3500,blurb:'Huge wheels. Very subtle.'},{id:'patrol',name:'Raccoon patrol car',price:5000,blurb:'Flashing lights, for raccoon business only.'},
- {id:'sports',name:'Red sports car',mega:'car1',blurb:'From your estate garage.'},{id:'limo',name:'Black limo',mega:'car2',blurb:'From your estate garage.'},{id:'goldcar',name:'Solid gold car',mega:'car3',blurb:'From your estate garage.'}];
-function rideOk(id){const R=RIDES.find(r=>r.id===id);if(!R)return false;return R.price?owns('ride:'+id):R.mega?!!(save.mega&&save.mega[R.mega]):R.lv?save.unlocked>=R.lv:true}
+ {id:'viplimo',name:'VIP limo',vip:true,blurb:'VIP Pass day 14 prize.'},{id:'sports',name:'Red sports car',mega:'car1',blurb:'From your estate garage.'},{id:'limo',name:'Black limo',mega:'car2',blurb:'From your estate garage.'},{id:'goldcar',name:'Solid gold car',mega:'car3',blurb:'From your estate garage.'}];
+function rideOk(id){const R=RIDES.find(r=>r.id===id);if(!R)return false;return R.vip?owns('ride:'+id):R.price?owns('ride:'+id):R.mega?!!(save.mega&&save.mega[R.mega]):R.lv?save.unlocked>=R.lv:true}
 function curRide(){return save.ride&&rideOk(save.ride)?save.ride:save.unlocked>=VAN_LV?'van':'dump'}
 function rideModel(id){const g=new THREE.Group();const A=(geo,m,x,y,z)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;g.add(o);return o};
   const glass=mat(0x9fb4ff,{metalness:.5,roughness:.15}),tire=mat(0x111111);
@@ -545,6 +560,8 @@ function rideModel(id){const g=new THREE.Group();const A=(geo,m,x,y,z)=>{const o
     const s=new THREE.Mesh(new THREE.PlaneGeometry(1.4,.35),new THREE.MeshBasicMaterial({map:signTex('NIGHT PATROL','#f4f8ff','#111318')}));s.position.set(1.02,.95,0);s.rotation.y=Math.PI/2;g.add(s)}
   else if(id==='sports'||id==='goldcar'){const gold=id==='goldcar';const m=mat(gold?0xffc43d:0xd62839,{metalness:gold?.9:.4,roughness:gold?.2:.35,emissive:gold?0x5a3c00:0,emissiveIntensity:gold?.35:0});
     A(new THREE.BoxGeometry(2,.6,4.6),m,0,.65,0);A(new THREE.BoxGeometry(1.7,.5,1.8),glass,0,1.18,-.3);A(new THREE.BoxGeometry(1.9,.08,.5),m,0,1.3,-2.1);[-.7,.7].forEach(x=>A(new THREE.BoxGeometry(.1,.35,.1),m,x,1.1,-2.1));wheels([-.95,.95],[1.4,-1.4],.38)}
+  else if(id==='viplimo'){const m=mat(0x5b21b6,{metalness:.7,roughness:.2});A(new THREE.BoxGeometry(2,.85,8),m,0,.8,0);A(new THREE.BoxGeometry(1.8,.7,5.4),glass,0,1.55,-.3);A(new THREE.BoxGeometry(1.82,.08,5.42),mat(0xffc43d,{metalness:.9,roughness:.2,emissive:0x5a3c00,emissiveIntensity:.4}),0,1.92,-.3);
+    [-1.02,1.02].forEach(x=>A(new THREE.BoxGeometry(.04,.08,8),mat(0xffc43d,{metalness:.9}),x,.95,0));const ug=new THREE.Mesh(new THREE.PlaneGeometry(2.6,8.6),new THREE.MeshBasicMaterial({color:0xb26bff,transparent:true,opacity:.45,blending:THREE.AdditiveBlending,depthWrite:false}));ug.rotation.x=-Math.PI/2;ug.position.y=.05;g.add(ug);wheels([-.95,.95],[3,-3],.42);h={x:1.1,z0:-4,z1:4}}
   else if(id==='limo'){const m=mat(0x111318,{metalness:.6,roughness:.25});A(new THREE.BoxGeometry(2,.85,8),m,0,.8,0);A(new THREE.BoxGeometry(1.8,.7,5.4),glass,0,1.55,-.3);A(new THREE.BoxGeometry(1.82,.08,5.42),m,0,1.92,-.3);wheels([-.95,.95],[3,-3],.42);h={x:1.1,z0:-4,z1:4}}
   return{g,h}}
 const RIDEG={dump:{g:dump,h:{x:1.3,z0:-1.9,z1:1.9}},van:{g:van,h:{x:1.6,z0:-2.75,z1:4}}};
@@ -1335,6 +1352,13 @@ function buildRaccoon(R){{const fur=mat(0x8d8fa3),dark=mat(0x2a2a35),light=mat(0
   const band=new THREE.Mesh(new THREE.CylinderGeometry(.27,.29,.2,18,1,true),new THREE.MeshStandardMaterial({color:0xffc43d,metalness:.85,roughness:.25,side:THREE.DoubleSide}));band.position.y=.1;R.crown.add(band);
   for(let i=0;i<5;i++){const a=i/5*Math.PI*2;const sp=new THREE.Mesh(new THREE.ConeGeometry(.07,.2,6),gold);sp.position.set(Math.sin(a)*.27,.3,Math.cos(a)*.27);R.crown.add(sp);
     const gem=new THREE.Mesh(new THREE.SphereGeometry(.04,8,6),mat([0xff4d6d,0x4dc3ff,0x5cf2a6][i%3],{emissive:[0xff4d6d,0x4dc3ff,0x5cf2a6][i%3],emissiveIntensity:.6}));gem.position.set(Math.sin(a)*.29,.1,Math.cos(a)*.29);R.crown.add(gem)}
+  R.cap=new THREE.Group();g.add(R.cap);R.cap.visible=false;{const blk=mat(0x15151c,{roughness:.7});const dome=new THREE.Mesh(new THREE.SphereGeometry(.37,18,10,0,Math.PI*2,0,Math.PI/2),blk);dome.position.set(0,1.6,.4);dome.scale.set(1,.75,1.05);R.cap.add(dome);
+    const brim=new THREE.Mesh(new THREE.CylinderGeometry(.26,.26,.04,18,1,false,0,Math.PI),blk);brim.position.set(0,1.62,.08);brim.rotation.y=Math.PI/2;R.cap.add(brim);
+    const band=new THREE.Mesh(new THREE.TorusGeometry(.36,.025,6,24),mat(0x8b5cf6,{emissive:0x5b21b6,emissiveIntensity:.5}));band.rotation.x=Math.PI/2;band.position.set(0,1.61,.4);R.cap.add(band);
+    const wh=mat(0xf4f4f8);[-.08,0,.08].forEach((x,i)=>{const c=new THREE.Mesh(new THREE.ConeGeometry(.035,i===1?.11:.08,4),wh);c.position.set(x,1.79+(i===1?.015:0),.73);c.rotation.x=.5;R.cap.add(c)});const cb=new THREE.Mesh(new THREE.BoxGeometry(.2,.035,.03),wh);cb.position.set(0,1.75,.72);cb.rotation.x=.5;R.cap.add(cb)}
+  R.vshades=new THREE.Group();g.add(R.vshades);R.vshades.visible=false;{const vl=mat(0x8b5cf6,{emissive:0x6d28d9,emissiveIntensity:.7,metalness:.4,roughness:.1}),fr=mat(0x111118);
+    [-.16,.16].forEach(x=>{const l=new THREE.Mesh(new THREE.BoxGeometry(.25,.14,.04),vl);l.position.set(x,1.46,.86);R.vshades.add(l)});const b2=new THREE.Mesh(new THREE.BoxGeometry(.14,.035,.03),fr);b2.position.set(0,1.49,.87);R.vshades.add(b2);
+    [-1,1].forEach(k=>{const arm=new THREE.Mesh(new THREE.BoxGeometry(.03,.03,.4),fr);arm.position.set(k*.29,1.47,.68);arm.rotation.y=k*.25;R.vshades.add(arm)})}
   R.shades=new THREE.Group();g.add(R.shades);R.shades.visible=false;const lens=mat(0x0a0a10,{metalness:.6,roughness:.1});
   [-.16,.16].forEach(x=>{const l=new THREE.Mesh(new THREE.BoxGeometry(.24,.13,.04),lens);l.position.set(x,1.46,.86);R.shades.add(l)});
   const br=new THREE.Mesh(new THREE.BoxGeometry(.12,.03,.03),lens);br.position.set(0,1.48,.87);R.shades.add(br);
@@ -1454,11 +1478,12 @@ const HOUSES=[
  {name:'Castle',price:12000,dist:42,blurb:'Towers, a keep and a gate. Raccoon royalty.'}];
 const save={savings:0,tier:0,nights:0,best:0,unlocked:1,level:1,bag:'classic',mask:'classic',hat:false,hatOn:false,cane:false,igloo:false,home:'main',smoke:1,shoes:0,bagLv:0,kit:false,trophies:{},outfit:null,owned:[],crew:0,lots:{},build:{},mega:{},ride:null,mvault:false,stars:{},daily:'',ts:0};
 const MASKS=[{id:'classic',name:'Classic',col:0x2a2a35,lv:1},{id:'gold',name:'Gold',col:0xffc43d,lv:99,trophy:'legend'},{id:'pink',name:'Pink',col:0xff7eb6,lv:2},{id:'red',name:'Red',col:0xe0303f,lv:3},{id:'blue',name:'Blue',col:0x3b82f6,lv:4},
- {id:'green',name:'Green',col:0x2f9e44,price:300},{id:'purple',name:'Purple',col:0x8b5cf6,price:400},{id:'orange',name:'Orange',col:0xff8a3d,price:450},{id:'neon',name:'Neon',col:0x22e5ff,price:900,fx:'glow'},{id:'rainbow',name:'Rainbow',col:0xff3b6b,price:1500,fx:'rainbow'},{id:'diamond',name:'Diamond',col:0x9ff3ff,lv:99,trophy:'vault',fx:'glow'}];
+ {id:'green',name:'Green',col:0x2f9e44,price:300},{id:'purple',name:'Purple',col:0x8b5cf6,price:400},{id:'orange',name:'Orange',col:0xff8a3d,price:450},{id:'neon',name:'Neon',col:0x22e5ff,price:900,fx:'glow'},{id:'rainbow',name:'Rainbow',col:0xff3b6b,price:1500,fx:'rainbow'},{id:'diamond',name:'Diamond',col:0x9ff3ff,lv:99,trophy:'vault',fx:'glow'},{id:'velvet',name:'VIP Velvet',col:0x7c3aed,lv:99,vip:3,fx:'glow'}];
 const owns=k=>(save.owned||[]).includes(k);
-const maskOk=m=>m.price?owns('mask:'+m.id):m.trophy?!!(save.trophies&&save.trophies[m.trophy]):save.unlocked>=m.lv;
+const fitOk=(slot,id)=>{const e=OUTFIT[slot].find(x=>x[0]===id);return e&&e[2]()?id:'none'};
+const maskOk=m=>m.vip?owns('mask:'+m.id):m.price?owns('mask:'+m.id):m.trophy?!!(save.trophies&&save.trophies[m.trophy]):save.unlocked>=m.lv;
 const SKINS=[{id:'classic',name:'Classic sack',ok:()=>true},{id:'black',name:'Black hip bag',ok:()=>save.unlocked>=BAG_LV,how:'reach level 2',sash:0x15151c},{id:'cane',name:'Candy cane bag',ok:()=>!!save.cane,how:'stash $900 in Santa’s Workshop',sash:0xd62839},
- {id:'camo',name:'Camo bag',price:400,sash:0x4b5320},{id:'leopard',name:'Leopard bag',price:500,sash:0x8b5a2b},{id:'gold',name:'Gold bag',price:600,sash:0xb8860b},{id:'money',name:'Money bag',price:900,sash:0x1d6b33},{id:'rainbowbag',name:'Rainbow bag',price:1200,sash:0x8b5cf6}];
+ {id:'camo',name:'Camo bag',price:400,sash:0x4b5320},{id:'leopard',name:'Leopard bag',price:500,sash:0x8b5a2b},{id:'gold',name:'Gold bag',price:600,sash:0xb8860b},{id:'money',name:'Money bag',price:900,sash:0x1d6b33},{id:'rainbowbag',name:'Rainbow bag',price:1200,sash:0x8b5cf6},{id:'vip',name:'VIP gold bag',ok:()=>owns('bag:vip'),how:'VIP Pass day 7',sash:0xffc43d}];
 const skinOk=s=>s.price?owns('bag:'+s.id):s.ok();
 const _skinMats={};
 function skinMat(id){if(_skinMats[id])return _skinMats[id];const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');let m;
@@ -1466,13 +1491,14 @@ function skinMat(id){if(_skinMats[id])return _skinMats[id];const c=document.crea
   else{if(id==='camo'){x.fillStyle='#5b6b3a';x.fillRect(0,0,128,128);['#3b4a26','#8a7a4e','#2b2f1e','#6f8a45'].forEach((col,k)=>{x.fillStyle=col;for(let i=0;i<9;i++){x.beginPath();x.ellipse((i*37+k*23)%128,(i*53+k*41)%128,10+((i+k)%3)*5,6+((i*k)%3)*4,(i+k),0,7);x.fill()}})}
     else if(id==='leopard'){x.fillStyle='#d9a55b';x.fillRect(0,0,128,128);for(let i=0;i<22;i++){const px=(i*47)%128,py=(i*29+i*i)%128;x.strokeStyle='#3a2410';x.lineWidth=4;x.beginPath();x.arc(px,py,6+(i%3),0,5);x.stroke();x.fillStyle='#8b5a2b';x.beginPath();x.arc(px,py,3,0,7);x.fill()}}
     else if(id==='money'){x.fillStyle='#2f8f4a';x.fillRect(0,0,128,128);x.fillStyle='#e8f5e0';x.beginPath();x.arc(64,64,30,0,7);x.fill();x.fillStyle='#1d6b33';x.font='bold 44px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('$',64,67)}
+    else if(id==='vip'){x.fillStyle='#14081f';x.fillRect(0,0,128,128);x.fillStyle='#ffc43d';for(let i=0;i<4;i++)for(let j=0;j<4;j++){const cx=16+i*32,cy=16+j*32;x.beginPath();x.moveTo(cx-10,cy+6);x.lineTo(cx-10,cy-6);x.lineTo(cx-5,cy);x.lineTo(cx,cy-9);x.lineTo(cx+5,cy);x.lineTo(cx+10,cy-6);x.lineTo(cx+10,cy+6);x.closePath();x.fill()}}
     else if(id==='rainbowbag'){['#ff4d6d','#ff9f43','#ffd84d','#5cf2a6','#4dc3ff','#8b5cf6'].forEach((col,k)=>{x.fillStyle=col;x.fillRect(0,k*128/6,128,128/6+1)})}
     else{x.fillStyle='#15151c';x.fillRect(0,0,128,128)}
     const t=new THREE.CanvasTexture(c);m=new THREE.MeshStandardMaterial({map:t,roughness:.55})}
   return _skinMats[id]=m}
 function applyMask(){const m=MASKS.find(x=>x.id===save.mask&&maskOk(x))||MASKS[0];P.maskMat.color.setHex(m.col);if(m.id!=='classic')P.maskMat.emissive.setHex(m.col),P.maskMat.emissiveIntensity=.18;else P.maskMat.emissiveIntensity=0}const BAG_LV=2;
 try{Object.assign(save,JSON.parse(localStorage.getItem('tph-save')||'{}'));if(!save.best)save.best=+localStorage.getItem('tph-best')||0}catch(_){}
-function fixSave(){if(!save.stars||typeof save.stars!=='object')save.stars={};if(!save.build||typeof save.build!=='object')save.build={};if(!save.mega||typeof save.mega!=='object')save.mega={};if(save.lots)for(const k in save.lots)if(save.lots[k]&&save.build[k]==null)save.build[k]=4;if(!Array.isArray(save.owned))save.owned=[];if(!save.lots||typeof save.lots!=='object')save.lots={};save.crew=+save.crew||0;if(!save.trophies||typeof save.trophies!=='object')save.trophies={};if(!save.outfit||typeof save.outfit!=='object')save.outfit={head:save.hat&&save.hatOn?'santa':'none',face:'none',neck:'none'};if(save.tier>=6)save.trophies.castle=true}
+function fixSave(){if(!save.vip||typeof save.vip!=='object')save.vip={};save.vip=Object.assign({days:0,streak:0,last:'',claimed:[],bonus:''},save.vip);if(!Array.isArray(save.vip.claimed))save.vip.claimed=[];if(!save.stars||typeof save.stars!=='object')save.stars={};if(!save.build||typeof save.build!=='object')save.build={};if(!save.mega||typeof save.mega!=='object')save.mega={};if(save.lots)for(const k in save.lots)if(save.lots[k]&&save.build[k]==null)save.build[k]=4;if(!Array.isArray(save.owned))save.owned=[];if(!save.lots||typeof save.lots!=='object')save.lots={};save.crew=+save.crew||0;if(!save.trophies||typeof save.trophies!=='object')save.trophies={};if(!save.outfit||typeof save.outfit!=='object')save.outfit={head:save.hat&&save.hatOn?'santa':'none',face:'none',neck:'none'};if(save.tier>=6)save.trophies.castle=true}
 fixSave();
 const TROPHIES=[
  {id:'first',name:'First Haul',desc:'Stash loot for the first time.'},
@@ -1491,6 +1517,7 @@ const TROPHIES=[
  {id:'cage',name:'High Roller',desc:'Empty the casino cashier cage in one night.'},
  {id:'jetset',name:'Jet Setter',desc:'Stash the golden suitcase from the airport baggage carousel.'},
  {id:'hotel',name:'Do Not Disturb',desc:'Stash the diamond necklace from the hotel penthouse.'},
+ {id:'vip',name:'VIP Legend',desc:'Finish all 14 days of the VIP Pass.'},
  {id:'perfect',name:'Perfect Heist',desc:'Earn all 3 stars on any level.'},
  {id:'daily',name:'Daily Heister',desc:'Finish a daily heist.'},
  {id:'dance',name:'Show Off',desc:'Dance while a guard is chasing you.'},
@@ -1532,8 +1559,8 @@ const GAR={bays:{},ring:null,cars:{}},MV={g:new THREE.Group(),sale:null,pile:nul
  const B=(w,h,d,m,x,y,z)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;scene.add(o);return o};
  B(W2,4.2,.5,wm,gx,2.1,gz-5);[-W2/2,W2/2].forEach(x=>B(.5,4.2,10,wm,gx+x,2.1,gz));B(W2+1,.4,11,roof,gx,4.4,gz-.3);
  const sg=new THREE.Mesh(new THREE.PlaneGeometry(14,1.8),new THREE.MeshBasicMaterial({map:signTex('GETAWAY GARAGE','#1b1030','#ffd84d')}));sg.position.set(gx,4.4,gz+5.3);scene.add(sg);
- RIDES.filter(r=>r.id!=='dump').forEach((r,i)=>{const x=gx-W2/2+bay/2+.5+i*((W2-1)/8);GAR.bays[r.id]={x,z:gz};
-   if(i)B(.2,4.2,8,mat(0xcfc6b4),x-(W2-1)/16,2.1,gz-1);const ln=new THREE.Mesh(new THREE.PlaneGeometry(.15,9),new THREE.MeshBasicMaterial({color:0xe8e2b0}));ln.rotation.x=-Math.PI/2;ln.position.set(x+(W2-1)/16,.05,gz+1);scene.add(ln)});
+ const nb=RIDES.length-1;RIDES.filter(r=>r.id!=='dump').forEach((r,i)=>{const x=gx-W2/2+3+i*((W2-6)/(nb-1));GAR.bays[r.id]={x,z:gz};
+   const half=(W2-6)/(nb-1)/2;if(i)B(.2,4.2,8,mat(0xcfc6b4),x-half,2.1,gz-1);const ln=new THREE.Mesh(new THREE.PlaneGeometry(.15,9),new THREE.MeshBasicMaterial({color:0xe8e2b0}));ln.rotation.x=-Math.PI/2;ln.position.set(x+half,.05,gz+1);scene.add(ln)});
  GAR.ring=new THREE.Mesh(new THREE.RingGeometry(2.6,3.1,40),new THREE.MeshBasicMaterial({color:0x5cf2a6,transparent:true,opacity:.75,side:THREE.DoubleSide}));GAR.ring.rotation.x=-Math.PI/2;GAR.ring.position.y=.07;scene.add(GAR.ring);
  // money vault: glass walls so you can see the gold pile grow
  const vx=HSPOT.vault.cx,vz=HSPOT.vault.cz;MV.g.position.set(vx,0,vz);scene.add(MV.g);const V=(geo,m,x,y,z)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;MV.g.add(o);return o};
@@ -1564,7 +1591,7 @@ function renderExtras(){const el=$('hExtras');if(!el)return;const cur=curRide(),
    <div class="hrow" style="margin-top:10px"><div><span class="lbl">Getaway garage</span><b style="font-size:18px">${RIDES.filter(r=>rideOk(r.id)).length} of ${RIDES.length} rides</b></div></div>
    <p>Pick the ride that waits for you at the hideout on every heist.</p><button class="sbtn alt" data-spot="garage">${homeFocus&&homeFocus.spot==='garage'?'Back to my house':'Look at the garage'}</button>
    <div class="lots">${RIDES.map(r=>{const ok=rideOk(r.id),on=cur===r.id,can=r.price&&sv>=r.price;
-     return `<div class="lot ${on?'f':''}"><div><b></b><span>${on?'Waiting at your hideout':ok?(r.id==='dump'?'Always yours':'In your garage'):r.price?money(r.price):r.mega?'Build it at your mega mansion estate':'Reach level '+r.lv}</span></div>${on?'':ok?`<button class="sbtn" data-ride="${r.id}">Use</button>`:r.price?`<button class="sbtn" data-ridebuy="${r.id}" ${can?'':'disabled'}>${can?'Buy':'Need '+money(r.price-sv)}</button>`:`<button class="sbtn" disabled>${LOCK}</button>`}</div>`}).join('')}</div>`;
+     return `<div class="lot ${on?'f':''}"><div><b></b><span>${on?'Waiting at your hideout':ok?(r.id==='dump'?'Always yours':'In your garage'):r.price?money(r.price):r.vip?'VIP Pass day 14 prize':r.mega?'Build it at your mega mansion estate':'Reach level '+r.lv}</span></div>${on?'':ok?`<button class="sbtn" data-ride="${r.id}">Use</button>`:r.price?`<button class="sbtn" data-ridebuy="${r.id}" ${can?'':'disabled'}>${can?'Buy':'Need '+money(r.price-sv)}</button>`:`<button class="sbtn" disabled>${LOCK}</button>`}</div>`}).join('')}</div>`;
   const bs=[...el.querySelectorAll('.lot b')];RIDES.forEach((r,i)=>bs[i].textContent=r.name);
   const mb=$('mvBuy');if(mb)mb.onclick=()=>{if(save.mvault||save.savings<VAULT_P)return;save.savings-=VAULT_P;save.mvault=true;store();fanfare();homeFocus={spot:'vault'};applyGarage();renderHome('Your money vault is built! Watch the gold pile grow.')}}
 document.addEventListener('click',e=>{const sp=e.target.closest('[data-spot]'),u=e.target.closest('[data-ride]'),bu=e.target.closest('[data-ridebuy]');
@@ -1703,7 +1730,7 @@ const MEGAG={};let heliRotor=null;
   const tail=new THREE.Mesh(new THREE.BoxGeometry(5,.4,.4),mat(0xd62839));tail.position.set(-3.8,1.9,0);hb.add(tail);[-1,1].forEach(k=>{const sk=new THREE.Mesh(new THREE.BoxGeometry(4,.12,.12),mat(0x333333));sk.position.set(0,.2,k*1.1);hb.add(sk)});
   heliRotor=new THREE.Group();heliRotor.position.set(0,3.4,0);hb.add(heliRotor);[0,1].forEach(k=>{const bl=new THREE.Mesh(new THREE.BoxGeometry(9,.06,.35),mat(0x222222));bl.rotation.y=k*Math.PI/2;heliRotor.add(bl)})}
  {const g=grp('statue');add(g,new THREE.BoxGeometry(5,2,5),mat(0xe8e0d0),-24,1,-2);const R={g:new THREE.Group()};buildRaccoon(R);scene.remove(R.g);R.g.scale.setScalar(3.2);R.g.position.set(-24,2,-2);R.g.rotation.y=.4;
-  R.g.traverse(o=>{if(o.isMesh)o.material=gold});g.add(R.g);R.hat.visible=R.crown.visible=R.shades.visible=R.scarf.visible=R.back.visible=R.sack.visible=R.cane.visible=R.sash.visible=false;R.crown.visible=true}
+  R.g.traverse(o=>{if(o.isMesh)o.material=gold});g.add(R.g);R.hat.visible=R.crown.visible=R.shades.visible=R.scarf.visible=R.cap.visible=R.vshades.visible=R.back.visible=R.sack.visible=R.cane.visible=R.sash.visible=false;R.crown.visible=true}
  {const g=grp('lights');const cols=[0xff4d6d,0xffd84d,0x5cf2a6,0x4dc3ff,0xc58bff];for(let z=0;z<=32;z+=4){[-4.5,4.5].forEach(x=>{add(g,new THREE.CylinderGeometry(.08,.08,4,6),mat(0x333333),x,2,z)});
    for(let i=0;i<8;i++){const b=new THREE.Mesh(new THREE.SphereGeometry(.16,8,6),new THREE.MeshBasicMaterial({color:cols[(i+z)%5]}));b.position.set(-4.5+i*9/7,3.9-Math.sin(i/7*Math.PI)*.5,z);g.add(b)}}}
 }
@@ -1840,8 +1867,8 @@ function renderBuy(){const bb=$('buyBar');if(!closetPv){bb.hidden=true;return}co
   $('buyYes').onclick=()=>{if(save.savings<it.price)return;save.savings-=it.price;save.owned.push(closetPv.k+':'+it.id);if(closetPv.k==='mask')save.mask=it.id;else save.bag=it.id;store();fanfare();closetPv=null;renderBuy();renderBag();renderMask();renderHome(`${name} bought and equipped!`)}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-bag]');if(!b||b.disabled)return;const s=SKINS.find(x=>x.id===b.dataset.bag);if(!s)return;
   if(skinOk(s)){save.bag=s.id;closetPv=null;store();beep(700,.08)}else if(s.price){closetPv={k:'bag',id:s.id}}renderBuy();renderBag()});
-const OUTFIT={head:[['none','No hat',()=>true,''],['santa','Santa hat',()=>save.hat,'Stash $400 in Santa’s Workshop'],['crown','Crown',()=>save.trophies.castle,'Buy the castle']],
-  face:[['none','Nothing',()=>true,''],['shades','Sunglasses',()=>save.trophies.big,'Earn Big Night']],
+const OUTFIT={head:[['none','No hat',()=>true,''],['santa','Santa hat',()=>save.hat,'Stash $400 in Santa’s Workshop'],['crown','Crown',()=>save.trophies.castle,'Buy the castle'],['cap','Crown snapback',()=>owns('fit:cap'),'VIP Pass day 5']],
+  face:[['none','Nothing',()=>true,''],['shades','Sunglasses',()=>save.trophies.big,'Earn Big Night'],['vipshades','VIP shades',()=>owns('fit:vipshades'),'VIP Pass day 10']],
   neck:[['none','Nothing',()=>true,''],['scarf','Bandit scarf',()=>save.trophies.ghost,'Earn Ghost']]};
 function renderOutfit(){[['head','headRow','Head'],['face','faceRow','Face'],['neck','neckRow','Neck']].forEach(([slot,id,lab])=>{
   const opts=OUTFIT[slot];let cur=save.outfit[slot];const co=opts.find(o=>o[0]===cur);if(!co||!co[2]())cur='none';const locked=opts.filter(o=>!o[2]());
@@ -1853,9 +1880,9 @@ function renderTrophies(){const got=TROPHIES.filter(t=>save.trophies[t.id]).leng
     return `<div class="troph ${on?'got':''}"><span class="cup" aria-hidden="true">${CUP}</span><div><b>${t.name}</b><span>${t.desc}${t.reward?' Reward: '+t.reward.toLowerCase()+'.':''}</span></div><em>${on?'Earned':'Locked'}</em></div>`}).join('')}
 const CUP='<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 3h10v3h3v2a4 4 0 0 1-4 4h-.3A5 5 0 0 1 13 14.9V18h3v3H8v-3h3v-3.1A5 5 0 0 1 8.3 12H8a4 4 0 0 1-4-4V6h3zm-1 5h1V8H6zm11 0h1V8h-1z"/></svg>';
 function renderMask(){
-  const cur=(MASKS.find(x=>x.id===save.mask&&maskOk(x))||MASKS[0]).id,next=MASKS.find(x=>!maskOk(x)&&!x.trophy&&!x.price);
+  const cur=(MASKS.find(x=>x.id===save.mask&&maskOk(x))||MASKS[0]).id,next=MASKS.find(x=>!maskOk(x)&&!x.trophy&&!x.price&&!x.vip);
   $('maskRow').innerHTML=`<span class="lbl">Mask</span>`+MASKS.map(m=>{const ok=maskOk(m),hex='#'+m.col.toString(16).padStart(6,'0'),pv=closetPv&&closetPv.k==='mask'&&closetPv.id===m.id,bg=m.fx==='rainbow'?'linear-gradient(135deg,#ff4d6d,#ffd84d,#5cf2a6,#4dc3ff,#8b5cf6)':hex;
-    return `<button class="sw ${cur===m.id||pv?'on':''}" data-mask="${m.id}" style="background:${bg}${m.fx==='glow'?';box-shadow:0 0 12px '+hex:''}" aria-pressed="${cur===m.id}" aria-label="${m.name} mask${ok?'':m.price?', '+money(m.price):m.trophy?', locked':', unlocks at level '+m.lv}" ${ok||m.price?'':'disabled'}>${ok?'':m.price?'<b style="font-size:10px;color:#fff;text-shadow:0 1px 2px #000">$</b>':LOCK}</button>`}).join('')+
+    return `<button class="sw ${cur===m.id||pv?'on':''}" data-mask="${m.id}" style="background:${bg}${m.fx==='glow'?';box-shadow:0 0 12px '+hex:''}" aria-pressed="${cur===m.id}" aria-label="${m.name} mask${ok?'':m.price?', '+money(m.price):m.vip?', VIP Pass prize':m.trophy?', locked':', unlocks at level '+m.lv}" ${ok||m.price?'':'disabled'}>${ok?'':m.price?'<b style="font-size:10px;color:#fff;text-shadow:0 1px 2px #000">$</b>':LOCK}</button>`}).join('')+
     `<span class="lvinfo" style="min-height:0;width:100%">${MASKS.find(x=>x.id===cur).name} mask on.${next?` Reach level ${next.lv} for the ${next.name.toLowerCase()} mask.`:''}${maskOk(MASKS[1])?'':' Earn Lockdown Legend for the gold mask.'}${maskOk(MASKS.find(x=>x.id==='diamond'))?'':' Empty the bank vault for the diamond mask.'} Masks marked $ are for sale: tap one to try it on.</span>`;
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-mask]');if(!b||b.disabled)return;const m=MASKS.find(x=>x.id===b.dataset.mask);if(!maskOk(m)){if(m.price){closetPv={k:'mask',id:m.id};renderBuy();renderMask()}return}closetPv=null;renderBuy();save.mask=b.dataset.mask;store();applyMask();renderMask();beep(820,.08)});
@@ -1932,6 +1959,8 @@ function finish(all){
   // daily heist bonus
   if(LV.daily){if(save.daily!==dayKey()&&cash>0){const bonus=Math.round(cash*.5);save.savings+=bonus;save.daily=dayKey();extraT.push('daily');$('goalLine').textContent=`Daily heist done! Bonus: +${money(bonus)} to your savings.`;$('goalLine').style.color='#5CF2A6'}
     else if(save.daily===dayKey())$('goalLine').textContent='You already got today’s daily bonus. A new daily heist starts tomorrow.'}
+  {const earned=vipEarn(),st=vipState(),n=st.ready.length+(st.bonus?1:0);$('vipEnd').hidden=!earned&&!n;$('vipEndBtn').hidden=!n;
+    $('vipEnd').textContent=earned?`VIP day ${Math.min(save.vip.days,14)} earned!`+(save.vip.streak>1?` ${save.vip.streak} days in a row.`:'')+(n?' Your prize is ready.':''):n?'You have a VIP prize waiting.':''}
   extraT.forEach(award);store();
   if(cash>=100&&caughtN===0)award('ghost');if(cash>=1000)award('big');if(all)award('clean');if(lvl===5&&cash>=2000)award('legend');
   if(save.hat&&save.cane)award('naughty');if(LV.special==='mall'&&cash>=1500)award('mallrat');if(vaultAll)award('vault');if(save.nights>=25)award('owl');
@@ -1959,6 +1988,38 @@ function caught(){
 }
 
 
+/* ---------- VIP Pass: a prize for each day you play ---------- */
+const VIP=[{d:1,t:'cash',v:250},{d:2,t:'smoke',v:2},{d:3,t:'mask',id:'velvet',n:'VIP velvet mask'},{d:4,t:'cash',v:500},{d:5,t:'fit',id:'cap',n:'Crown snapback cap'},{d:6,t:'cash',v:750},{d:7,t:'bag',id:'vip',n:'VIP gold bag'},
+ {d:8,t:'smoke',v:3},{d:9,t:'cash',v:1000},{d:10,t:'fit',id:'vipshades',n:'VIP purple shades'},{d:11,t:'cash',v:1500},{d:12,t:'smoke',v:5},{d:13,t:'cash',v:2000},{d:14,t:'ride',id:'viplimo',n:'VIP limo getaway car'}];
+const VIP_ICON={cash:['$','#5CF2A6'],smoke:['●','#b9c0cc'],mask:['◆','#a78bfa'],fit:['♛','#e8e4f5'],bag:['♛','#FFD84D'],ride:['★','#c084fc']};
+const vipKeyDate=k=>{const [y,m,d]=String(k).split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
+function vipState(){const v=save.vip;return{days:v.days,streak:v.streak,today:v.last===dayKey(),ready:VIP.filter(r=>r.d<=v.days&&!v.claimed.includes(r.d)),bonus:v.days>14&&v.bonus!==dayKey()&&v.last===dayKey()}}
+const vipBoost=()=>1+.1*Math.min(Math.max(save.vip.streak-1,0),5);
+function vipName(r){return r.t==='cash'?money(Math.round(r.v*vipBoost())):r.t==='smoke'?r.v+' smoke bombs':r.n}
+function vipEarn(){const v=save.vip,t=dayKey();if(v.last===t)return false;const gap=v.last?Math.round((vipKeyDate(t)-vipKeyDate(v.last))/864e5):99;
+  v.streak=gap===1?v.streak+1:1;v.days++;v.last=t;return true}
+function vipClaim(d){const v=save.vip,r=VIP.find(x=>x.d===d);if(!r||r.d>v.days||v.claimed.includes(d))return;let msg='';
+  if(r.t==='cash'){const c=Math.round(r.v*vipBoost());save.savings+=c;msg=`+${money(c)} added to your savings!`}
+  else if(r.t==='smoke'){save.smoke+=r.v;msg=`+${r.v} smoke bombs!`}
+  else{const key={mask:'mask:',fit:'fit:',bag:'bag:',ride:'ride:'}[r.t]+r.id;if(!owns(key))save.owned.push(key);
+    if(r.t==='mask'){save.mask=r.id;applyMask()}else if(r.t==='bag')save.bag=r.id;else if(r.t==='fit'){save.outfit=save.outfit||{};save.outfit[r.id==='cap'?'head':'face']=r.id}else if(r.t==='ride'){save.ride=r.id;applyHideout();award('vip')}
+    msg=`You got the ${r.n}!`+(r.t==='ride'?' It waits at every heist now.':' You’re wearing it now.')}
+  v.claimed.push(d);store();fanfare();renderVip(msg);if(typeof renderIntro==='function')renderIntro()}
+function vipBonus(){const v=save.vip;if(!(v.days>14&&v.bonus!==dayKey()&&v.last===dayKey()))return;v.bonus=dayKey();save.savings+=500;store();fanfare();renderVip('VIP daily bonus: +$500!')}
+function renderVip(msg){const v=save.vip,st=vipState(),nx=Math.min(v.days+1,15);
+  $('vipSub').textContent=(v.days?`Day ${Math.min(v.days,14)} of 14`:'Day 0 of 14')+(v.streak>1?` · ${v.streak} days in a row, so cash prizes are +${Math.round((vipBoost()-1)*100)}%`:'')+(msg?' · '+msg:'');
+  $('vipFill').style.width=Math.min(100,v.days/14*100)+'%';
+  $('vipGrid').innerHTML=VIP.map(r=>{const done=v.claimed.includes(r.d),ready=r.d<=v.days&&!done,ic=VIP_ICON[r.t];
+    return `<div class="vc ${done?'done':ready?'ready':'lock'}"><span class="vd">DAY ${r.d}</span><span class="vi" style="background:${ic[1]}" aria-hidden="true">${ic[0]}</span><span class="vn"></span>${ready?`<button class="sbtn" data-vipclaim="${r.d}" type="button">Claim</button>`:''}</div>`}).join('')+
+    (v.days>14?`<div class="vc ${st.bonus?'ready':'done'}"><span class="vd">EVERY DAY</span><span class="vi" style="background:#5CF2A6" aria-hidden="true">$</span><span class="vn">VIP daily bonus $500</span>${st.bonus?'<button class="sbtn" id="vipBonusBtn" type="button">Claim</button>':''}</div>`:'');
+  [...$('vipGrid').querySelectorAll('.vn')].slice(0,VIP.length).forEach((el,i)=>el.textContent=vipName(VIP[i]));
+  const bb=$('vipBonusBtn');if(bb)bb.onclick=vipBonus;
+  $('vipNote').textContent=st.today?(v.days>=14?'You’ve finished the VIP Pass! Come back each day for a $500 VIP bonus.':`You earned today’s VIP day. Come back tomorrow for day ${nx}.`):`Finish a night today to earn VIP day ${nx}. Play days in a row for bigger cash prizes. Missing a day only resets the streak; you keep your prizes.`}
+function openVip(){$('intro').hidden=true;renderVip();$('vip').hidden=false;$('vip').scrollTop=0}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-vipclaim]');if(b)vipClaim(+b.dataset.vipclaim)});
+$('vipX').addEventListener('click',()=>{$('vip').hidden=true;if(state==='title'){$('intro').hidden=false;renderIntro()}});
+$('vipEndBtn').addEventListener('click',()=>{renderVip();$('vip').hidden=false});
+
 /* ---------- installable app ---------- */
 {let deferred=null;const standalone=()=>matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches||navigator.standalone===true;
  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -1974,14 +2035,14 @@ function caught(){
  if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});}
 /* ---------- intro screen ---------- */
 function introSize(){const a=$('introArt');if(!a)return;const land=VW/VH>1.15,w=land?Math.min(VW,VH*1.7768):Math.min(VW,760);$('intro').classList.toggle('wide',land);a.style.width=w+'px';a.style.setProperty('--u',(w/100)+'px')}
-function renderIntro(){const ct=money(save.savings||0);$('iCash').textContent=ct;$('iCash').style.fontSize=`calc(var(--u) * ${Math.min(2.7,11.5/ct.length).toFixed(2)})`;const L=LEVELS[save.level-1];$('iLvl').textContent=(L.special?L.name:`Level ${save.level} · ${L.name}`)+' '+starTxt(starsOf(save.level));$('iHouse').textContent='My house: '+houseName(homeKey());introSize()}
+function renderIntro(){{const st=vipState(),n=st.ready.length+(st.bonus?1:0),b=$('iVip2');if(b)b.textContent=n?`VIP Pass · ${n} prize${n>1?'s':''} ready!`:'VIP Pass';}const ct=money(save.savings||0);$('iCash').textContent=ct;$('iCash').style.fontSize=`calc(var(--u) * ${Math.min(2.7,11.5/ct.length).toFixed(2)})`;const L=LEVELS[save.level-1];$('iLvl').textContent=(L.special?L.name:`Level ${save.level} · ${L.name}`)+' '+starTxt(starsOf(save.level));$('iHouse').textContent='My house: '+houseName(homeKey());introSize()}
 function showIntro(){state='title';dailyOn=false;$('start').hidden=true;$('end').hidden=true;$('home').hidden=true;$('mp').hidden=true;document.body.classList.remove('home');$('intro').hidden=false;renderLevels();reset();renderIntro();updSmoke()}
 function openMenu(scrollTo){$('intro').hidden=true;$('start').hidden=false;renderLevels();const el=scrollTo&&$(scrollTo);const ov=$('start');ov.scrollTop=0;if(el)setTimeout(()=>el.scrollIntoView({block:'center'}),30)}
 function openHomeTab(tab){$('intro').hidden=true;goHome();if(tab!=='house'){const b=document.querySelector(`[data-tab="${tab}"]`);if(b)b.click()}}
 const iPlay=()=>{$('intro').hidden=true;dailyOn=false;start()};
 [['iPlay',iPlay],['iPlay2',iPlay],['iShop',()=>openHomeTab('shop')],['iShop2',()=>openHomeTab('shop')],['iPlus',()=>openHomeTab('shop')],['iChar',()=>openHomeTab('closet')],['iChar2',()=>openHomeTab('closet')],
  ['iUpg',()=>openHomeTab('house')],['iUpg2',()=>openHomeTab('house')],['iMap',()=>openMenu('lvT')],['iMap2',()=>openMenu('lvT')],['iGear',()=>openMenu('gfxInfo')],['iGear2',()=>openMenu('gfxInfo')],
- ['iVip',()=>openHomeTab('trophy')],['iMini',()=>{$('intro').hidden=true;mpOpen()}],['iMp2',()=>{$('intro').hidden=true;mpOpen()}],
+ ['iVip',openVip],['iVip2',openVip],['iMini',()=>{$('intro').hidden=true;mpOpen()}],['iMp2',()=>{$('intro').hidden=true;mpOpen()}],
  ['startBack',()=>{$('start').hidden=true;$('intro').hidden=false;renderIntro()}],['menuBtn',()=>{if(MP.on)mpLeave();showIntro()}],['dailyBtnI',()=>{if(MP.on)return;$('intro').hidden=true;dailyOn=true;start()}]]
  .forEach(([id,f])=>{const b=$(id);if(b)b.addEventListener('click',()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume&&ac.resume()}catch(_){}beep(660,.06,'triangle',.04);f()})});
 addEventListener('resize',()=>setTimeout(introSize,60));
@@ -2033,14 +2094,14 @@ function stepHelpers(dt,t){
 const MP={on:false,room:null,user:null,code:'',host:false,mode:'coop',lvl:1,t0:0,night:0,j:0,rem:[],rr:{},names:{},rinv:{},hitOut:{},seenSm:{},seenAl:{},al:null,sm:null,lastHit:0,hostHit:0,hostG:null,otherCash:0,stoSet:new Set(),myPeer:'',f:0};
 let closetPv=null;
 function myLook(){const o=save.outfit||{},sk=SKINS.find(s=>s.id===save.bag),pv=state==='home'&&closetPv;let bs=sk&&skinOk(sk)?sk.id:'classic';if(pv&&pv.k==='bag')bs=pv.id;
-  return{b:bs,h:o.head==='santa'&&save.hat?'santa':o.head==='crown'&&save.trophies.castle?'crown':'none',f:o.face==='shades'&&save.trophies.big?'shades':'none',n:o.neck==='scarf'&&save.trophies.ghost?'scarf':'none',...(()=>{const mk=pv&&pv.k==='mask'?MASKS.find(x=>x.id===pv.id):(MASKS.find(x=>x.id===save.mask&&maskOk(x))||MASKS[0]);return{m:mk.col,mfx:mk.fx||''}})()}}
+  return{b:bs,h:fitOk('head',o.head),f:fitOk('face',o.face),n:fitOk('neck',o.neck),...(()=>{const mk=pv&&pv.k==='mask'?MASKS.find(x=>x.id===pv.id):(MASKS.find(x=>x.id===save.mask&&maskOk(x))||MASKS[0]);return{m:mk.col,mfx:mk.fx||''}})()}}
 function dress(R,o,bagN,moving,t){
   R.tail.rotation.y=Math.sin(t*(moving?12:3))*.35;R.feet[0].position.z=.1+(moving?Math.sin(t*14)*.18:0);R.feet[1].position.z=.1-(moving?Math.sin(t*14)*.18:0);
   const bs=o.b||'classic';R.back.visible=bs==='classic'&&bagN>0;R.back.scale.setScalar(.7+bagN*.12);
   const hip=bs!=='classic'&&bs!=='cane';R.sack.visible=hip;R.cane.visible=bs==='cane';R.sash.visible=bs!=='classic';
   {const sk=SKINS.find(s=>s.id===bs);R.sashMat.color.setHex(sk&&sk.sash||0x15151c);if(hip&&R.skin!==bs){R.skin=bs;const m=skinMat(bs==='black'?'black':bs);R.sackBody.material=m;R.sackNeck.material=m}}
   const sc=.8+bagN*.1,rz=moving?Math.sin(t*14)*.18:0;R.sack.scale.setScalar(sc);R.sack.rotation.z=rz;R.cane.scale.setScalar(sc);R.cane.rotation.z=rz;
-  R.hat.visible=o.h==='santa';R.crown.visible=o.h==='crown';R.shades.visible=o.f==='shades';R.scarf.visible=o.n==='scarf';
+  R.hat.visible=o.h==='santa';R.crown.visible=o.h==='crown';R.cap.visible=o.h==='cap';R.shades.visible=o.f==='shades';R.vshades.visible=o.f==='vipshades';R.scarf.visible=o.n==='scarf';
   if(o.mfx==='rainbow'){R.mcol=-1;R.maskMat.color.setHSL((t*.18)%1,.9,.55);R.maskMat.emissive.setHSL((t*.18)%1,.9,.4);R.maskMat.emissiveIntensity=.45}
   else if(typeof o.m==='number'&&(R.mcol!==o.m||R.mfx!==o.mfx)){R.mcol=o.m;R.mfx=o.mfx;R.maskMat.color.setHex(o.m);const plain=o.m===0x2a2a35;R.maskMat.emissive.setHex(plain?0:o.m);R.maskMat.emissiveIntensity=plain?0:o.mfx==='glow'?.9:.18}}
 function nameTag(text){const c=document.createElement('canvas');c.width=256;c.height=64;const tex=new THREE.CanvasTexture(c);
