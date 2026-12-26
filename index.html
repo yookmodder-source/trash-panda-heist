@@ -1804,7 +1804,7 @@ function renderShop(){
     card('smoke','Smoke bomb',`You have ${save.smoke} of ${SMOKE_MAX}`,'Tap SMOKE (or press E) to blind every guard near you for 3 seconds. Each bomb is used up when you throw it.',SMOKE_P,save.smoke>=SMOKE_MAX)+
     card('shoes','Sneakers',`Level ${save.shoes} of 3 · ${save.shoes?'+'+save.shoes*8+'% speed':'no bonus yet'}`,'Each pair makes you 8% faster, sprinting included.',SHOES[save.shoes]||0,save.shoes>=3)+
     card('bag','Bigger bag',`Holds ${5+save.bagLv} items`,'Carry one more item per trip. A full bag still slows you down.',BAGS[save.bagLv]||0,save.bagLv>=3)+
-    card('crew','Raccoon helper',`You have ${save.crew} of 2`,'A helper raccoon grabs the nearest loot by itself and runs it back to your hideout, one item at a time. Guards can catch helpers, so watch out for them.',CREW[save.crew]||0,save.crew>=2)+
+    card('crew','Raccoon helper',`You have ${save.crew} of 2`,'A helper raccoon sneaks to loot no guard is watching and carries it back to your hideout, one item at a time. It waits for guards to pass, ducks into trash cans and bushes, and lies low during alarms. If a guard sees it, it drops the loot and is out for 6 seconds.',CREW[save.crew]||0,save.crew>=2)+
     card('kit','Safe-cracking kit',save.kit?'You own it':'One-time buy','Opens jewelry shop safes: stand still beside one for 5 seconds, then run, because it sets off an alarm. It also opens the hotel safe (6 seconds), the bank vault (12 seconds) and the casino cashier cage (8 seconds).',KIT_P,save.kit);
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-shop]');if(!b||b.disabled)return;const k=b.dataset.shop;
@@ -2086,21 +2086,84 @@ function makeHelper(){const R={g:new THREE.Group()};buildRaccoon(R);R.g.scale.se
 function resetHelpers(){const n=Math.min(save.crew||0,2);while(HELPERS.length<n)HELPERS.push(makeHelper());
   HELPERS.forEach((H,i)=>{H.on=i<n;H.x=SPAWN.x+2;H.z=SPAWN.z+(i?2:-2);H.yaw=Math.PI/2;H.item=null;H.target=null;H.wait=1.5+i;H.caughtT=0;H.R.g.visible=false})}
 const helperItems=()=>HELPERS.filter(H=>H.on&&H.item).map(H=>H.item);
+/* helpers plan ahead: every moment they simulate the next 2.4 seconds (their own route and every guard
+   walking its patrol route) and only move when no guard would see them. Otherwise they wait, hide or slip away. */
+const HSTEP=.1,HN=24;
+function viewHit(gx,gz,yaw,px,pz,vr,fov,near){const dx=px-gx,dz=pz-gz,d=Math.hypot(dx,dz);if(d>vr)return false;
+  if(d>near){let a=Math.atan2(dx,dz)-yaw;a=Math.atan2(Math.sin(a),Math.cos(a));if(Math.abs(a)>fov)return false}return !blocked(gx,gz,px,pz)}
+function clearStep(ax,az,bx,bz){const e=.3;for(const b of walls){if(b.minX>1e3)continue;if(segBox(ax,az,bx,bz,{minX:b.minX-e,maxX:b.maxX+e,minZ:b.minZ-e,maxZ:b.maxZ+e}))return false}return true}
+function nearRoute(x,z){let m=1e9;for(const G of guards){if(!G.on||!G.wps||G.state!=='patrol')continue;const W=G.wps;
+  for(let i=0;i<W.length;i++){const a=W[i],b=W[(i+1)%W.length],ex=b[0]-a[0],ez=b[1]-a[1],L=ex*ex+ez*ez||1,u=Math.max(0,Math.min(1,((x-a[0])*ex+(z-a[1])*ez)/L));m=Math.min(m,Math.hypot(a[0]+ex*u-x,a[1]+ez*u-z))}}return m}
+let GPLAN=null,GPLAN_T=-1;
+function guardPlans(t){if(GPLAN&&t-GPLAN_T<.15)return GPLAN;GPLAN_T=t;const N=navGrid(),guest=MP.on&&!MP.host;
+  GPLAN=guards.filter(G=>G.on).map(G=>{const out=[];let x=G.x,z=G.z,yaw=G.yaw,wi=G.wi,bl=G.blind||0,direct=null,dk=0;const sp=LV.patrol*(G.fast||1);
+    const vx=G.hvx||0,vz=G.hvz||0,vy=Math.hypot(vx,vz)>.3?Math.atan2(vx,vz):yaw;
+    for(let k=0;k<=HN;k++){out.push([x,z,yaw,bl-k*HSTEP>0]);
+      if(G.state==='patrol'&&!guest&&G.wps){const w=G.wps[wi];let tx=w[0],tz=w[1];if(direct===null||k-dk>8){direct=clearMove(x,z,tx,tz);dk=k}if(!direct){const n=flowNext(N,fieldTo(N,tx,tz),x,z);if(n){tx=n[0];tz=n[1]}}
+        const dx=tx-x,dz=tz-z,d=Math.hypot(dx,dz);if(d>.05){const st=Math.min(d,sp*HSTEP);x+=dx/d*st;z+=dz/d*st;yaw=turn(yaw,Math.atan2(dx,dz),HSTEP*5)}
+        if(Math.hypot(w[0]-x,w[1]-z)<.6){wi=(wi+1)%G.wps.length;direct=null}}
+      else{x+=vx*HSTEP;z+=vz*HSTEP;yaw=turn(yaw,vy,HSTEP*10)}}return out});return GPLAN}
+function firstSeen(pts,plans,hidden){   // the first step at which some guard would see these positions, or -1
+  for(let k=0;k<pts.length;k++){const[px,pz]=pts[k];for(const P2 of plans){const g=P2[Math.min(k,HN)];if(g[3])continue;
+    if(hidden?Math.hypot(g[0]-px,g[1]-pz)<2:viewHit(g[0],g[1],g[2],px,pz,VR+.6,FOV+.1,2.6))return k}}return -1}
+function helperRoute(H,tx,tz,sp){const N=navGrid(),ff=fieldTo(N,tx,tz),pts=[];let x=H.x,z=H.z;   // where this helper would be, step by step
+  let direct=null;for(let k=0;k<=HN;k++){pts.push([x,z]);let gx=tx,gz=tz;if(direct===null||k%6===0)direct=clearMove(x,z,tx,tz);if(!direct){const n=flowNext(N,ff,x,z);if(n){gx=n[0];gz=n[1]}}
+    const dx=gx-x,dz=gz-z,d=Math.hypot(dx,dz);if(d>.05){const st=Math.min(d,sp*HSTEP);x+=dx/d*st;z+=dz/d*st}}return pts}
+function lineRoute(H,tx,tz,sp){const pts=[];const d=Math.hypot(tx-H.x,tz-H.z)||1;for(let k=0;k<=HN;k++){const u=Math.min(1,k*HSTEP*sp/d);pts.push([H.x+(tx-H.x)*u,H.z+(tz-H.z)*u])}return pts}
+function findCover(H,plans,tx,tz){   // nearest can, bush, hideout or blind spot the helper can reach before anyone looks
+  const opts=[];const HOME={x:HIDE.x,z:HIDE.z,r:Math.max(1.5,HIDE.r-.5),home:true};
+  for(const S of[...HIDES,HOME]){if(S.map!==curMap&&!S.home)continue;if(HELPERS.some(o=>o!==H&&o.hid===S))continue;const q=Math.hypot(S.x-H.x,S.z-H.z);if(q>11||!clearStep(H.x,H.z,S.x,S.z))continue;
+    if(!S.home&&nearRoute(S.x,S.z)<3)continue;opts.push({x:S.x,z:S.z,S,c:q*.8})}
+  for(const R2 of[2.5,5,8])for(let i=0;i<16;i++){const a=i/16*Math.PI*2,cx=H.x+Math.sin(a)*R2,cz=H.z+Math.cos(a)*R2;if(cx<BND.x0+1||cx>BND.x1-1||cz<BND.z0+1||cz>BND.z1-1||!clearStep(H.x,H.z,cx,cz))continue;
+    opts.push({x:cx,z:cz,c:R2+(nearRoute(cx,cz)<2.5?6:0)-(tx!==undefined?(Math.hypot(tx-H.x,tz-H.z)-Math.hypot(tx-cx,tz-cz))*.3:0)})}
+  opts.sort((p,q)=>p.c-q.c);let best=null,bk=-2;
+  for(const o of opts.slice(0,14)){const pts=lineRoute(H,o.x,o.z,7);let k;
+    if(o.S){const reach=Math.ceil(Math.hypot(o.x-H.x,o.z-H.z)/7/HSTEP);const a1=firstSeen(pts.slice(0,reach+1),plans,false);k=a1>=0?a1:(firstSeen(pts.slice(reach),plans,true)>=0?0:-1)}
+    else k=firstSeen(pts,plans,false);
+    if(k<0)return o;if(k>bk){bk=k;best=o}}return best}
 function stepHelpers(dt,t){
+  if(state==='play')for(const G of guards){if(G.hpx!==undefined&&dt>0){const k=Math.min(1,dt*6);G.hvx=(G.hvx||0)+((G.x-G.hpx)/dt-(G.hvx||0))*k;G.hvz=(G.hvz||0)+((G.z-G.hpz)/dt-(G.hvz||0))*k}G.hpx=G.x;G.hpz=G.z}
+  let thought=false;   // only one helper plans per frame
   for(const H of HELPERS){if(!H.on||state!=='play'){H.R.g.visible=false;continue}
-    if(H.caughtT>0){H.caughtT-=dt;H.R.g.visible=false;if(H.caughtT<=0){H.x=SPAWN.x+2;H.z=SPAWN.z;H.wait=.5}continue}
+    if(H.caughtT>0){H.caughtT-=dt;H.R.g.visible=false;if(H.caughtT<=0){const sp=[[SPAWN.x+2,SPAWN.z]];if(firstSeen(Array(10).fill(sp[0]),guardPlans(t),false)>=0){H.caughtT=.4;continue}
+      H.x=SPAWN.x+2;H.z=SPAWN.z;H.wait=.3;H.seen=0;H.hold=0;H.hid=null;H.mode=null}continue}
+    H.skip=H.skip||new Map();H.think=(H.think||0)-dt;
+    if(H.hid){const S=H.hid;H.x=S.x;H.z=S.z;H.R.g.visible=false;H.hidT+=dt;   // tucked away: come out once the next few seconds look clear
+      for(const G of guards){if(G.on&&!(G.blind>0)&&Math.hypot(G.x-S.x,G.z-S.z)<1.6){H.hid=null;H.seen=1;break}}
+      if(H.hid){if(H.think<=0){H.think=.25;const pl=guardPlans(t);if(firstSeen(Array(HN+1).fill([S.x,S.z]),pl,false)<0||H.hidT>25){H.hid=null;H.mode=null;H.think=0}}if(H.hid)continue}}
     H.R.g.visible=true;H.moving=false;
     if(H.wait>0){H.wait-=dt}
-    else{let tx,tz,N=navGrid();
-      if(!H.item){if(!H.target||H.target.state!=='shelf'){const busy=HELPERS.filter(o=>o!==H&&o.target).map(o=>o.target);let best=null,bd=1e9;
-          for(const it of items){if(it.map!==curMap||it.state!=='shelf'||busy.includes(it))continue;const d=Math.hypot(it.hx-H.x,it.hz-H.z);if(d<bd){bd=d;best=it}}H.target=best}
-        if(H.target){tx=H.target.hx;tz=H.target.hz;if(Math.hypot(tx-H.x,tz-H.z)<1.1&&H.target.state==='shelf'){H.item=H.target;H.target=null;H.item.state='helper';H.item.mesh.visible=false;H.wait=.3}}
-        else if(Math.hypot(HIDE.x-H.x,HIDE.z-H.z)>3){tx=HIDE.x+2;tz=HIDE.z}}
-      else{tx=HIDE.x;tz=HIDE.z;if(Math.hypot(tx-H.x,tz-H.z)<HIDE.r-1){const v=H.item.val;H.item.state='stash';H.item=null;cash+=v;say('Helper stashed $'+v,'#5CF2A6');beep(740,.08);H.wait=.5;if(allStashed()){hud();finish(true);return}}}
-      if(tx!==undefined){let gx=tx,gz=tz;if(!clearMove(H.x,H.z,tx,tz)){const n=flowNext(N,fieldTo(N,tx,tz),H.x,H.z);if(n){gx=n[0];gz=n[1]}}
-        const dx=gx-H.x,dz=gz-H.z,d=Math.hypot(dx,dz);if(d>.05){const s=Math.min(d,6.4*dt);H.x+=dx/d*s;H.z+=dz/d*s;H.yaw=turn(H.yaw,Math.atan2(dx,dz),dt*10);H.moving=true}resolve(H,.45)}}
-    for(const G of guards){if(!G.on||G.blind>0)continue;if(Math.hypot(G.x-H.x,G.z-H.z)<1.2){if(H.item){const it=H.item;it.state='shelf';it.mesh.visible=true;it.mesh.position.set(it.hx,.8,it.hz);H.item=null}H.target=null;H.caughtT=6;say('A guard caught your helper!','#FF9F43');break}}
-    H.R.g.position.set(H.x,H.moving?Math.abs(Math.sin(t*14))*.09:0,H.z);H.R.g.rotation.y=H.yaw;
+    else{let tx,tz;
+      if(!H.item){
+        if(ALARM.on){H.target=null;if(Math.hypot(HIDE.x-H.x,HIDE.z-H.z)>3){tx=HIDE.x+2;tz=HIDE.z}}   // alarm: lie low at the hideout
+        else{if(!H.target||H.target.state!=='shelf'||(H.skip.get(H.target)||0)>t){const busy=HELPERS.filter(o=>o!==H&&o.target).map(o=>o.target);let best=null,bd=1e9;
+            for(const it of items){if(it.map!==curMap||it.state!=='shelf'||busy.includes(it)||(H.skip.get(it)||0)>t)continue;const d=Math.hypot(it.hx-H.x,it.hz-H.z)+(nearRoute(it.hx,it.hz)<2?8:0);if(d<bd){bd=d;best=it}}
+            if(best!==H.target)H.hold=0;H.target=best}
+          if(H.target){tx=H.target.hx;tz=H.target.hz;if(Math.hypot(tx-H.x,tz-H.z)<1.1){H.item=H.target;H.target=null;H.item.state='helper';H.item.mesh.visible=false;H.wait=.3;H.hold=0;H.think=0}}
+          else if(Math.hypot(HIDE.x-H.x,HIDE.z-H.z)>3){tx=HIDE.x+2;tz=HIDE.z}}}
+      else{tx=HIDE.x;tz=HIDE.z;if(Math.hypot(tx-H.x,tz-H.z)<HIDE.r-1){const v=H.item.val;H.item.state='stash';H.item=null;cash+=v;say('Helper stashed $'+v,'#5CF2A6');beep(740,.08);H.wait=.4;H.hold=0;H.think=0;if(allStashed()){hud();finish(true);return}}}
+      if(H.think<=0&&H.wait<=0&&!thought){thought=true;H.think=.15;const pl=guardPlans(t);const stand=Array(HN+1).fill([H.x,H.z]);let stK;const standSeen=()=>stK===undefined?(stK=firstSeen(stand,pl,false)):stK;
+        const goPts=tx!==undefined?helperRoute(H,tx,tz,6.4):null,kGo=goPts?firstSeen(goPts,pl,false):-1;
+        if(H.seen>0||(goPts&&kGo>=0&&kGo<5)||(!goPts&&standSeen()>=0)){   // in danger: slip into cover now
+          const st=goPts?standSeen():0;
+          if(H.seen>0||st>=0){const c=findCover(H,pl,tx,tz);H.mode=c?'esc':'wait';H.esc=c}else H.mode='wait'}
+        else if(goPts&&kGo>=0){const st=standSeen();if(st<0)H.mode='wait';else{const c=findCover(H,pl,tx,tz);H.mode=c?'esc':'wait';H.esc=c}}
+        else H.mode=goPts?'go':'idle';
+        if(H.mode==='wait'&&H.hold>12)H.mode='go'}   // a guard that never moves on: after a long wait, risk it
+      H.sneak=false;
+      if(H.mode==='wait'){H.hold+=dt;H.sneak=true;let gy=null,gd=1e9;for(const G of guards)if(G.on){const q=Math.hypot(G.x-H.x,G.z-H.z);if(q<gd){gd=q;gy=Math.atan2(G.x-H.x,G.z-H.z)}}if(gy!==null)H.yaw=turn(H.yaw,gy,dt*6);
+        if(!H.item&&H.target&&H.hold>6){H.skip.set(H.target,t+12);H.target=null;H.hold=0;H.think=0}}   // too risky: try other loot
+      else{let gx,gz,sp=6.4;
+        if(H.mode==='esc'&&H.esc){gx=H.esc.x;gz=H.esc.z;sp=7;H.sneak=true;const q=Math.hypot(gx-H.x,gz-H.z);
+          if(H.esc.S&&q<H.esc.S.r){H.hid=H.esc.S;H.hidT=0;H.x=H.esc.S.x;H.z=H.esc.S.z;H.R.g.visible=false;H.mode=null;H.think=.3;continue}
+          if(q<.4){H.mode='wait';H.think=0}}
+        else if(H.mode==='go'&&tx!==undefined){gx=tx;gz=tz;if(!clearMove(H.x,H.z,tx,tz)){const N=navGrid(),n=flowNext(N,fieldTo(N,tx,tz),H.x,H.z);if(n){gx=n[0];gz=n[1]}}H.hold=Math.max(0,H.hold-dt*2)}
+        if(gx!==undefined){const dx=gx-H.x,dz=gz-H.z,d=Math.hypot(dx,dz);if(d>.05){const st=Math.min(d,sp*dt);H.x+=dx/d*st;H.z+=dz/d*st;H.yaw=turn(H.yaw,Math.atan2(dx,dz),dt*10);H.moving=true}}}
+      resolve(H,.45)}
+    let spotted=false;for(const G of guards){if(!G.on||G.blind>0)continue;if(seesAt(G,H.x,H.z,false,false)){spotted=true;break}}
+    H.seen=spotted?(H.seen||0)+dt:Math.max(0,(H.seen||0)-dt*2);if(spotted&&H.mode!=='esc')H.think=0;
+    if(H.seen>.45){if(H.item){const it=H.item;it.state='shelf';it.mesh.visible=true;it.mesh.position.set(it.hx,.8,it.hz);H.item=null}H.target=null;H.caughtT=6;H.seen=0;H.hold=0;H.mode=null;say('A guard spotted your helper!','#FF9F43');beep(220,.15);continue}
+    H.R.g.position.set(H.x,H.moving?Math.abs(Math.sin(t*(H.sneak?9:14)))*.09:0,H.z);H.R.g.rotation.y=H.yaw;H.R.g.scale.set(.75,H.sneak?.62:.75,.75);   // crouch while sneaking
     dress(H.R,{b:'classic',h:'none',f:'none',n:'scarf',m:0x2a2a35},H.item?1:0,H.moving,t)}}
 
 /* ---------- play together (live room) ---------- */
