@@ -98,7 +98,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 .vc.done{opacity:.55}.vc.done .vd::after{content:' ✓';color:#5CF2A6}.vc.lock .vi{filter:grayscale(.8) brightness(.6)}
 .vc.ready{border-color:#FFD84D;box-shadow:0 0 16px rgba(255,216,77,.45);background:rgba(255,216,77,.12)}.vc .sbtn{min-height:34px;padding:0 10px;font-size:14px}
 .vipbar{height:12px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden}.vipbar i{display:block;height:100%;background:linear-gradient(90deg,#8b5cf6,#FFD84D)}
-html.land .sheet{left:auto;right:0;top:0;bottom:0;transform:none;width:min(420px,50%);max-height:none;border-radius:26px 0 0 26px;border-top:0;border-left:2px solid rgba(255,255,255,.1);padding-bottom:18px;padding-right:calc(18px + env(safe-area-inset-right))}
+html.wide .sheet{left:auto;right:0;top:0;bottom:0;transform:none;width:min(400px,38%);max-height:none;border-radius:26px 0 0 26px;border-top:0;border-left:2px solid rgba(255,255,255,.1);padding-bottom:18px;padding-right:calc(18px + env(safe-area-inset-right))}
 html.rotR body,html.rotL body{position:fixed;top:0;left:0;transform-origin:0 0}
 html.rotR body{transform:rotate(90deg) translateY(-100%)}html.rotL body{transform:rotate(-90deg) translateX(-100%)}
 .gfx.rot button{font-size:13px}
@@ -147,7 +147,11 @@ body.home .hud,body.home #joy{display:none!important}
 .lvinfo{margin:0;font-size:13px;color:#D6D0F5;min-height:2.6em}
 .sheet{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(480px,100%);z-index:4;padding:18px 18px calc(18px + env(safe-area-inset-bottom));border-radius:26px 26px 0 0;background:rgba(14,12,34,.92);backdrop-filter:blur(10px);border-top:2px solid rgba(255,255,255,.1);display:flex;flex-direction:column;gap:12px}
 .sheet[hidden]{display:none}
-.sheet{max-height:80vh;overflow-y:auto}
+.sheet{max-height:52vh;overflow-y:auto}
+.mtog{position:sticky;top:-10px;z-index:3;box-shadow:0 4px 14px rgba(0,0,0,.45);background:#2b2750!important;align-self:center;border:0;border-radius:999px;background:rgba(255,255,255,.12);color:#fff;font:800 13px/1 Nunito,sans-serif;padding:8px 16px;min-height:32px;cursor:pointer;flex:none}
+.mtog:focus-visible{outline:3px solid #FFD84D;outline-offset:2px}
+.sheet.mini{gap:8px;overflow:hidden}.sheet.mini>:not(.hrow):not(.mtog):not(#nightBtn){display:none!important}.sheet.mini .play{height:46px;font-size:19px}
+html.wide .sheet.mini{top:auto;bottom:calc(12px + env(safe-area-inset-bottom));right:12px;width:min(320px,40%);border-radius:22px;border:2px solid rgba(255,255,255,.1);padding:14px}
 .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px;border-radius:18px;background:rgba(255,255,255,.07)}
 .tabs button{height:40px;border:0;border-radius:14px;background:transparent;color:#D6D0F5;font:15px/1 'Lilita One',Impact,sans-serif;cursor:pointer}
 .tabs button.on{background:var(--y);color:#1B1030}
@@ -294,6 +298,7 @@ body.home .hud,body.home #joy{display:none!important}
 </div>
 
 <div class="sheet" id="home" hidden aria-label="Your house">
+  <button class="mtog" id="homeMini" type="button" aria-expanded="true" aria-controls="home">Hide menu ▾</button>
   <div class="hrow"><div><span class="lbl" id="hLbl">Your home</span><h2 id="hName">Cardboard box</h2></div><div class="sav" style="text-align:right"><span class="lbl">Savings</span><b id="hSav">$0</b></div></div>
   <div class="dots" id="hDots" aria-hidden="true"></div>
   <div class="tabs" role="tablist"><button data-tab="house" class="on" role="tab" aria-selected="true">House</button><button data-tab="closet" role="tab" aria-selected="false">Closet</button><button data-tab="shop" role="tab" aria-selected="false">Shop</button><button data-tab="trophy" role="tab" aria-selected="false">Trophies</button></div>
@@ -413,7 +418,7 @@ let VW=innerWidth,VH=innerHeight,lastSW=0,lastSH=0;
 function resize(){const sw=innerWidth,sh=innerHeight,side=rot!=='off',de=document.documentElement;lastSW=sw;lastSH=sh;
   de.classList.toggle('rotR',rot==='right');de.classList.toggle('rotL',rot==='left');
   if(side){document.body.style.width=sh+'px';document.body.style.height=sw+'px';VW=sh;VH=sw}else{document.body.style.width='';document.body.style.height='';VW=sw;VH=sh}
-  de.classList.toggle('land',VW>VH&&VH<600);if(typeof introSize==='function')introSize();renderer.setSize(VW,VH,false);camera.aspect=VW/VH;camera.updateProjectionMatrix()}
+  de.classList.toggle('land',VW>VH&&VH<600);de.classList.toggle('wide',VW/VH>1.15);if(typeof introSize==='function')introSize();renderer.setSize(VW,VH,false);camera.aspect=VW/VH;camera.updateProjectionMatrix()}
 function relayout(){resize();setTimeout(resize,250);setTimeout(resize,700)}
 addEventListener('resize',relayout);addEventListener('orientationchange',relayout);if(window.visualViewport)visualViewport.addEventListener('resize',relayout);
 try{screen.orientation.addEventListener('change',relayout)}catch(_){}resize();
@@ -2020,6 +2025,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-vipclaim]'
 $('vipX').addEventListener('click',()=>{$('vip').hidden=true;if(state==='title'){$('intro').hidden=false;renderIntro()}});
 $('vipEndBtn').addEventListener('click',()=>{renderVip();$('vip').hidden=false});
 
+$('homeMini').addEventListener('click',()=>{const h=$('home'),m=!h.classList.contains('mini');h.classList.toggle('mini',m);$('homeMini').textContent=m?'Show menu ▴':'Hide menu ▾';$('homeMini').setAttribute('aria-expanded',String(!m));if(!m)h.scrollTop=0});
+
 /* ---------- installable app ---------- */
 {let deferred=null;const standalone=()=>matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches||navigator.standalone===true;
  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -2301,8 +2308,9 @@ function tick(){
   if(state!=='home'){scene.fog.near=LV.dark?24:45;scene.fog.far=LV.dark?58:110}
   if(state==='home'){
     const H=VH,W=VW,tv=Math.tan(camera.fov*Math.PI/360);let half;
-    if(document.documentElement.classList.contains('land')){const sw=Math.min($('home').offsetWidth,W*.6),wv=Math.max(W-sw,W*.4);camera.setViewOffset(W,H,sw/2,0,W,H);half=Math.min(Math.atan(tv),Math.atan(tv*camera.aspect*wv/W))}
-    else{const sh=Math.min($('home').offsetHeight,H*.7),vis=Math.max(H-sh,H*.3);camera.setViewOffset(W,H,0,sh/2,W,H);half=Math.min(Math.atan(tv*vis/H),Math.atan(tv*camera.aspect))}
+    const hm=$('home'),mini=hm.classList.contains('mini');
+    if(document.documentElement.classList.contains('wide')){const sw=mini?0:Math.min(hm.offsetWidth,W*.6),wv=Math.max(W-sw,W*.4);camera.setViewOffset(W,H,sw/2,0,W,H);half=Math.min(Math.atan(tv),Math.atan(tv*camera.aspect*wv/W))}
+    else{const sh=Math.min(hm.offsetHeight,H*.6),vis=Math.max(H-sh,H*.3);camera.setViewOffset(W,H,0,sh/2,W,H);half=Math.min(Math.atan(tv*vis/H),Math.atan(tv*camera.aspect))}
     P.x=fit.px;P.z=fit.pz;
     const close=homeFocus==='raccoon',megaF=homeFocus==='mega',lotF=megaF?{cx:MEGA_C.x,cz:MEGA_C.z-2,r:33}:homeFocus&&homeFocus.mega?megaSpot(homeFocus.mega):homeFocus&&homeFocus.lot!=null?LOTG[homeFocus.lot]:homeFocus&&homeFocus.spot?HSPOT[homeFocus.spot]:null,street=homeFocus==='street',hd=street||lotF?110:fit.r/Math.sin(half)*1.08;
     let r=close?1.35:lotF?(lotF.r||17):fit.r,c=close?camTmp.set(P.x,1.05,P.z):lotF?camTmp.set(lotF.cx,4,lotF.cz+2):street?camTmp.set(HOME.x+35+Math.sin(t*.09)*160,3,HOME.z+2):fit.c,d=street?62:r/Math.sin(half)*(close?1.15:1.08),a=close||street?0:Math.sin(t*.18)*.5,el=close?.3:street?.5:.42;
