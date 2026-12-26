@@ -244,8 +244,8 @@ const ITEMS=[
  {id:'shoes:pink',slot:'shoes',v:'pink',name:'Pink kicks',price:80},{id:'shoes:gold',slot:'shoes',v:'gold',name:'Gold kicks',price:450},
  {id:'acc:chain',slot:'acc',v:'chain',name:'Silver chain',price:0},{id:'acc:gold',slot:'acc',v:'gold',name:'Gold chain',price:350},{id:'acc:shades',slot:'acc',v:'shades',name:'Shades',price:90},
  {id:'acc:phones',slot:'acc',v:'phones',name:'Headphones',price:200},{id:'acc:mask',slot:'acc',v:'mask',name:'Face mask',price:70},{id:'acc:wings',slot:'acc',v:'wings',name:'Neon wings',price:900},
- {id:'furn:couch',slot:'furn',v:'couch',name:'Couch',price:250},{id:'furn:beanbag',slot:'furn',v:'beanbag',name:'Beanbag',price:120},{id:'furn:chair',slot:'furn',v:'chair',name:'Gaming chair',price:220},
- {id:'furn:bed',slot:'furn',v:'bed',name:'Bed',price:300},{id:'furn:table',slot:'furn',v:'table',name:'Coffee table',price:90},{id:'furn:tv',slot:'furn',v:'tv',name:'Big TV',price:400},
+ {id:'furn:couch',slot:'furn',v:'couch',name:'Couch (3)',price:250},{id:'furn:beanbag',slot:'furn',v:'beanbag',name:'Beanbag',price:120},{id:'furn:bigbag',slot:'furn',v:'bigbag',name:'Big beanbag (2)',price:200},{id:'furn:loveseat',slot:'furn',v:'loveseat',name:'Loveseat (2)',price:180},{id:'furn:chair',slot:'furn',v:'chair',name:'Gaming chair',price:220},
+ {id:'furn:bed',slot:'furn',v:'bed',name:'Bed (2)',price:300},{id:'furn:table',slot:'furn',v:'table',name:'Coffee table',price:90},{id:'furn:tv',slot:'furn',v:'tv',name:'Big TV',price:400},
  {id:'furn:arcade',slot:'furn',v:'arcade',name:'Arcade machine',price:500},{id:'furn:plant',slot:'furn',v:'plant',name:'Plant',price:60},{id:'furn:lava',slot:'furn',v:'lava',name:'Lava lamp',price:90},
  {id:'furn:speaker',slot:'furn',v:'speaker',name:'Speaker',price:110},{id:'furn:rug',slot:'furn',v:'rug',name:'Neon rug',price:100},{id:'furn:heart',slot:'furn',v:'heart',name:'Heart neon',price:150},
  {id:'furn:star',slot:'furn',v:'star',name:'Star neon',price:150},{id:'furn:orb',slot:'furn',v:'orb',name:'Glow orb',price:80},{id:'furn:shelf',slot:'furn',v:'shelf',name:'Shelf',price:120}];
@@ -360,10 +360,11 @@ function dress(A,L){L=Object.assign({},DEF_LOOK,L||{});A.look=L;[A.torso,A.legL,
   if(acc.includes('mask'))part(A.head,box(.92,.36,.06,mat(0x15131c),0,.28,.46));
   if(acc.includes('wings')){const wm=new THREE.MeshBasicMaterial({color:0x2fd3ff,transparent:true,opacity:.55,side:THREE.DoubleSide});[-1,1].forEach(k=>{const w=new THREE.Mesh(new THREE.CircleGeometry(.75,3),wm);w.position.set(k*.55,.8,-.4);w.rotation.set(0,k*.5,k*.6);part(A.torso,w)})}
   return A}
+const sitH=A=>{const st=A.seat||A.netSeat;return(st&&st.y?st.y:.82)-.1};   // hips rest just on the cushion, whatever its height
 function animate(A,dt,t){A.at+=dt;const a=A.anim,s=A.at;const L=A.legL,R=A.legR,AL=A.armL,AR=A.armR;
   let hipY=1.05,lx=0,rx=0,alx=0,arx=0,alz=0,arz=0,hx=0,hy=0,ty=0,tz=0,body=0;
   if(a==='walk'){const w=Math.sin(s*10);lx=w*.7;rx=-w*.7;alx=-w*.6;arx=w*.6;hipY=1.05+Math.abs(Math.cos(s*10))*.06}
-  else if(a==='sit'){lx=rx=-1.45;hipY=.72;alx=arx=-.35;alz=.1;arz=-.1}
+  else if(a==='sit'){lx=rx=-1.45;hipY=sitH(A);alx=arx=-.35;alz=.1;arz=-.1}
   else if(a==='wave'){arx=-2.9+Math.sin(s*1)*.05;arz=-.25+Math.sin(s*12)*.35;alx=Math.sin(t*1.6)*.05}
   else if(a==='cheer'){const b=Math.abs(Math.sin(s*6));alx=arx=-2.8;alz=.35+b*.15;arz=-.35-b*.15;hipY=1.05+b*.12}
   else if(a==='laugh'){const b=Math.sin(s*14);ty=.25+b*.06;hx=.3;alx=arx=-.4;alz=.3;arz=-.3;tz=b*.05}
@@ -371,7 +372,7 @@ function animate(A,dt,t){A.at+=dt;const a=A.anim,s=A.at;const L=A.legL,R=A.legR,
   else if(a==='dance2'){const b=Math.sin(s*6);alz=1.2+b*.6;arz=-1.2+b*.6;hipY=1.0+Math.abs(Math.cos(s*6))*.15;tz=b*.15;hy=b*.3}
   else if(a==='dance3'){const b=Math.sin(s*10);alx=-2.6;arx=Math.sin(s*5)*1.2-1;lx=b*.4;rx=-b*.4;body=s*4%(Math.PI*2);hipY=1.05+Math.abs(b)*.08}
   else{const b=Math.sin(t*1.8+A.x);alx=b*.04;arx=-b*.04;ty=b*.01;alz=.05;arz=-.05}
-  if(A.seat&&a!=='sit'){lx=rx=-1.45;hipY=.72}
+  if(A.seat&&a!=='sit'){lx=rx=-1.45;hipY=sitH(A)}
   const k=Math.min(1,dt*14),lerp=(o,p,v)=>{o[p]+=(v-o[p])*k};
   lerp(A.hip.position,'y',hipY);lerp(L.rotation,'x',lx);lerp(R.rotation,'x',rx);lerp(AL.rotation,'x',alx);lerp(AR.rotation,'x',arx);lerp(AL.rotation,'z',alz);lerp(AR.rotation,'z',arz);
   if(A.talkT>0)hx+=Math.sin(s*14)*.06+Math.sin(s*5)*.04;
@@ -441,7 +442,7 @@ function buildLounge(){const G=WORLD.lounge,{x0,x1,z0,z1}=LOUNGE,W=x1-x0,D=z1-z0
     act(g,{type:'couch',seats:mySeats});return g}
   couch(x0+1.2,-1.5,6.4,Math.PI/2,cm,cm2,3);couch(-1,6.6,6,Math.PI,cm,cm2,3);
   const red=mat(0xc81e2c),red2=mat(0xe0303c);couch(6.4,2.2,2,-Math.PI*.62,red,red2,1);couch(5.8,-3.6,2,-Math.PI*.38,mat(0x4a2f80),mat(0x6a45b0),1);
-  [[-6.5,5.8,0xff3ea5],[-8.5,5.6,0x2fb8ff]].forEach(([x,z,c])=>{const bb=sph(.75,mat(c),x,.45,z,G,14);bb.scale.y=.6;const seat={x,z,yaw:Math.PI*.85,y:.62,ax:x,az:z-1.1,who:null,area:'lounge'};SEATS.push(seat);act(bb,{type:'couch',seats:[seat]});obst(x-.6,z-.6,x+.6,z+.6)});
+  [[-6.5,5.8,0xff3ea5],[-8.5,5.6,0x2fb8ff]].forEach(([x,z,c])=>{const bb=sph(.75,mat(c),x,.45,z,G,14);bb.scale.y=.6;const seat={x,z,yaw:Math.PI*.85,y:.86,ax:x,az:z-1.1,who:null,area:'lounge'};SEATS.push(seat);act(bb,{type:'couch',seats:[seat]});obst(x-.6,z-.6,x+.6,z+.6)});
   // coffee table with plant and magazines
   const glass=new THREE.MeshStandardMaterial({color:0x99c9ff,transparent:true,opacity:.35,roughness:.05,metalness:.2});
   box(3.6,.08,2,glass,0,.7,1.4,G);box(3.6,.06,2,mat(0x1a1428),0,.25,1.4,G);[[-1.7,.5],[1.7,.5],[-1.7,2.3],[1.7,2.3]].forEach(([x,z])=>box(.08,.7,.08,mat(0x0e0b18),x,.36,z,G));obst(-1.9,.3,1.9,2.5);
@@ -469,7 +470,9 @@ buildLounge();OBST.forEach(o=>o.area=o.area||'lounge');
 
 /* furniture models, shared by the shop pictures and your room */
 function furn(v){const g=new THREE.Group();let fp=[1,1];
-  if(v==='couch'){box(3,.55,1.4,mat(0x7a3cff),0,.38,0,g);box(3,1.05,.4,mat(0x9b5cff),0,.95,-.55,g);box(.4,.8,1.4,mat(0x9b5cff),-1.3,.6,0,g);box(.4,.8,1.4,mat(0x9b5cff),1.3,.6,0,g);fp=[3,1.5]}
+  if(v==='couch'){box(3.4,.55,1.4,mat(0x7a3cff),0,.38,0,g);box(3.4,1.05,.4,mat(0x9b5cff),0,.95,-.55,g);box(.4,.8,1.4,mat(0x9b5cff),-1.5,.6,0,g);box(.4,.8,1.4,mat(0x9b5cff),1.5,.6,0,g);[-.88,0,.88].forEach(x=>box(.82,.14,1.05,mat(0x9b5cff),x,.72,.1,g));fp=[3.4,1.5]}
+  else if(v==='loveseat'){box(2.2,.55,1.4,mat(0xc81e5a),0,.38,0,g);box(2.2,1.1,.4,mat(0xe0306e),0,.98,-.55,g);box(.36,.8,1.4,mat(0xe0306e),-.92,.6,0,g);box(.36,.8,1.4,mat(0xe0306e),.92,.6,0,g);[-.38,.38].forEach(x=>box(.7,.14,1.05,mat(0xff4f8a),x,.72,.1,g));const h=new THREE.Group();tube([[0,-.25,0],[-.32,.05,0],[-.2,.22,0],[0,.1,0],[.2,.22,0],[.32,.05,0],[0,-.25,0]],.03,0xffd23f,h,true);h.position.set(0,1.36,-.33);g.add(h);fp=[2.2,1.5]}
+  else if(v==='bigbag'){const b=sph(1,mat(0x2fb8ff),0,.45,0,g,18);b.scale.set(1.25,.48,.85);const b2=sph(.6,mat(0x2fb8ff),0,.75,-.55,g,14);b2.scale.set(1.8,.7,.6);fp=[2.5,1.7]}
   else if(v==='beanbag'){const b=sph(.75,mat(0xff3ea5),0,.45,0,g,14);b.scale.y=.6;fp=[1.5,1.5]}
   else if(v==='chair'){box(.9,.2,.9,mat(0x15131c),0,.7,0,g);box(.9,1.4,.2,mat(0x15131c),0,1.4,-.4,g);box(.94,.1,.2,glow(0xff3ea5),0,2.05,-.4,g);box(.1,1.2,.22,glow(0xff3ea5),-.42,1.4,-.4,g);box(.1,1.2,.22,glow(0xff3ea5),.42,1.4,-.4,g);cyl(.06,.06,.6,mat(0x444),0,.35,0,g);fp=[1,1]}
   else if(v==='bed'){box(2.2,.6,3.2,mat(0x2a2338),0,.3,0,g);box(2.1,.25,3,mat(0xf4f4f8),0,.72,0,g);box(2.12,.28,1.9,mat(0x2fb8ff),0,.78,.5,g);box(1.6,.3,.6,mat(0xffffff),0,.95,-1.1,g);box(2.2,1.4,.2,mat(0x2a2338),0,.9,-1.6,g);fp=[2.2,3.2]}
@@ -506,8 +509,9 @@ function layoutRoom(list,col,owner){roomOwner=owner;ROOMOBJ.forEach(o=>WORLD.roo
   (list||[]).forEach((it,i)=>{if(!IT['furn:'+it.v])return;const g=furn(it.v);g.position.set(ROOMX+it.x,0,it.z);g.rotation.y=(it.r||0)*Math.PI/2;WORLD.room.add(g);const o={g,it,i};ROOMOBJ.push(o);furnPhysics(o)});paintRoom(col||{wall:0,floor:0});NAV.room=null}
 function furnPhysics(o){const[w,d]=o.g.userData.fp,r=(o.it.r||0)%2,hw=(r?d:w)/2,hd=(r?w:d)/2,x=ROOMX+o.it.x,z=o.it.z;
   o.g.traverse(m=>{if(m.isMesh)m.userData.furnObj=o});if(o.g.userData.flat)return;obst(x-hw,z-hd,x+hw,z+hd,'room');OBST[OBST.length-1].furn=true;
-  if(['couch','beanbag','chair','bed'].includes(o.it.v)){const yaw=(o.it.r||0)*Math.PI/2;const n=o.it.v==='couch'?2:1;const s=Math.sin(yaw),c=Math.cos(yaw);
-    for(let k=0;k<n;k++){const lx=n===1?0:(k?.7:-.7);const sx=x+lx*c,sz=z-lx*s;const seat={x:sx,z:sz,yaw,y:o.it.v==='bed'?.95:o.it.v==='chair'?.82:.75,ax:sx+(hd+.7)*s,az:sz+(hd+.7)*c,who:null,area:'room',furn:true};SEATS.push(seat);(o.seats=o.seats||[]).push(seat)}}}
+  const SD=SEATDEF[o.it.v];if(SD){const yaw=(o.it.r||0)*Math.PI/2,s=Math.sin(yaw),c=Math.cos(yaw);
+    for(const lx of SD.at){const sx=x+lx*c+SD.f*s,sz=z-lx*s+SD.f*c;const seat={x:sx,z:sz,yaw,y:SD.y,ax:x+lx*c+(hd+.7)*s,az:z-lx*s+(hd+.7)*c,who:null,area:'room',furn:true};SEATS.push(seat);(o.seats=o.seats||[]).push(seat)}}}
+const SEATDEF={couch:{at:[-.9,0,.9],y:.82,f:.1},loveseat:{at:[-.5,.5],y:.82,f:.1},beanbag:{at:[0],y:.86,f:0},bigbag:{at:[-.55,.55],y:.86,f:0},chair:{at:[0],y:.82,f:.05},bed:{at:[-.5,.5],y:1.02,f:.25}};
 
 /* =========================================================================================
    PATHS: a grid over each area, so walkers go around furniture
@@ -602,7 +606,8 @@ const keys={};addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')retur
 function keyMove(dt){if(!ME||DECO.on||!$('sheet').hidden||!$('arcade').hidden)return;let f=0,s=0;if(keys.w||keys.arrowup)f+=1;if(keys.s||keys.arrowdown)f-=1;if(keys.a||keys.arrowleft)s-=1;if(keys.d||keys.arrowright)s+=1;if(!f&&!s)return;
   stand(ME);ME.path=[];ME.then=null;const fx=-Math.sin(CAM.yaw),fz=-Math.cos(CAM.yaw);const mx=fx*f+(-fz)*s*-1,mz=fz*f+(fx)*s*-1;const l=Math.hypot(mx,mz)||1;const dx=mx/l*5*dt,dz=mz/l*5*dt;
   ME.x+=dx;ME.z+=dz;const p={x:ME.x,z:ME.z};collide(p,ME.area);ME.x=p.x;ME.z=p.z;ME.yaw=turnTo(ME.yaw,Math.atan2(dx,dz),dt*12);ME.anim='walk';ME.keyWalk=.15;sendPos()}
-function updCamera(dt){if(!ME)return;let fx=ME.x,fz=ME.z,fy=1.6,dist=CAM.dist,pitch=CAM.pitch,yaw=CAM.yaw;
+function updCamera(dt){if(!ME)return;if(CAM.fix){camera.position.set(...CAM.fix);camera.lookAt(...CAM.look);for(const w of WALLS)w.g.visible=(w.nx*CAM.fix[0]+w.nz*CAM.fix[2])>=w.d-.2;CEIL.forEach(c=>c.visible=CAM.fix[1]<5.9);return}   // fixed camera, used by tests
+let fx=ME.x,fz=ME.z,fy=1.6,dist=CAM.dist,pitch=CAM.pitch,yaw=CAM.yaw;
   if(CAM.focus==='me'){const wide=innerWidth>700;fy=wide?1.7:.15;dist=wide?6:7.2;pitch=wide?.12:.22;yaw=ME.yaw+(wide?-.5:0)}   // dressing room view: you, from the front, above the panel
   if(CAM.focus==='room'){const B=ROOM;fx=(B.x0+B.x1)/2;fz=(B.z0+B.z1)/2+1;fy=0;dist=17;pitch=1.05}
   const k=Math.min(1,dt*6);CAM.tx+=(fx-CAM.tx)*k;CAM.tz+=(fz-CAM.tz)*k;CAM.ty+=(fy-CAM.ty)*k;CAM.cd=(CAM.cd||dist)+(dist-(CAM.cd||dist))*k;CAM.cp=(CAM.cp||pitch)+(pitch-(CAM.cp||pitch))*k;CAM.cy=CAM.cy==null?yaw:turnTo(CAM.cy,yaw,k);
@@ -940,6 +945,7 @@ function onData(d){if(!d||typeof d!=='object')return;NET.lastRx=Date.now();
   else if(d.k==='voice'){const c=d.c;if(!c||typeof c.a!=='string'||c.a.length>900000||!String(c.a).startsWith('data:audio'))return;const P=PEOPLE.get(c.from);if(!P)return;c.name=P.name;c.dur=Math.min(20,+c.dur||0);logVoice(c,P.col);if(RX.auto)RX.queue(c)}
   else if(d.k==='bye')leave(d.id)}
 function stepFriend(P,dt){const q=P.net;if(!q)return;P.area=q.area;P.room=q.room;const seat=q.seat>=0?SEATS[q.seat]:null;
+  P.netSeat=seat;
   if(seat&&q.anim==='sit'){P.x+=(seat.x-P.x)*Math.min(1,dt*8);P.z+=(seat.z-P.z)*Math.min(1,dt*8);P.yaw=seat.yaw;P.anim='sit'}
   else{const dx=q.x-P.x,dz=q.z-P.z,d=Math.hypot(dx,dz);if(d>6){P.x=q.x;P.z=q.z}else if(d>.03){const sp=Math.min(d,6*dt);P.x+=dx/d*sp;P.z+=dz/d*sp;P.yaw=turnTo(P.yaw,Math.atan2(dx,dz),dt*12);P.anim='walk'}
     else{P.yaw=turnTo(P.yaw,q.yaw,dt*8);if(P.netEmoT>0){P.netEmoT-=dt;if(P.anim!==P.netEmo){P.anim=P.netEmo;P.at=0}}else P.anim=q.anim==='walk'?'idle':(q.anim||'idle')}}
@@ -988,7 +994,7 @@ function hello(){$('hello').hidden=false;$('loadMsg').hidden=true;$('hName').val
 $('loadMsg').hidden=true;
 if(!SAVE.name||!SAVE.look)hello();else enter();
 requestAnimationFrame(loop);
-window.__VL={mk:makeAvatar,TVS,tvSet,ytId,get YTP(){return YTP},get ME(){return ME},PEOPLE,SAVE,SEATS,OBST,NET,openPanel,closePanel,openArcade,arcadeTap,get AG(){return AG},goRoom,goLounge,decoStart,ROOMOBJ,tap,CAM,emote,buy,addCoins,camera,renderer};
+window.__VL={addPerson,sitOn,layoutRoom,mk:makeAvatar,TVS,tvSet,ytId,get YTP(){return YTP},get ME(){return ME},PEOPLE,SAVE,SEATS,OBST,NET,openPanel,closePanel,openArcade,arcadeTap,get AG(){return AG},goRoom,goLounge,decoStart,ROOMOBJ,tap,CAM,emote,buy,addCoins,camera,renderer};
 }
 </script>
 </body>
