@@ -510,7 +510,7 @@ function skirtTex(k,c){const hex='#'+c.toString(16).padStart(6,'0');return lin(c
   if(k==='sequin'){for(let i=0;i<220;i++){x.fillStyle=['rgba(255,255,255,.85)','rgba(255,240,180,.8)','rgba(0,0,0,.18)'][i%3];x.beginPath();x.arc((i*29)%128,(i*17)%64,2,0,7);x.fill()}}}))}
 /* detailed shoes: soles, toe caps, laces, side stripes and heel tabs; heels, flats, sandals and boots for different looks */
 const SHOECOL={white:0xf4f4f8,black:0x1c1a22,red:0xd8262f,pink:0xff6fb8,gold:0xffc21f};
-function shoe(l,k,skin){const P=o=>part(l,o),wh=mat(0xf4f4f8),dk=mat(0x15131c);if(COURT[k]){court(P,k);return}
+function shoe(l,k,skin){const P=o=>part(l,o),wh=mat(0xf4f4f8),dk=mat(0x15131c);if(COURT[k]){court(P,k);return}if(KICKS[k]){kicks(P,k);return}
   if(SHOECOL[k]!==undefined){const c=mat(SHOECOL[k]),gold=k==='gold';P(sbox(.56,.1,.78,mat(k==='black'?0xf4f4f8:0xe6e8f0),0,-1.03,.09));P(sbox(.52,.22,.7,c,0,-.9,.08));P(sbox(.5,.12,.22,mat(k==='white'?0xe0e3ea:SHOECOL[k]),0,-.95,.35));
     [0,1,2].forEach(i=>P(box(.24,.025,.04,k==='white'?mat(0xc8ccd6):wh,0,-.78,.08+i*.09)));[-1,1].forEach(s=>P(box(.01,.07,.36,gold?wh:mat(k==='white'?0x1f5fe0:0xf4f4f8),s*.262,-.92,.06)));P(sbox(.18,.12,.06,gold?wh:mat(0xd8262f),0,-.8,-.27))}
   else if(k==='hightop'){P(sbox(.56,.1,.78,wh,0,-1.03,.09));P(sbox(.52,.42,.7,mat(0xd8262f),0,-.8,.08));P(sbox(.5,.12,.22,wh,0,-.95,.35));[0,1,2,3].forEach(i=>P(box(.24,.025,.04,wh,0,-.6-i*.06,.18+i*.05)));
@@ -632,6 +632,34 @@ function court(P,k){const [up,ov,col]=COURT[k],wh=mat(0xf4f4f8),U=dm(up),O=dm(ov
   [0,1,2,3].forEach(i=>P(box(.26,.025,.045,wh,0,-.62-i*.055,.2+i*.065)));P(sbox(.05,.13,.05,O,0,-.56,-.32));P(box(.3,.02,.08,mat(0xd8dce6),0,-1.085,.1));
   const em=FMC['star:'+k]||(FMC['star:'+k]=new THREE.MeshBasicMaterial({map:ctex(64,64,(x)=>fStar(x,32,32,26,up===0xf4f4f8?'#'+ov.toString(16).padStart(6,'0'):'#f4f4f8')),transparent:true}));
   [-1,1].forEach(s=>{const e=new THREE.Mesh(dgeo(.17,.17),em);e.position.set(s*.292,-.86,.06);e.rotation.y=s*Math.PI/2;P(e)})}
+/* ---------- VL High sneakers: chunky high-tops with an ankle strap and a crown or heart on the side ---------- */
+const KICKS={
+  vlbluenight:{n:'VL High Blue Night',up:0x15131c,toe:0xf4f4f8,acc:0x1f6bff,sole:0xf4f4f8,band:0x1f6bff,em:'crown',emc:'#2f7bff'},
+  vlroyal:{n:'VL High Royal',up:0xf4f4f8,toe:0x1f5fe0,acc:0x1f5fe0,sole:0xf4f4f8,band:0x1f5fe0,em:'crown',emc:'#1f5fe0',heel:0x1f5fe0},
+  vlrednight:{n:'VL High Red Night',up:0x15131c,toe:0x15131c,acc:0xe0202c,sole:0xf4f4f8,band:0xe0202c,em:'crown',emc:'#ff2a36'},
+  vlpanda:{n:'VL High Panda',up:0x15131c,toe:0xf4f4f8,acc:0xf4f4f8,sole:0x15131c,band:0xf4f4f8,em:'crown',emc:'#f4f4f8'},
+  vlstorm:{n:'VL High Storm (glows)',up:0x0d0c14,toe:0x0d0c14,acc:0x2f8bff,sole:0x2f8bff,band:0x9fd6ff,em:'crown',emc:'#4aa8ff',glow:1},
+  vlpinkheart:{n:'VL High Pink Heart',up:0xff7ab8,toe:0xf4f4f8,acc:0xff7ab8,sole:0xf4f4f8,band:0xff4f9a,em:'heart',emc:'#15131c',panel:'#f4f4f8',trim:0x15131c},
+  vlpurplenight:{n:'VL High Purple Night',up:0x15131c,toe:0x15131c,acc:0x8a3cff,sole:0x8a3cff,band:0x8a3cff,em:'crown',emc:'#9b5cff'},
+  vlgold:{n:'VL High Gold',up:0xf4f4f8,toe:0xe8b931,acc:0xf4f4f8,sole:0xf4f4f8,band:0xe8b931,em:'crown',emc:'#e8b931',heel:0xe8b931,shiny:1},
+  vlredheart:{n:'VL High Red Heart',up:0x15131c,toe:0xf4f4f8,acc:0xe0202c,sole:0xf4f4f8,band:0xe0202c,em:'heart',emc:'#e0202c',panel:'#f4f4f8',outline:1},
+  vlpinknight:{n:'VL High Pink Night',up:0x15131c,toe:0x15131c,acc:0xff4fae,sole:0xff4fae,band:0xff4fae,em:'heart',emc:'#ff4fae'},
+};
+function kicks(P,k){const K=KICKS[k],gm=c=>K.glow?new THREE.MeshBasicMaterial({color:c}):(K.shiny&&c===0xe8b931?new THREE.MeshStandardMaterial({color:L2(c),metalness:.75,roughness:.25,emissive:0x2a1a00}):dm(c));
+  const U=dm(K.up),T=dm(K.toe),A=gm(K.acc),S=gm(K.sole),Bd=gm(K.band),H=K.heel?gm(K.heel):U,Tr=K.trim?dm(K.trim):null;
+  P(sbox(.64,.12,.88,S,0,-1.03,.1));P(sbox(.645,.06,.885,Bd,0,-.955,.1));                          /* chunky sole with a colored band */
+  P(sbox(.6,.44,.78,U,0,-.76,.08));P(sbox(.62,.16,.4,T,0,-.86,.3));P(sbox(.56,.08,.3,T,0,-.77,.32)); /* upper and toe box */
+  P(sbox(.62,.4,.3,H,0,-.78,-.2));                                                                    /* heel panel */
+  P(sbox(.6,.12,.62,dm(K.up===0xf4f4f8?0x15131c:K.up),0,-.53,.03));P(sbox(.26,.16,.12,U,0,-.5,.24));  /* collar and tongue */
+  [0,1,2,3].forEach(i=>P(box(.3,.03,.05,A,0,-.6-i*.055,.21+i*.065)));                                 /* laces */
+  P(sbox(.64,.09,.2,A,0,-.6,.0));                                                                     /* ankle strap */
+  if(Tr){P(box(.625,.025,.885,Tr,0,-.705,.1))}
+  const key='kem:'+k;const em=FMC[key]||(FMC[key]=new THREE.MeshBasicMaterial({transparent:true,map:ctex(128,128,(x)=>{
+      if(K.panel){x.fillStyle=K.panel;x.beginPath();x.moveTo(16,10);x.lineTo(112,10);x.lineTo(112,118);x.lineTo(16,118);x.closePath();x.fill()}
+      if(K.glow){x.shadowColor='#4aa8ff';x.shadowBlur=12;const r=R0(77);fBolt(x,r,0,96,128,-.3,4,1);fBolt(x,r,128,30,110,2.6,3.5,1);fBolt(x,r,30,10,90,1.1,3,1)}
+      if(K.em==='heart'){if(K.outline){fHeart(x,64,62,32,null,K.emc,9);fHeart(x,64,62,14,K.emc)}else fHeart(x,64,62,30,K.emc)}else fCrown(x,64,66,30,K.emc)})}));
+  [-1,1].forEach(s=>{const e=new THREE.Mesh(dgeo(K.glow?.72:.46,K.glow?.42:.46),em);e.position.set(s*.304,K.glow?-.76:-.78,K.glow?.08:-.02);e.rotation.y=s*Math.PI/2;P(e)})}
+Object.keys(KICKS).forEach(k=>{const it={id:'shoes:'+k,slot:'shoes',v:k,name:KICKS[k].n,price:280};ITEMS.push(it);IT[it.id]=it});
 function fashCap(H,L){const neon=L.hat==='neoncap',cc=neon?0x15131c:PAL[L.hatCol]||PAL[3],cm=dm(cc),acc=PAL[L.hatCol]||PAL[3];
   part(H,sbox(1,.32,1,cm,0,1.08,0));part(H,sbox(.88,.12,.88,cm,0,1.25,0));part(H,sbox(.94,.4,.1,cm,0,1.12,.46));part(H,sbox(.12,.08,.12,cm,0,1.32,0));
   part(H,sbox(.98,.05,.52,cm,0,.95,.73));part(H,box(.92,.012,.48,dm(neon?acc:0x15131c),0,.922,.73));const st=cyl(.075,.075,.012,mat(0xc9c9d2),.3,.98,.83,null,14);part(H,st);
@@ -1885,7 +1913,7 @@ hello();   /* the main menu shows every time the game opens */
 requestAnimationFrame(loop);
 
 /* auto-update: the published copy is stamped with a build id; version.json on the site names the newest one */
-const BUILD='20261227203111';
+const BUILD='20261227203653';
 (function(){if(BUILD.startsWith('__')||location.protocol==='file:')return;let newest=null;
   const check=()=>fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v&&j.v!==BUILD){newest=j.v;$('upd').hidden=false}}).catch(()=>{});
   $('upd').onclick=()=>{const q=new URLSearchParams(location.search);q.set('v',newest||Date.now());location.replace(location.pathname+'?'+q.toString())};
