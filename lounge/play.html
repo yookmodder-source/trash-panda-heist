@@ -78,6 +78,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .tag i{font-style:normal;font-size:10px;opacity:.8;background:rgba(155,92,255,.55);border-radius:6px;padding:1px 4px;margin-left:3px;vertical-align:1px}
 #toast{left:50%;top:calc(74px + env(safe-area-inset-top));transform:translateX(-50%);padding:10px 16px;font:17px/1.1 'Lilita One',sans-serif;opacity:0;transition:opacity .25s;pointer-events:none;text-align:center;max-width:90vw}
 #toast.show{opacity:1}
+#upd{left:50%;transform:translateX(-50%);top:calc(74px + env(safe-area-inset-top));z-index:9;padding:12px 20px;border:0;border-radius:999px;background:linear-gradient(90deg,#2fb8ff,#9b5cff);color:#fff;font:800 16px Nunito,sans-serif;box-shadow:0 0 22px rgba(47,184,255,.6);cursor:pointer;white-space:nowrap}#upd[hidden]{display:none}
+@media (max-width:600px){#upd{left:12px;right:84px;transform:none;font-size:15px;padding:11px 12px;white-space:normal}}
 #annc{left:50%;transform:translateX(-50%);top:calc(12px + env(safe-area-inset-top));z-index:8;width:min(460px,calc(100vw - 24px));padding:12px 16px;border-radius:16px;background:linear-gradient(90deg,#ff3ea5,#9b5cff);box-shadow:0 0 24px rgba(255,62,165,.6);text-align:center;font-size:18px}#annc[hidden]{display:none}
 .ebtn.sel{outline:3px solid #fff;outline-offset:2px}
 .adm{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.adm .tog{min-width:0;padding:0 10px;font-size:13px}
@@ -249,6 +251,7 @@ html,body{-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
   <button class="ebtn" id="dDone" type="button" style="background:linear-gradient(180deg,#7dff7a,#2fbf2c);box-shadow:0 3px 0 #156b13;color:#0b2a0a">Done</button>
 </div>
 <div class="ui glass" id="toast" role="status"></div>
+<button class="ui" id="upd" type="button" hidden>✨ New update! Tap to refresh</button>
 <div class="ui" id="annc" hidden role="alert"><div class="lil" id="anncT"></div></div>
 <div class="ui glass" id="roomBar" hidden><span id="rbText"></span><button class="tog on" id="rbBtn" type="button"></button></div>
 <div class="ui glass" id="invite" hidden role="alertdialog" aria-labelledby="invT"><div id="invT" class="lil"></div><div class="invb"><button class="big" id="invYes" type="button">Join</button><button class="big dark" id="invNo" type="button">Not now</button></div></div>
@@ -1658,6 +1661,13 @@ function hello(){$('hello').hidden=false;$('loadMsg').hidden=true;$('hName').val
 $('loadMsg').hidden=true;
 if(!SAVE.name||!SAVE.look)hello();else enter();
 requestAnimationFrame(loop);
+
+/* auto-update: the published copy is stamped with a build id; version.json on the site names the newest one */
+const BUILD='20261227181015';
+(function(){if(BUILD.startsWith('__')||location.protocol==='file:')return;let newest=null;
+  const check=()=>fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v&&j.v!==BUILD){newest=j.v;$('upd').hidden=false}}).catch(()=>{});
+  $('upd').onclick=()=>{const q=new URLSearchParams(location.search);q.set('v',newest||Date.now());location.replace(location.pathname+'?'+q.toString())};
+  setTimeout(check,8000);setInterval(check,60000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check()})})();
 window.__VL={findPath,navFor,FITS,buyFit,FTOP,FBOT,ADMIN,adm,isAdmin,surfaceAt,arcadeTap,JOY,setDrink,sip,passTo,takeDrink,FRIDGE,GAMES,TVPLACES,tvPlace,ROOM,ROOMSIZES,askBuy,PRESETS,BOTS,tvPos,tvSync,inviteTo,sendOut,ROOMS,addPerson,sitOn,layoutRoom,mk:makeAvatar,TVS,tvSet,ytId,get YTP(){return YTP},get ME(){return ME},PEOPLE,SAVE,SEATS,OBST,NET,openPanel,closePanel,openArcade,arcadeTap,get AG(){return AG},goRoom,goLounge,decoStart,ROOMOBJ,tap,CAM,emote,buy,addCoins,camera,renderer};
 }
 </script>
