@@ -933,7 +933,8 @@ const keys={};addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')retur
 const JOY={x:0,y:0,id:null};
 function keyMove(dt){if(!ME||DECO.on||!$('sheet').hidden||!$('arcade').hidden)return;let f=0,s=0;if(keys.w||keys.arrowup)f+=1;if(keys.s||keys.arrowdown)f-=1;if(keys.a||keys.arrowleft)s-=1;if(keys.d||keys.arrowright)s+=1;let mag=1;
   if(!f&&!s&&JOY.id!==null){f=-JOY.y;s=JOY.x;mag=Math.min(1,Math.hypot(f,s));if(mag<.15)return}if(!f&&!s)return;
-  stand(ME);ME.path=[];ME.then=null;const fx=-Math.sin(CAM.yaw),fz=-Math.cos(CAM.yaw);const mx=fx*f+(-fz)*s*-1,mz=fz*f+(fx)*s*-1;const l=Math.hypot(mx,mz)||1;const dx=mx/l*5*mag*dt,dz=mz/l*5*mag*dt;
+  stand(ME);ME.path=[];ME.then=null;const cd=camera.getWorldDirection(new THREE.Vector3());let fx=cd.x,fz=cd.z;const cl=Math.hypot(fx,fz);if(cl<.01){fx=-Math.sin(CAM.yaw);fz=-Math.cos(CAM.yaw)}else{fx/=cl;fz/=cl}   /* the way the camera is really looking */
+  const mx=fx*f+(-fz)*s,mz=fz*f+fx*s;   /* right on screen is (-fz, fx) */const l=Math.hypot(mx,mz)||1;const dx=mx/l*5*mag*dt,dz=mz/l*5*mag*dt;
   ME.x+=dx;ME.z+=dz;const p={x:ME.x,z:ME.z};collide(p,ME.area);ME.x=p.x;ME.z=p.z;ME.yaw=turnTo(ME.yaw,Math.atan2(dx,dz),dt*12);ME.anim='walk';ME.keyWalk=.15;sendPos()}
 /* joystick: drag the purple knob to walk; tapping the floor still works */
 (()=>{const J=$('joy'),K=$('knob'),R=46;const touch=matchMedia('(pointer: coarse)').matches||('ontouchstart' in window);document.body.classList.toggle('touch',touch);
