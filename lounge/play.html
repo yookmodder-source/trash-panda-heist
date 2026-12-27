@@ -794,7 +794,7 @@ const a=A.anim,s=A.at;const L=A.legL,R=A.legR,AL=A.armL,AR=A.armR;
    WORLD: the lounge, plus everyone's own room further down the street
    ========================================================================================= */
 const OBST=[],SEATS=[],ACTS=[],FLOORS=[];
-const LOUNGE={x0:-12,x1:12,z0:-9,z1:9};const ROOMX=120;const ROOM={x0:ROOMX-8,x1:ROOMX+8,z0:-7,z1:7,lvl:-1};
+const LOUNGE={x0:-12,x1:12,z0:-9,z1:15};   /* back wall pushed out for more room */const ROOMX=120;const ROOM={x0:ROOMX-8,x1:ROOMX+8,z0:-7,z1:7,lvl:-1};
 const ROOMSIZES=[[16,14],[22,18],[28,22],[36,28]],ROOMPRICE=[0,5000,15000,40000];   // expansions cost a pretty penny
 function obst(x0,z0,x1,z1,area){OBST.push({x0:Math.min(x0,x1),x1:Math.max(x0,x1),z0:Math.min(z0,z1),z1:Math.max(z0,z1),area})}
 function act(mesh,data){mesh.traverse(m=>{if(m.isMesh)m.userData.act=data});ACTS.push(mesh)}
@@ -815,22 +815,22 @@ const WORLD={lounge:new THREE.Group(),room:new THREE.Group()};scene.add(WORLD.lo
 const WALLS=[];   // {g, nx, nz, d, area}: hidden when the camera is on its far side
 function wallGroup(parent,area,nx,nz,d){const g=new THREE.Group();parent.add(g);WALLS.push({g,nx,nz,d,area});return g}
 const CEIL=[];
-let tvMat=null,ringMesh=null,LW=null;const TVM={screen:null,halo:null,hole:new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:0,blending:THREE.NoBlending,fog:false,depthWrite:true})};const ANIMS=[];
-function buildLounge(){const G=WORLD.lounge,{x0,x1,z0,z1}=LOUNGE,W=x1-x0,D=z1-z0,H=6.5;
-  const fl=new THREE.Mesh(new THREE.PlaneGeometry(W,D),smat(0xffffff,{map:(()=>{const t=floorTex('#7a5232','#3e2716');t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(3,2.4);return t})(),roughness:.55}));
-  fl.rotation.x=-Math.PI/2;fl.userData.floor='lounge';G.add(fl);FLOORS.push(fl);
+let tvMat=null,ringMesh=null,LW=null;const DANCE=[];const TVM={screen:null,halo:null,hole:new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:0,blending:THREE.NoBlending,fog:false,depthWrite:true})};const ANIMS=[];
+function buildLounge(){const G=WORLD.lounge,{x0,x1,z0,z1}=LOUNGE,W=x1-x0,D=z1-z0,H=6.5,cz=(z0+z1)/2;
+  const fl=new THREE.Mesh(new THREE.PlaneGeometry(W,D),smat(0xffffff,{map:(()=>{const t=floorTex('#7a5232','#3e2716');t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(3,2.4*D/18);return t})(),roughness:.55}));
+  fl.rotation.x=-Math.PI/2;fl.position.z=cz;fl.userData.floor='lounge';G.add(fl);FLOORS.push(fl);
   const rug=new THREE.Mesh(new THREE.PlaneGeometry(12,8),smat(0xffffff,{map:splatTex(),roughness:.9}));rug.rotation.x=-Math.PI/2;rug.position.set(1,.02,1.5);rug.userData.floor='lounge';G.add(rug);FLOORS.push(rug);
   const wallM=smat(0x241a40,{roughness:.8});
   const WB=wallGroup(G,'lounge',0,1,z0),WF=wallGroup(G,'lounge',0,-1,-z1),WL=wallGroup(G,'lounge',1,0,x0),WR=wallGroup(G,'lounge',-1,0,-x1);LW={WB,WF,WL,WR};
-  box(W,H,.3,wallM,0,H/2,z0-.15,WB);box(W,H,.3,wallM,0,H/2,z1+.15,WF);box(.3,H,D,wallM,x1+.15,H/2,0,WR);
-  const gw=new THREE.Mesh(new THREE.PlaneGeometry(D,H),smat(0xffffff,{map:graffitiTex(),roughness:.9}));gw.position.set(x0+.01,H/2,0);gw.rotation.y=Math.PI/2;WL.add(gw);box(.3,H,D,wallM,x0-.16,H/2,0,WL);
-  CEIL.push(box(W,.3,D,smat(0x140e26),0,H,0,G));
+  box(W,H,.3,wallM,0,H/2,z0-.15,WB);box(W,H,.3,wallM,0,H/2,z1+.15,WF);box(.3,H,D,wallM,x1+.15,H/2,cz,WR);
+  const gw=new THREE.Mesh(new THREE.PlaneGeometry(D,H),smat(0xffffff,{map:graffitiTex(),roughness:.9}));gw.position.set(x0+.01,H/2,0);gw.rotation.y=Math.PI/2;WL.add(gw);box(.3,H,D,wallM,x0-.16,H/2,cz,WL);
+  CEIL.push(box(W,.3,D,smat(0x140e26),0,H,cz,G));
   // ceiling ring light + LED strips
   ringMesh=new THREE.Mesh(new THREE.TorusGeometry(1.6,.12,8,40),glow(0xfff2e0));ringMesh.rotation.x=Math.PI/2;ringMesh.position.set(0,H-.3,0);G.add(ringMesh);CEIL.push(ringMesh);
   const rh=halo(0xfff0d8,6,.35);rh.position.set(0,H-.4,0);G.add(rh);CEIL.push(rh);
   box(W,.12,.12,glow(0x2fb8ff),0,H-.25,z0+.2,WB);box(W,.12,.12,glow(0xff3ea5),0,H-.25,z1-.2,WF);
-  box(.12,.12,D,glow(0x9b5cff),x0+.2,H-.25,0,WL);box(.12,.12,D,glow(0x2fb8ff),x1-.2,H-.25,0,WR);
-  box(.1,.1,D,glow(0xff3ea5),x0+.22,.1,0,WL);box(.1,.1,D,glow(0x9b5cff),x1-.22,.1,0,WR);
+  box(.12,.12,D,glow(0x9b5cff),x0+.2,H-.25,cz,WL);box(.12,.12,D,glow(0x2fb8ff),x1-.2,H-.25,cz,WR);
+  box(.1,.1,D,glow(0xff3ea5),x0+.22,.1,cz,WL);box(.1,.1,D,glow(0x9b5cff),x1-.22,.1,cz,WR);
   // TV wall
   tvMat=new THREE.MeshBasicMaterial({map:tvTex()});box(8.6,4.6,.3,mat(0x08060e),0,3.3,z0+.2,G);const tv=new THREE.Mesh(new THREE.PlaneGeometry(8.2,4.2),tvMat);tv.position.set(0,3.3,z0+.36);G.add(tv);TVM.screen=tv;tv.userData.tvScreen={w:8.2,h:4.2};act(tv,{type:'tv'});
   const th=halo(0xff3ea5,12,.18);th.position.set(0,3.3,z0+.6);G.add(th);TVM.halo=th;
@@ -864,7 +864,11 @@ function buildLounge(){const G=WORLD.lounge,{x0,x1,z0,z1}=LOUNGE,W=x1-x0,D=z1-z0
   const sh=new THREE.Group();sh.position.set(9.4,0,-8.3);G.add(sh);box(3.2,4.4,.6,mat(0x15121f),0,2.2,0,sh);[1,2.1,3.2].forEach(y=>box(3,.08,.55,mat(0x2a2338),0,y,.05,sh));
   sph(.32,glow(0xd68bff),-.7,2.5,.1,sh,14);const oh=halo(0xd68bff,2.6,.55);oh.position.set(-.7,2.5,.4);sh.add(oh);box(.5,.6,.4,mat(0x2fb8ff),.6,1.35,.05,sh);box(.4,.4,.4,mat(0xff3ea5),.9,3.45,.05,sh);obst(7.7,-9,11.1,-7.8);
   function plant(x,z,s=1){const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(s);G.add(g);cyl(.35,.28,.7,mat(0x1c1a26),0,.35,0,g);for(let i=0;i<9;i++){const l=new THREE.Mesh(new THREE.ConeGeometry(.16,1.1,5),mat(i%2?0x2f9b4a:0x237a3a));l.position.set(Math.sin(i*2.4)*.18,1.1,Math.cos(i*2.4)*.18);l.rotation.set(Math.cos(i*2.4)*.6,0,-Math.sin(i*2.4)*.6);g.add(l)}obst(x-.45*s,z-.45*s,x+.45*s,z+.45*s)}
-  plant(-10.8,-8,1.3);plant(10.9,8,1.3);plant(-6,-8.2);plant(-10.8,8);
+  plant(-10.8,-8,1.3);plant(10.9,z1-1,1.3);plant(-6,-8.2);plant(-10.8,z1-1);
+  /* the new space behind the couch: a light-up dance floor */
+  DANCE.length=0;{const nx=8,nz=4,ts=1.1,ox=-(nx*ts)/2+ts/2,oz=z1-4.6;for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const m=new THREE.MeshBasicMaterial({color:0x2a1a50});const t=new THREE.Mesh(new THREE.BoxGeometry(ts-.06,.05,ts-.06),m);t.position.set(ox+i*ts,.03,oz+j*ts);t.userData.floor='lounge';G.add(t);FLOORS.push(t);DANCE.push({m,i,j})}
+    box(nx*ts+.3,.04,nz*ts+.3,glow(0xff3ea5),0,.012,oz+(nz-1)*ts/2,G);const dl=new THREE.PointLight(0x9b5cff,1.1,14,1.6);dl.position.set(0,4,oz+1.6);G.add(dl);
+    const dsg=new THREE.Mesh(new THREE.PlaneGeometry(4.4,1.1),new THREE.MeshBasicMaterial({map:ctex(512,128,(x,w,h)=>{x.fillStyle='#0c0918';x.fillRect(0,0,w,h);x.shadowColor='#ff3ea5';x.shadowBlur=18;x.fillStyle='#ff6fb8';x.font='bold 66px Impact,sans-serif';x.textAlign='center';x.fillText('DANCE FLOOR',w/2,88)})}));dsg.position.set(0,4.2,z1-.04);dsg.rotation.y=Math.PI;WF.add(dsg);WF.add(at(halo(0xff3ea5,6,.3),0,4.2,z1-.5))}
   // arcade machines on the right wall
   [['stack','STACK',-4.5,0xff3ea5],['catch','CATCH',.5,0x2fb8ff]].forEach(([id,label,z,c])=>{const g=new THREE.Group();g.position.set(x1-.8,0,z);g.rotation.y=-Math.PI/2;G.add(g);
     box(1.4,2.6,1.1,mat(0x16122a),0,1.3,0,g);box(1.42,.5,1.12,glow(c),0,2.75,0,g);
@@ -1031,7 +1035,7 @@ function botBrain(A,dt){A.think-=dt;if(A.drink&&Math.random()<dt*.15&&A.anim!=='
   if(r<.3){const free=SEATS.filter(s=>s.area==='lounge'&&!s.who);if(free.length){const s=free[Math.floor(Math.random()*free.length)];walkTo(A,s.ax,s.az,()=>{sitOn(A,s)});A.think+=6}}
   else if(r<.55){emote(A,['dance','dance','cheer','wave','laugh'][Math.floor(Math.random()*5)],false)}
   else if(r<.72){say(A,BOTLINES[Math.floor(Math.random()*BOTLINES.length)]);logLine(A.name,A.say,A.col)}
-  else{const x=-8+Math.random()*15,z=-5+Math.random()*12;walkTo(A,x,z)}}
+  else{const x=-8+Math.random()*15,z=-5+Math.random()*(LOUNGE.z1-3);walkTo(A,x,z)}}
 
 /* =========================================================================================
    CAMERA AND INPUT: tap to walk or use things, drag to look, pinch or scroll to zoom
@@ -1628,6 +1632,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
   if(ME&&ME.path.length)sendPos();
   if(mk.visible){mk.userData.t-=dt;mk.material.opacity=Math.max(0,mk.userData.t);mk.scale.setScalar(1+(.8-mk.userData.t));if(mk.userData.t<=0)mk.visible=false}
   if(ringMesh&&!RM)ringMesh.material.color.setHSL(.08,.6,.85+Math.sin(t*2)*.05);
+  if(ME&&ME.area==='lounge'){const beat=Math.floor(t*2);for(const d of DANCE){const k=(d.i*7+d.j*13+beat*5)%11;d.m.color.setHSL(((d.i+d.j)*.08+beat*.13)%1,.9,RM?.35:(k<4?.55:.2))}}
   WORLD.lounge.visible=!ME||ME.area==='lounge';WORLD.room.visible=!!ME&&ME.area==='room';
   updCamera(dt);renderer.render(scene,camera);bubbles();if(TVS.vid){placeTv();tvAudio()}
   fpsT+=dt;fpsN++;if(fpsT>3){const fps=fpsN/fpsT;fpsT=0;fpsN=0;if(SAVE.set.quality==='auto'&&fps<30&&renderer.getPixelRatio()>1){if(++slow>=2){renderer.setPixelRatio(Math.max(1,renderer.getPixelRatio()-.25));slow=0}}else slow=0}}
@@ -1653,7 +1658,7 @@ function hello(){$('hello').hidden=false;$('loadMsg').hidden=true;$('hName').val
 $('loadMsg').hidden=true;
 if(!SAVE.name||!SAVE.look)hello();else enter();
 requestAnimationFrame(loop);
-window.__VL={FITS,buyFit,FTOP,FBOT,ADMIN,adm,isAdmin,surfaceAt,arcadeTap,JOY,setDrink,sip,passTo,takeDrink,FRIDGE,GAMES,TVPLACES,tvPlace,ROOM,ROOMSIZES,askBuy,PRESETS,BOTS,tvPos,tvSync,inviteTo,sendOut,ROOMS,addPerson,sitOn,layoutRoom,mk:makeAvatar,TVS,tvSet,ytId,get YTP(){return YTP},get ME(){return ME},PEOPLE,SAVE,SEATS,OBST,NET,openPanel,closePanel,openArcade,arcadeTap,get AG(){return AG},goRoom,goLounge,decoStart,ROOMOBJ,tap,CAM,emote,buy,addCoins,camera,renderer};
+window.__VL={findPath,navFor,FITS,buyFit,FTOP,FBOT,ADMIN,adm,isAdmin,surfaceAt,arcadeTap,JOY,setDrink,sip,passTo,takeDrink,FRIDGE,GAMES,TVPLACES,tvPlace,ROOM,ROOMSIZES,askBuy,PRESETS,BOTS,tvPos,tvSync,inviteTo,sendOut,ROOMS,addPerson,sitOn,layoutRoom,mk:makeAvatar,TVS,tvSet,ytId,get YTP(){return YTP},get ME(){return ME},PEOPLE,SAVE,SEATS,OBST,NET,openPanel,closePanel,openArcade,arcadeTap,get AG(){return AG},goRoom,goLounge,decoStart,ROOMOBJ,tap,CAM,emote,buy,addCoins,camera,renderer};
 }
 </script>
 </body>
