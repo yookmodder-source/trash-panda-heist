@@ -79,6 +79,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 #toast{left:50%;top:calc(74px + env(safe-area-inset-top));transform:translateX(-50%);padding:10px 16px;font:17px/1.1 'Lilita One',sans-serif;opacity:0;transition:opacity .25s;pointer-events:none;text-align:center;max-width:90vw}
 #toast.show{opacity:1}
 #upd{left:50%;transform:translateX(-50%);top:calc(74px + env(safe-area-inset-top));z-index:9;padding:12px 20px;border:0;border-radius:999px;background:linear-gradient(90deg,#2fb8ff,#9b5cff);color:#fff;font:800 16px Nunito,sans-serif;box-shadow:0 0 22px rgba(47,184,255,.6);cursor:pointer;white-space:nowrap}#upd[hidden]{display:none}
+#mView{left:50%;transform:translateX(-50%);top:calc(74px + env(safe-area-inset-top));z-index:8;padding:12px 18px;border:0;border-radius:999px;background:linear-gradient(90deg,#2fd3ff,#1f6bff);color:#fff;font:800 15px Nunito,sans-serif;box-shadow:0 0 22px rgba(47,211,255,.6);cursor:pointer;max-width:calc(100vw - 24px)}#mView[hidden]{display:none}
 @media (max-width:600px){#upd{left:12px;right:84px;transform:none;font-size:15px;padding:11px 12px;white-space:normal}}
 #annc{left:50%;transform:translateX(-50%);top:calc(12px + env(safe-area-inset-top));z-index:8;width:min(460px,calc(100vw - 24px));padding:12px 16px;border-radius:16px;background:linear-gradient(90deg,#ff3ea5,#9b5cff);box-shadow:0 0 24px rgba(255,62,165,.6);text-align:center;font-size:18px}#annc[hidden]{display:none}
 .ebtn.sel{outline:3px solid #fff;outline-offset:2px}
@@ -269,6 +270,7 @@ html,body{-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
   <button class="ebtn" id="dDone" type="button" style="background:linear-gradient(180deg,#7dff7a,#2fbf2c);box-shadow:0 3px 0 #156b13;color:#0b2a0a">Done</button>
 </div>
 <div class="ui glass" id="toast" role="status"></div>
+<button class="ui" id="mView" type="button" hidden></button>
 <button class="ui" id="upd" type="button" hidden>✨ New update! Tap to refresh</button>
 <div class="ui" id="annc" hidden role="alert"><div class="lil" id="anncT"></div></div>
 <div class="ui glass" id="roomBar" hidden><span id="rbText"></span><button class="tog on" id="rbBtn" type="button"></button></div>
@@ -317,7 +319,7 @@ async function cloudInit(){if(location.protocol==='file:'&&!window.__FAKEFB){CLO
   try{if(!window.firebase){const V='https://www.gstatic.com/firebasejs/10.14.1/';await loadScript(V+'firebase-app-compat.js');await Promise.all([loadScript(V+'firebase-auth-compat.js'),loadScript(V+'firebase-firestore-compat.js')])}
     firebase.initializeApp(FB_CFG);CLOUD.auth=firebase.auth();CLOUD.db=firebase.firestore();
     try{await CLOUD.auth.getRedirectResult()}catch(e){const m=cloudMsg(e);if(m)toast(m,4500)}
-    CLOUD.auth.onAuthStateChanged(u=>{CLOUD.user=u&&!u.isAnonymous?u:null;CLOUD.state=CLOUD.user?'in':'out';if(!CLOUD.user)CLOUD.synced=false;
+    CLOUD.auth.onAuthStateChanged(u=>{CLOUD.anyUid=u?u.uid:null;if(!u){try{CLOUD.auth.signInAnonymously().catch(()=>{})}catch(_){}}else setTimeout(()=>{publishLounge();publishRoom()},2500);CLOUD.user=u&&!u.isAnonymous?u:null;CLOUD.state=CLOUD.user?'in':'out';if(!CLOUD.user)CLOUD.synced=false;
       if(CLOUD.user){let fresh=CLOUD.signingIn;try{if(sessionStorage.getItem('vl_signin')){fresh=true;sessionStorage.removeItem('vl_signin')}}catch(_){}CLOUD.signingIn=false;cloudPull(fresh)}
       cloudUI()})}
   catch(e){CLOUD.state='off';console.warn('cloud unavailable',e);cloudUI()}}
@@ -346,9 +348,18 @@ async function cloudSignIn(){if(!CLOUD.auth){toast(CLOUD.state==='loading'?'One 
   const p=new firebase.auth.GoogleAuthProvider();CLOUD.signingIn=true;
   try{await CLOUD.auth.signInWithPopup(p)}catch(e){const c=e&&e.code;if(c==='auth/popup-blocked'||c==='auth/operation-not-supported-in-this-environment'){try{sessionStorage.setItem('vl_signin','1')}catch(_){}try{await CLOUD.auth.signInWithRedirect(p)}catch(e2){CLOUD.signingIn=false;const m=cloudMsg(e2);if(m)toast(m,4500)}}else{CLOUD.signingIn=false;const m=cloudMsg(e);if(m)toast(m,4500)}}}
 async function cloudSignOut(){if(CLOUD.timer)await cloudPush(false);CLOUD.synced=false;try{await CLOUD.auth.signOut()}catch(_){}toast('Signed out. Your stuff stays on this phone too')}
-function cloudUI(){const hb=$('hSign');if(hb){hb.hidden=CLOUD.state==='off'||CLOUD.state==='in'||CLOUD.state==='err';}const ma=$('mAcct');if(ma){const on=CLOUD.state==='in'||CLOUD.state==='err';ma.hidden=!on;if(on)ma.textContent='☁️ '+((CLOUD.user&&(CLOUD.user.displayName||CLOUD.user.email))||'Signed in')+' · saved'}try{if(panelKind==='settings')renderPanel()}catch(_){}}
+function cloudUI(){const hb=$('hSign');if(hb){hb.hidden=CLOUD.state==='off'||CLOUD.state==='in'||CLOUD.state==='err';}const ma=$('mAcct');if(ma){const on=CLOUD.state==='in'||CLOUD.state==='err';ma.hidden=!on;if(on)ma.textContent='☁️ '+((CLOUD.user&&(CLOUD.user.displayName||CLOUD.user.email))||'Signed in')+' · saved'}if(CLOUD.panel&&CLOUD.panel()==='settings')CLOUD.render()}
+
+/* ===== master console: only the game's owner. Every crew lounge and every room is published so the owner can browse them ===== */
+const MASTER_EMAIL='jaymikeproductions@gmail.com';
+const MASTER={tab:'lounges',data:{},err:'',loading:false,view:null};
+const isMaster=()=>!!(CLOUD.user&&String(CLOUD.user.email||'').toLowerCase()===MASTER_EMAIL&&CLOUD.user.emailVerified!==false);
+function publishLounge(){try{if(!CLOUD.db||!CLOUD.anyUid||!SAVE.ch||SAVE.adminOf!==SAVE.ch||!SAVE.lounge)return;const j=JSON.stringify(SAVE.lounge.items)+JSON.stringify(SAVE.lounge.col);if(SAVE.pubLounge===SAVE.ch+j)return;
+  CLOUD.db.collection('lounges').doc(SAVE.ch).set({crew:SAVE.ch,admin:SAVE.name||'',uid:CLOUD.anyUid,layout:JSON.stringify({items:SAVE.lounge.items,col:SAVE.lounge.col}),n:SAVE.lounge.items.length,t:Date.now()}).then(()=>{SAVE.pubLounge=SAVE.ch+j;lsSet(SKEY,SAVE)}).catch(e=>console.warn('lounge publish',e&&e.code))}catch(_){}}
+function publishRoom(){try{if(!CLOUD.db||!CLOUD.anyUid||!SAVE.name)return;const j=JSON.stringify(SAVE.room||[])+JSON.stringify(SAVE.roomCol)+(SAVE.roomLvl|0)+(SAVE.ch||'');if(SAVE.pubRoom===CLOUD.anyUid+j)return;
+  CLOUD.db.collection('rooms').doc(CLOUD.anyUid).set({name:SAVE.name,crew:SAVE.ch||'',admin:SAVE.adminOf===SAVE.ch&&!!SAVE.ch,room:JSON.stringify(SAVE.room||[]),col:JSON.stringify(SAVE.roomCol||{wall:0,floor:0}),lvl:SAVE.roomLvl|0,n:(SAVE.room||[]).length,t:Date.now()}).then(()=>{SAVE.pubRoom=CLOUD.anyUid+j;lsSet(SKEY,SAVE)}).catch(e=>console.warn('room publish',e&&e.code))}catch(_){}}
 function cloudBox(){const ago=CLOUD.lastSync?Math.max(0,Math.round((Date.now()-CLOUD.lastSync)/60000)):null;
-  if(CLOUD.state==='in'||CLOUD.state==='err')return `<div class="row2"><div><div class="lil" style="font-size:17px">☁️ ${esc(CLOUD.user.displayName||CLOUD.user.email||'Signed in')}</div><div class="muted">${CLOUD.state==='err'?'Couldn\'t reach the cloud. Saved on this phone, will retry':ago===null?'Connecting…':'Saved to the cloud '+(ago<1?'just now':ago+' min ago')}</div></div><button class="tog" id="sOut" type="button">Sign out</button></div>`;
+  if(CLOUD.state==='in'||CLOUD.state==='err')return `<div class="row2"><div><div class="lil" style="font-size:17px">☁️ ${esc(CLOUD.user.displayName||CLOUD.user.email||'Signed in')}</div><div class="muted">${CLOUD.state==='err'?'Couldn\'t reach the cloud. Saved on this phone, will retry':ago===null?'Connecting…':'Saved to the cloud '+(ago<1?'just now':ago+' min ago')}</div></div><button class="tog" id="sOut" type="button">Sign out</button></div>${isMaster()?'<button class="big" id="sMaster" type="button" style="background:linear-gradient(180deg,#2fd3ff,#1f6bff);box-shadow:0 4px 0 #0b3a8a">🛰️ Master console</button>':''}`;
   if(CLOUD.state==='off')return `<p class="muted">Cloud saving is offline right now.</p>`;
   return `<button class="big" id="sIn" type="button" style="background:#fff;color:#1a1a1a;box-shadow:0 4px 0 #9a9aa8">Sign in with Google</button><p class="muted">Keeps your look, coins, clothes and room safe in the cloud, even if you lose your phone or clear your browser.</p>`}
 
@@ -1314,7 +1325,7 @@ function goRoom(owner){if(!ME)return;const mine=owner===SAVE.id;let list=SAVE.ro
   stand(ME);
   layoutRoom(list,col,owner,mine?SAVE.roomLvl:(PEOPLE.get(owner).roomData.lv|0));ME.area='room';ME.room=owner;ME.x=ROOM.x0+1.6;ME.z=0;ME.yaw=Math.PI/2;ME.path=[];CAM.cy=null;WORLD.room.visible=true;
   tvSwitch();toast(mine?'Your room! Buy furniture in the Shop, then place it from your Inventory':'You\'re visiting '+(PEOPLE.get(owner)||{}).name+'\'s room');sfx('door');sendPos(true);refreshRoomBtn()}
-function goLounge(){if(!ME)return;stand(ME);if(DECO.on)decoEnd();ME.area='lounge';ME.room=null;ME.x=LOUNGE.x1-1.8;ME.z=5.6;ME.yaw=-Math.PI/2;ME.path=[];CAM.cy=null;tvSwitch();sfx('door');sendPos(true);refreshRoomBtn()}
+function goLounge(){if(!ME)return;if(MASTER.view){MASTER.view=null;$('mView').hidden=true;layoutLounge(myLounge())}stand(ME);if(DECO.on)decoEnd();ME.area='lounge';ME.room=null;ME.x=LOUNGE.x1-1.8;ME.z=5.6;ME.yaw=-Math.PI/2;ME.path=[];CAM.cy=null;tvSwitch();sfx('door');sendPos(true);refreshRoomBtn()}
 function refreshRoomBtn(){roomBar();$('roomBtn').setAttribute('aria-label',ME&&ME.area==='room'?'Back to the lounge':'Go to my room');$('roomBtn').innerHTML=ME&&ME.area==='room'?
   '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><path d="M4 18c3-8 8-12 16-12M14 2l6 4-4 6"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9H3z"/><path d="M10 20v-6h4v6"/></svg>'}
 /* room invites: open to the whole crew, or invite only. The owner can send visitors back to the lounge */
@@ -1365,7 +1376,7 @@ function decoStart(v){if(DECO.on&&DECO.where==='lounge')decoEnd();DECO.where='ro
   decoHint()}
 function decoHint(){const T=DT(),L=DECO.where==='lounge';$('decoHint').textContent=DECO.held?(DECO.held.g.userData.onTop?'Move it onto a desk or table. Rotate, put it away, or tap Done.':L?'Drag or tap the floor to move it. Rotate, remove, or tap Done.':'Drag or tap the floor to move it. Rotate, put it away, or tap Done.'):L?'Designing the crew lounge. Tap a piece to move it, or Add more.':'Tap a piece of furniture to move it. Get more in the Shop.';T.objs.forEach(o=>o.g.position.y=(o===DECO.held?.25:0)+(o.g.userData.onTop?surfaceAt(o.it.x,o.it.z,o,T.objs):0))}
 function decoEnd(){const L=DECO.where==='lounge';document.body.classList.remove('nojoy');setTimeout(roomBar,0);DECO.on=false;DECO.held=null;CAM.focus=null;$('deco').hidden=true;$('deco').classList.remove('lounge');$('emotes').hidden=false;$('chat').hidden=false;$('decoHint').hidden=true;
-  if(L){SAVE.lounge={items:LAYOUT.items,col:LAYOUT.col,v:Date.now()};save();layoutLounge(SAVE.lounge);toast('Lounge saved. Your crew sees it now ✨')}else{save();layoutRoom(SAVE.room,SAVE.roomCol,SAVE.id,SAVE.roomLvl)}sendPos(true)}
+  if(L){SAVE.lounge={items:LAYOUT.items,col:LAYOUT.col,v:Date.now()};save();layoutLounge(SAVE.lounge);toast('Lounge saved. Your crew sees it now ✨');publishLounge()}else{save();layoutRoom(SAVE.room,SAVE.roomCol,SAVE.id,SAVE.roomLvl);publishRoom()}sendPos(true)}
 function decoMoveTo(p){if(!DECO.held)return;const T=DT(),B=T.B,it=DECO.held.it,[w,d]=DECO.held.g.userData.fp,r=Math.round(it.r||0)%2,hw=Math.min((r?d:w)/2,(B.x1-B.x0)/2-.4),hd=Math.min((r?w:d)/2,(B.z1-B.z0)/2-.4);
   it.x=Math.round(Math.max(B.x0-T.ox+hw+.3,Math.min(B.x1-T.ox-hw-.3,p.x-T.ox))*2)/2;it.z=Math.round(Math.max(B.z0+hd+.3,Math.min(B.z1-hd-.3,p.z))*2)/2;DECO.held.g.position.set(T.ox+it.x,.25+(DECO.held.g.userData.onTop?surfaceAt(it.x,it.z,DECO.held,T.objs):0),it.z)}
 function decoTap(cx,cy){const T=DT();const hits=pick(cx,cy,[...T.objs.map(o=>o.g),...FLOORS.filter(f=>f.userData.floor===T.fl&&!f.userData.lfloor)]);for(const h of hits){const fo=h.object.userData.furnObj;
@@ -1576,6 +1587,14 @@ function wearFit(f){const L=Object.assign({},SAVE.look,f.l);L.acc=[...new Set([.
 function buyFit(i,sure){const f=FITS[i],p=fitPrice(f);if(!p){wearFit(f);toast('Wearing the '+f.n+' fit');renderPanel();return}if(SAVE.coins<p){sfx('err');toast('You need '+(p-SAVE.coins)+' more coins. Try the arcade!');return}
   if(!sure){askBuy('Buy the '+f.n+' fit?',p,thumbLook(Object.assign({},SAVE.look,f.l)),()=>buyFit(i,true));$('cfS').textContent='Hat, top, pants, kicks and chain. 20% off buying them one by one.';return}
   addCoins(-p);fitIds(f).forEach(id=>{if(!SAVE.owned.includes(id))SAVE.owned.push(id)});save();sfx('buy');wearFit(f);toast('Bought and wearing the '+f.n+' fit!');renderPanel()}
+/* master console: loading and viewing (needs the game's own functions) */
+async function masterLoad(tab){MASTER.loading=true;MASTER.err='';renderPanel();try{const q=await CLOUD.db.collection(tab).orderBy('t','desc').limit(150).get();MASTER.data[tab]=q.docs.map(d=>Object.assign({id:d.id},d.data()));if(tab==='rooms'){const seen=new Set();MASTER.data[tab]=MASTER.data[tab].filter(d=>{const k=(d.name||'')+'|'+(d.crew||'');if(seen.has(k))return false;seen.add(k);return true})}}
+  catch(e){MASTER.err=e&&(e.code==='permission-denied'||e.code==='firestore/permission-denied')?'Firebase said no. The master rules aren\'t published yet, or you\'re not signed in as '+MASTER_EMAIL+'.':'Couldn\'t load from the cloud right now.'}MASTER.loading=false;if(panelKind==='master')renderPanel()}
+function masterView(kind,d){closePanel();if(DECO.on)decoEnd();try{if(kind==='lounge'){const L=cleanLayout(JSON.parse(d.layout));if(!L)throw 0;if(ME.area!=='lounge')goLounge();MASTER.view={kind,label:'crew '+d.crew+' ('+(d.admin||'admin')+')'};layoutLounge(L)}
+  else{const list=JSON.parse(d.room||'[]'),col=JSON.parse(d.col||'{}');stand(ME);if(DECO.on)decoEnd();ME.area='room';ME.room='__master';ME.x=ROOMX;ME.z=0;ME.path=[];CAM.cy=null;layoutRoom(list,col,'__master',d.lvl|0);MASTER.view={kind,label:(d.name||'someone')+'\'s room'};roomBar()}}
+  catch(_){toast('That one couldn\'t be opened');return}$('mView').hidden=false;$('mView').textContent='🛰️ Viewing '+MASTER.view.label+' · tap to exit';sfx('door')}
+function masterExit(){const k=MASTER.view&&MASTER.view.kind;MASTER.view=null;$('mView').hidden=true;if(k==='room')goLounge();layoutLounge(myLounge());sfx('tap')}
+CLOUD.render=()=>renderPanel();CLOUD.panel=()=>panelKind;
 function openPanel(kind){panelKind=kind;$('sheet').hidden=false;const side=kind==='inv'&&innerWidth>700;$('sheet').classList.toggle('side',side);CAM.focus=kind==='inv'?'me':(DECO.on?DECO.where:null);if(kind==='inv'&&ME)stand(ME);renderPanel();sfx('tap');setTimeout(()=>$('pClose').focus(),30)}
 function closePanel(){$('sheet').hidden=true;panelKind=null;FRIDGE.open=null;CAM.focus=DECO.on?DECO.where:null;sendPos(true)}
 $('pClose').onclick=closePanel;$('sheet').addEventListener('pointerdown',e=>{if(e.target===$('sheet'))closePanel()});
@@ -1648,6 +1667,15 @@ function renderPanel(){const T=$('pTitle'),B=$('pBody');const k=panelKind;
     $('rLock').onclick=()=>{SAVE.roomLock=true;save();visitors().forEach(p=>ROOMS.allow.add(p.id));sendPos(true);roomBar();sfx('tap');toast('Invite only: friends already here can stay');renderPanel()};
     B.querySelectorAll('[data-inv]').forEach(b=>b.onclick=()=>{inviteTo(b.dataset.inv);renderPanel()});const ra=$('rAll');if(ra)ra.onclick=()=>{inviteTo('all');renderPanel()};
     B.querySelectorAll('[data-out]').forEach(b=>b.onclick=()=>{sendOut(b.dataset.out);setTimeout(renderPanel,300)});$('rDeco').onclick=()=>{closePanel();decoStart(null)}}
+  else if(k==='master'){T.textContent='🛰️ Master console';$('panel').style.setProperty('--pc','#2fd3ff');if(!isMaster()){B.innerHTML='<p class="muted">This is only for the owner of Vibe Lounge.</p>';return}
+    const tab=MASTER.tab,list=MASTER.data[tab];if(!list&&!MASTER.loading&&!MASTER.err){masterLoad(tab);return}
+    const ago=t=>{const m=Math.round((Date.now()-(t||0))/60000);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'};
+    let h=`<div class="tabs"><button class="tab ${tab==='lounges'?'on':''}" data-mt="lounges" type="button">Crew lounges</button><button class="tab ${tab==='rooms'?'on':''}" data-mt="rooms" type="button">Rooms</button><button class="tab" id="mRefresh" type="button">↻ Refresh</button></div>`;
+    if(MASTER.loading)h+='<p class="muted">Loading from the cloud…</p>';else if(MASTER.err)h+=`<p class="muted">${esc(MASTER.err)}</p>`;
+    else if(!list.length)h+=`<p class="muted">Nothing yet. ${tab==='lounges'?'Lounges show up here when a crew admin saves a design.':'Rooms show up here when players open the game.'}</p>`;
+    else{h+=`<p class="muted">${list.length} ${tab==='lounges'?'crew lounges':'rooms'} · newest first</p>`;h+=list.map((d,i)=>`<div class="row2"><div><div class="lil" style="font-size:17px">${tab==='lounges'?'Crew '+esc(d.crew||d.id):esc(d.name||'Player')+(d.admin?' 👑':'')}</div><div class="muted">${tab==='lounges'?'Admin '+esc(d.admin||'?')+' · ':(d.crew?'Crew '+esc(d.crew)+' · ':'')}${d.n|0} pieces${tab==='rooms'?' · size '+((d.lvl|0)+1):''} · ${ago(d.t)}</div></div><button class="tog on" data-mv="${i}" type="button">View</button></div>`).join('')}
+    B.innerHTML=h;B.querySelectorAll('[data-mt]').forEach(b=>b.onclick=()=>{MASTER.tab=b.dataset.mt;MASTER.err='';sfx('tap');renderPanel()});$('mRefresh').onclick=()=>{delete MASTER.data[tab];MASTER.err='';masterLoad(tab)};
+    B.querySelectorAll('[data-mv]').forEach(b=>b.onclick=()=>masterView(tab==='lounges'?'lounge':'room',list[+b.dataset.mv]))}
   else if(k==='ladd'){T.textContent='Add to the lounge';$('panel').style.setProperty('--pc','#ff3ea5');const own=ITEMS.filter(i=>i.slot==='furn'&&furnCount(i.v));
     B.innerHTML=`<div class="lbl">Original lounge pieces</div><div class="grid">${LPIECES.map(([v,n])=>`<button class="card" data-ladd="${v}" type="button"><img alt="" data-lth="${v}"><span class="nm">${esc(n)}</span></button>`).join('')}</div>
       <div class="lbl" style="margin-top:12px">Your furniture</div>${own.length?`<div class="grid">${own.map(i=>`<button class="card" data-ladd="${i.v}" type="button"><img alt="" data-th="${i.id}"><span class="nm">${esc(i.name)}</span></button>`).join('')}</div>`:'<p class="muted">Buy furniture in the Shop to use it here too.</p>'}`;
@@ -1683,7 +1711,7 @@ function renderPanel(){const T=$('pTitle'),B=$('pBody');const k=panelKind;
       <div class="lbl" style="margin-top:14px">Your account</div>${cloudBox()}<div class="lbl" style="margin-top:14px">Save code</div><p class="muted">Your stuff is also saved on this device. A save code is another way to keep a backup or move to another phone.</p>
       <div class="btnrow"><button class="big blue" id="sCopy" type="button">Copy save code</button><button class="big dark" id="sLoad" type="button">Load a save code</button></div>
       <div id="sLoadBox" hidden style="margin-top:8px"><textarea class="tin" id="sCode" rows="3" placeholder="Paste your save code" aria-label="Save code" style="width:100%;resize:vertical;font-size:16px"></textarea><button class="big" id="sLoadGo" type="button" style="margin-top:6px">Load it</button></div>`;
-    {const si=$('sIn');if(si)si.onclick=()=>{sfx('tap');cloudSignIn()};const so=$('sOut');if(so)so.onclick=()=>{sfx('tap');cloudSignOut()}}
+    {const sm=$('sMaster');if(sm)sm.onclick=()=>{sfx('tap');openPanel('master')};const si=$('sIn');if(si)si.onclick=()=>{sfx('tap');cloudSignIn()};const so=$('sOut');if(so)so.onclick=()=>{sfx('tap');cloudSignOut()}}
     $('sCopy').onclick=async()=>{const c=saveCode();try{await navigator.clipboard.writeText(c);toast('Save code copied. Keep it somewhere safe!')}catch(_){$('sLoadBox').hidden=false;$('sCode').value=c;$('sCode').select();toast('Copy the code from the box')}};
     $('sLoad').onclick=()=>{$('sLoadBox').hidden=!$('sLoadBox').hidden};
     $('sLoadGo').onclick=()=>{const o=readCode($('sCode').value);if(!o){toast('That code doesn\'t look right');sfx('err');return}const n=(o.room||[]).length;askBuy('Load this save?',0,null,()=>{const keepId=SAVE.id;Object.assign(SAVE,o);SAVE.id=o.id||keepId;save();toast('Save loaded. Restarting…');setTimeout(()=>location.reload(),900)},'Load');$('cfS').textContent='It replaces what is on this device: '+(o.coins|0)+' coins, '+(o.owned||[]).length+' items, '+n+' things in the room.'};
@@ -1878,7 +1906,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
   updCamera(dt);renderer.render(scene,camera);bubbles();if(TVS.vid){placeTv();tvAudio()}
   fpsT+=dt;fpsN++;if(fpsT>3){const fps=fpsN/fpsT;fpsT=0;fpsN=0;if(SAVE.set.quality==='auto'&&fps<30&&renderer.getPixelRatio()>1){if(++slow>=2){renderer.setPixelRatio(Math.max(1,renderer.getPixelRatio()-.25));slow=0}}else slow=0}}
 
-function enter(){$('hello').hidden=true;document.body.classList.remove('inmenu');if(ME)return;ME=addPerson(SAVE.id,SAVE.name,SAVE.look,'me');{const sp=[[-1,4],[2.5,3.8],[-4,3.2],[4,1.2],[-3,-2],[2,-3]];const k=sp[Math.floor(Math.random()*sp.length)];ME.x=k[0]+(Math.random()-.5);ME.z=k[1]+(Math.random()-.5)}ME.yaw=Math.PI;CAM.yaw=.25;
+function enter(){$('hello').hidden=true;setTimeout(()=>{publishRoom();publishLounge()},3000);document.body.classList.remove('inmenu');if(ME)return;ME=addPerson(SAVE.id,SAVE.name,SAVE.look,'me');{const sp=[[-1,4],[2.5,3.8],[-4,3.2],[4,1.2],[-3,-2],[2,-3]];const k=sp[Math.floor(Math.random()*sp.length)];ME.x=k[0]+(Math.random()-.5);ME.z=k[1]+(Math.random()-.5)}ME.yaw=Math.PI;CAM.yaw=.25;
   $('coinN').textContent=SAVE.coins.toLocaleString();refreshDot();updBots();
   logLine('','Welcome to the lounge, '+SAVE.name+'! Tap the floor to walk, tap a couch to sit, tap an arcade to play.','',true);
   const crew=(QS.get('crew')||'').replace(/\D/g,'');if(crew.length===6&&crew!==SAVE.ch){SAVE.ch=crew;save();history.replaceState(null,'',location.pathname+(SLOT?'?slot='+SLOT:''))}
@@ -1913,13 +1941,13 @@ hello();   /* the main menu shows every time the game opens */
 requestAnimationFrame(loop);
 
 /* auto-update: the published copy is stamped with a build id; version.json on the site names the newest one */
-const BUILD='20261227203653';
+const BUILD='20261227205824';
 (function(){if(BUILD.startsWith('__')||location.protocol==='file:')return;let newest=null;
   const check=()=>fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v&&j.v!==BUILD){newest=j.v;$('upd').hidden=false}}).catch(()=>{});
   $('upd').onclick=()=>{const q=new URLSearchParams(location.search);q.set('v',newest||Date.now());location.replace(location.pathname+'?'+q.toString())};
   setTimeout(check,8000);setInterval(check,60000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check()})})();
-setTimeout(cloudInit,300);setInterval(()=>{if(!DECO.on)refreshLounge()},1500);   /* follow crew changes and the admin's design */
-window.__VL={sendPos,PEOPLE,LOBJ,loungeDecoStart,layoutLounge,myLounge,LOUNGE_DEFAULT,get LAYOUT(){return LAYOUT},SEATS,updBots,save,CLOUD,cloudPush,findPath,navFor,FITS,buyFit,FTOP,FBOT,ADMIN,adm,isAdmin,surfaceAt,arcadeTap,JOY,setDrink,sip,passTo,takeDrink,FRIDGE,GAMES,TVPLACES,tvPlace,ROOM,ROOMSIZES,askBuy,PRESETS,BOTS,tvPos,tvSync,inviteTo,sendOut,ROOMS,addPerson,sitOn,layoutRoom,mk:makeAvatar,TVS,tvSet,ytId,get YTP(){return YTP},get ME(){return ME},PEOPLE,SAVE,SEATS,OBST,NET,openPanel,closePanel,openArcade,arcadeTap,get AG(){return AG},goRoom,goLounge,decoStart,ROOMOBJ,tap,CAM,emote,buy,addCoins,camera,renderer};
+setTimeout(cloudInit,300);setInterval(()=>{publishRoom();publishLounge()},30000);setInterval(()=>{if(!DECO.on&&!MASTER.view)refreshLounge()},1500);$('mView').onclick=masterExit;   /* follow crew changes and the admin's design */
+window.__VL={MASTER,isMaster,masterView,masterExit,publishLounge,publishRoom,sendPos,PEOPLE,LOBJ,loungeDecoStart,layoutLounge,myLounge,LOUNGE_DEFAULT,get LAYOUT(){return LAYOUT},SEATS,updBots,save,CLOUD,cloudPush,findPath,navFor,FITS,buyFit,FTOP,FBOT,ADMIN,adm,isAdmin,surfaceAt,arcadeTap,JOY,setDrink,sip,passTo,takeDrink,FRIDGE,GAMES,TVPLACES,tvPlace,ROOM,ROOMSIZES,askBuy,PRESETS,BOTS,tvPos,tvSync,inviteTo,sendOut,ROOMS,addPerson,sitOn,layoutRoom,mk:makeAvatar,TVS,tvSet,ytId,get YTP(){return YTP},get ME(){return ME},PEOPLE,SAVE,SEATS,OBST,NET,openPanel,closePanel,openArcade,arcadeTap,get AG(){return AG},goRoom,goLounge,decoStart,ROOMOBJ,tap,CAM,emote,buy,addCoins,camera,renderer};
 }
 </script>
 </body>
