@@ -106,6 +106,8 @@ body.inroom #toast{top:calc(124px + env(safe-area-inset-top))}
 .xbtn{border:0;cursor:pointer;width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.08);font:22px/1 'Lilita One',sans-serif}
 .pbody{overflow-y:auto;flex:1;min-height:0;touch-action:pan-y;overscroll-behavior:contain;padding-right:2px}
 .tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:6px;touch-action:pan-x;scrollbar-width:none}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px;touch-action:pan-x;scrollbar-width:none}.chip{border:0;cursor:pointer;flex:none;min-height:36px;padding:0 12px;border-radius:999px;background:rgba(255,255,255,.06);font:800 13px Nunito,sans-serif;color:#d8ccff}.chip.on{background:#ff3ea5;color:#fff}.chip.sort{margin-left:auto;background:rgba(47,184,255,.18);color:#bfe9ff}
+.shead{font:18px 'Lilita One',sans-serif;color:#fff;margin:10px 2px 6px}
 .tab{border:0;cursor:pointer;flex:none;min-height:40px;padding:0 14px;border-radius:12px;background:rgba(255,255,255,.07);font:15px/1 'Lilita One',sans-serif;color:#d8ccff}
 .tab.on{background:var(--purple);color:#fff;box-shadow:0 0 12px rgba(155,92,255,.5)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}
@@ -1468,7 +1470,15 @@ function thumb(id){if(THUMB[id])return THUMB[id];if(!tR){const c=document.create
 /* =========================================================================================
    PANELS: rewards, shop, inventory, settings, crew
    ========================================================================================= */
-let panelKind=null,shopTab='style',invTab='looks';
+let panelKind=null,shopTab='style',invTab='looks',shopCat='all',shopSort='price';
+const STYLE_CATS=[['hat','Hats'],['hair','Hair'],['top','Tops'],['bottom','Bottoms'],['shoes','Shoes'],['acc','Extras'],['face','Faces']];
+const FURN_CAT={couch:'seat',loveseat:'seat',bigbag:'seat',beanbag:'seat',chair:'seat',bed:'seat',sectional:'seat',egg:'seat',pouf:'seat',
+  table:'table',desk:'table',moddesk:'table',marble:'table',sidetable:'table',shelf:'table',bookcase:'table',
+  lava:'light',arclamp:'light',ledcube:'light',orb:'light',heart:'light',star:'light',
+  plant:'decor',monstera:'decor',rug:'decor',roundrug:'decor',mirror:'decor',
+  tv:'tech',arcade:'tech',speaker:'tech',neonbox:'tech',retro8:'tech',cubepod:'tech',laptop:'tech',fridge:'tech'};
+const FURN_CATS=[['seat','Seating'],['table','Tables & desks'],['light','Lights'],['decor','Decor'],['tech','Games & tech']];
+const SORTS={price:'Cheapest first',pricedesc:'Priciest first',new:'Newest first'};
 const FITS=[{n:'Storm',l:{hat:'neoncap',hatCol:3,top:'storm',bottom:'stormcargo',shoes:'courtblue',acc:['crownchain']}},{n:'Tiger',l:{hat:'crowncap',hatCol:2,top:'tigervest',bottom:'slashjeans',shoes:'courtred',acc:['crownchain']}},
   {n:'Varsity',l:{hat:'crowncap',hatCol:3,top:'vibevarsity',bottom:'splatterjeans',shoes:'courtblue',acc:['crownchain']}},{n:'Purple Flame',l:{hat:'cap',hatCol:5,top:'flamehoodie',bottom:'flamecargo',shoes:'courtpurple',acc:['crownchain']}},
   {n:'Dream Loud',l:{hat:'crowncap',hatCol:1,top:'dreamloud',bottom:'rippedblack',shoes:'courtpanda',acc:['crownchain']}},{n:'Roses + Chains',l:{hat:'neoncap',hatCol:2,top:'rosezip',bottom:'rosepants',shoes:'courtred',acc:['crownchain']}}];
@@ -1506,10 +1516,17 @@ function renderPanel(){const T=$('pTitle'),B=$('pBody');const k=panelKind;
   else if(k==='shop'){T.textContent='Shop';$('panel').style.setProperty('--pc','#2fb8ff');
     const tabs=[['fits','Fits ✨'],['style','Style'],['furn','Furniture']];if(shopTab==='fits'){B.innerHTML=`<div class="tabs">${tabs.map(([t,n])=>`<button class="tab ${shopTab===t?'on':''}" data-tab="${t}" type="button">${n}</button>`).join('')}</div><p class="muted">The Vibe Lounge Fashion Collection. Each fit is a hat, top, pants, kicks and a crown chain.</p><div class="grid">${FITS.map((f,i)=>{const p=fitPrice(f);return`<button class="card ${p&&SAVE.coins<p?'lock':''}" data-fit="${i}" type="button"><img alt="" data-fl="${i}"><span class="nm">${esc(f.n)}</span>${p?coinH(p):'<span class="own">OWNED · WEAR</span>'}</button>`}).join('')}</div>`;
       B.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{shopTab=b.dataset.tab;sfx('tap');renderPanel()});B.querySelectorAll('[data-fit]').forEach(b=>b.onclick=()=>buyFit(+b.dataset.fit));B.querySelectorAll('img[data-fl]').forEach(im=>{im.src=thumbLook(Object.assign({},SAVE.look,FITS[+im.dataset.fl].l))});return}
-    const list=ITEMS.filter(i=>i.price>0&&(shopTab==='furn'?i.slot==='furn':i.slot!=='furn')).sort((a,b)=>a.price-b.price);
-    B.innerHTML=`<div class="tabs">${tabs.map(([t,n])=>`<button class="tab ${shopTab===t?'on':''}" data-tab="${t}" type="button">${n}</button>`).join('')}</div><div class="grid">${list.map(i=>{const own=i.slot==='furn'?furnCount(i.v):owns(i.id);
-      return`<button class="card ${!own&&SAVE.coins<i.price?'lock':''}" data-buy="${i.id}" type="button"><img alt="" data-th="${i.id}"><span class="nm">${esc(i.name)}</span>${i.slot!=='furn'&&own?'<span class="own">OWNED</span>':coinH(i.price)}${i.slot==='furn'&&own?`<span class="own">YOU HAVE ${own}</span>`:''}</button>`}).join('')}</div>`;
-    B.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{shopTab=b.dataset.tab;sfx('tap');renderPanel()});
+    const cats=shopTab==='furn'?FURN_CATS:STYLE_CATS,catOf=i=>shopTab==='furn'?(FURN_CAT[i.v]||'decor'):i.slot;if(!cats.some(c=>c[0]===shopCat))shopCat='all';
+    const sorter=(a,b)=>shopSort==='pricedesc'?b.price-a.price:shopSort==='new'?ITEMS.indexOf(b)-ITEMS.indexOf(a):a.price-b.price;
+    const pool=ITEMS.filter(i=>i.price>0&&(shopTab==='furn'?i.slot==='furn':i.slot!=='furn'&&i.slot!=='look'));
+    const card=i=>{const own=i.slot==='furn'?furnCount(i.v):owns(i.id);return`<button class="card ${!own&&SAVE.coins<i.price?'lock':''}" data-buy="${i.id}" type="button"><img alt="" data-th="${i.id}"><span class="nm">${esc(i.name)}</span>${i.slot!=='furn'&&own?'<span class="own">OWNED</span>':coinH(i.price)}${i.slot==='furn'&&own?`<span class="own">YOU HAVE ${own}</span>`:''}</button>`};
+    const chips=`<div class="chips">${[['all','All'],...cats].filter(([c])=>c==='all'||pool.some(i=>catOf(i)===c)).map(([c,n])=>`<button class="chip ${shopCat===c?'on':''}" data-cat="${c}" type="button">${n}</button>`).join('')}<button class="chip sort" id="shSort" type="button">↕ ${SORTS[shopSort]}</button></div>`;
+    const body=shopCat==='all'?cats.map(([c,n])=>{const l=pool.filter(i=>catOf(i)===c).sort(sorter);return l.length?`<div class="shead">${n} <span class="muted" style="font:700 13px Nunito,sans-serif">${l.length}</span></div><div class="grid">${l.map(card).join('')}</div>`:''}).join(''):`<div class="grid">${pool.filter(i=>catOf(i)===shopCat).sort(sorter).map(card).join('')}</div>`;
+    const list=[];
+    B.innerHTML=`<div class="tabs">${tabs.map(([t,n])=>`<button class="tab ${shopTab===t?'on':''}" data-tab="${t}" type="button">${n}</button>`).join('')}</div>${chips}${body}`;
+    B.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{shopCat=b.dataset.cat;sfx('tap');renderPanel();$('pBody').scrollTop=0});
+    $('shSort').onclick=()=>{const k=Object.keys(SORTS);shopSort=k[(k.indexOf(shopSort)+1)%k.length];sfx('tap');renderPanel()};
+    B.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{shopTab=b.dataset.tab;shopCat='all';sfx('tap');renderPanel()});
     B.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>buy(b.dataset.buy))}
   else if(k==='inv'){T.textContent='Inventory';$('panel').style.setProperty('--pc','#6dff6a');const L=SAVE.look;
     const tabs=[['looks','Looks'],['hair','Hair'],['hat','Hats'],['face','Face'],['top','Tops'],['bottom','Bottoms'],['shoes','Kicks'],['acc','Extras'],['skin','Skin'],['furn','Furniture']];
@@ -1811,7 +1828,7 @@ hello();   /* the main menu shows every time the game opens */
 requestAnimationFrame(loop);
 
 /* auto-update: the published copy is stamped with a build id; version.json on the site names the newest one */
-const BUILD='20261227195312';
+const BUILD='20261227195836';
 (function(){if(BUILD.startsWith('__')||location.protocol==='file:')return;let newest=null;
   const check=()=>fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v&&j.v!==BUILD){newest=j.v;$('upd').hidden=false}}).catch(()=>{});
   $('upd').onclick=()=>{const q=new URLSearchParams(location.search);q.set('v',newest||Date.now());location.replace(location.pathname+'?'+q.toString())};
