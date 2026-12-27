@@ -279,14 +279,18 @@ html,body{-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
    SAVE
    ========================================================================================= */
 const QS=new URLSearchParams(location.search),SLOT=QS.get('slot')||'',SKEY='vibelounge'+SLOT;
-const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(_){return d}};
-const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}};
+const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);if(v)return JSON.parse(v)}catch(_){}try{const b=localStorage.getItem(k+'_bak');if(b){const o=JSON.parse(b);console.warn('save restored from backup');return o}}catch(_){}return d};
+const lsSet=(k,v)=>{try{const j=JSON.stringify(v);localStorage.setItem(k,j);if(k.startsWith('vibelounge'))localStorage.setItem(k+'_bak',j)}catch(_){}};
 const rid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
 const DEF_LOOK={skin:2,hair:'dreads',hairCol:0,hat:'none',hatCol:3,face:'grin',top:'tee',topCol:0,bottom:'black',bottomCol:0,shoes:'white',acc:['chain']};
 let SAVE=Object.assign({id:rid(),name:'',look:null,coins:250,owned:[],room:[],roomCol:{wall:0,floor:0},daily:{last:'',streak:0},best:{stack:0,catch:0},ch:'',
   set:{sound:true,music:true,quality:'auto',regulars:true},play:0},lsGet(SKEY,{}));
 SAVE.set=Object.assign({sound:true,music:true,quality:'auto',regulars:true},SAVE.set||{});SAVE.roomLvl=SAVE.roomLvl|0;
+try{const m=localStorage.getItem(SKEY);if(m){JSON.parse(m);localStorage.setItem(SKEY+'_bak',m)}}catch(_){}   /* back up a good save as soon as the game opens */
 const save=()=>lsSet(SKEY,SAVE);
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(_){}   /* ask the phone to keep our saved data */
+const saveCode=()=>{const j=JSON.stringify(SAVE);const b=btoa(unescape(encodeURIComponent(j)));let h=0;for(let i=0;i<j.length;i++)h=(h*31+j.charCodeAt(i))|0;return 'VL1.'+b+'.'+(h>>>0).toString(36)};
+const readCode=c=>{try{const m=String(c).trim().replace(/\s+/g,'').match(/^VL1\.([A-Za-z0-9+/=]+)\.([a-z0-9]+)$/);if(!m)return null;const j=decodeURIComponent(escape(atob(m[1])));let h=0;for(let i=0;i<j.length;i++)h=(h*31+j.charCodeAt(i))|0;if((h>>>0).toString(36)!==m[2])return null;const o=JSON.parse(j);return o&&typeof o==='object'&&Array.isArray(o.owned)?o:null}catch(_){return null}};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function toast(t,ms=2300){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),ms)}
@@ -1450,7 +1454,12 @@ function renderPanel(){const T=$('pTitle'),B=$('pBody');const k=panelKind;
     const tog=(key,label,sub)=>`<div class="row2"><div><div class="lil" style="font-size:17px">${label}</div>${sub?`<div class="muted">${sub}</div>`:''}</div><button class="tog ${s[key]?'on':''}" data-set="${key}" type="button" aria-pressed="${!!s[key]}">${s[key]?'ON':'OFF'}</button></div>`;
     B.innerHTML=`<div class="lbl">Your name</div><input class="tin" id="sName" maxlength="14" value="${esc(SAVE.name)}" aria-label="Your name">`+tog('sound','Sound effects')+tog('music','Lo-fi music')+tog('regulars','Lounge regulars','Characters who hang out when your crew is small')+
       `<div class="row2"><div><div class="lil" style="font-size:17px">Graphics</div><div class="muted">Lower it if the game feels slow</div></div><button class="tog on" id="sQ" type="button">${{auto:'AUTO',high:'HIGH',low:'LOW'}[s.quality]}</button></div>
-      <p class="muted" style="margin-top:12px">Your look, coins and room are saved on this device.</p>`;
+      <div class="lbl" style="margin-top:14px">Your save</div><p class="muted">Your look, coins, clothes and room are saved on this device. Copy your save code to keep a backup or move to another phone.</p>
+      <div class="btnrow"><button class="big blue" id="sCopy" type="button">Copy save code</button><button class="big dark" id="sLoad" type="button">Load a save code</button></div>
+      <div id="sLoadBox" hidden style="margin-top:8px"><textarea class="tin" id="sCode" rows="3" placeholder="Paste your save code" aria-label="Save code" style="width:100%;resize:vertical;font-size:16px"></textarea><button class="big" id="sLoadGo" type="button" style="margin-top:6px">Load it</button></div>`;
+    $('sCopy').onclick=async()=>{const c=saveCode();try{await navigator.clipboard.writeText(c);toast('Save code copied. Keep it somewhere safe!')}catch(_){$('sLoadBox').hidden=false;$('sCode').value=c;$('sCode').select();toast('Copy the code from the box')}};
+    $('sLoad').onclick=()=>{$('sLoadBox').hidden=!$('sLoadBox').hidden};
+    $('sLoadGo').onclick=()=>{const o=readCode($('sCode').value);if(!o){toast('That code doesn\'t look right');sfx('err');return}const n=(o.room||[]).length;askBuy('Load this save?',0,null,()=>{const keepId=SAVE.id;Object.assign(SAVE,o);SAVE.id=o.id||keepId;save();toast('Save loaded. Restarting…');setTimeout(()=>location.reload(),900)},'Load');$('cfS').textContent='It replaces what is on this device: '+(o.coins|0)+' coins, '+(o.owned||[]).length+' items, '+n+' things in the room.'};
     $('sName').onchange=e=>{const v=e.target.value.trim().slice(0,14);if(v){SAVE.name=v;ME.name=v;save();sendPos(true);toast('Name saved')}};
     B.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>{const k2=b.dataset.set;s[k2]=!s[k2];save();if(k2==='music'){if(s.music)startMusic();else stopMusic()}if(k2==='regulars')updBots();sfx('tap');renderPanel()});
     $('sQ').onclick=()=>{s.quality={auto:'high',high:'low',low:'auto'}[s.quality];save();resize();sfx('tap');renderPanel()}}
@@ -1663,7 +1672,7 @@ if(!SAVE.name||!SAVE.look)hello();else enter();
 requestAnimationFrame(loop);
 
 /* auto-update: the published copy is stamped with a build id; version.json on the site names the newest one */
-const BUILD='20261227181015';
+const BUILD='20261227181800';
 (function(){if(BUILD.startsWith('__')||location.protocol==='file:')return;let newest=null;
   const check=()=>fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v&&j.v!==BUILD){newest=j.v;$('upd').hidden=false}}).catch(()=>{});
   $('upd').onclick=()=>{const q=new URLSearchParams(location.search);q.set('v',newest||Date.now());location.replace(location.pathname+'?'+q.toString())};
