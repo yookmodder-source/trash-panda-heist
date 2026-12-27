@@ -90,7 +90,7 @@ body.inroom #toast{top:calc(124px + env(safe-area-inset-top))}
 #rbText{overflow:hidden;text-overflow:ellipsis}
 #invite{left:50%;transform:translateX(-50%);top:calc(124px + env(safe-area-inset-top));width:min(340px,calc(100vw - 20px));padding:14px;text-align:center;z-index:7;border:2px solid var(--pink);box-shadow:0 0 24px rgba(255,62,165,.5)}
 #invT{font-size:20px;margin-bottom:10px}
-#confirm{position:fixed;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;background:rgba(5,3,12,.55);padding:16px}#confirm[hidden]{display:none}
+#confirm{position:fixed;inset:0;z-index:12;display:flex;align-items:center;justify-content:center;background:rgba(5,3,12,.55);padding:16px}#confirm[hidden]{display:none}
 .cfbox{width:min(340px,100%);padding:18px;text-align:center;border:2px solid var(--gold);box-shadow:0 0 24px rgba(255,210,63,.35)}
 #cfImg{width:110px;height:110px;border-radius:16px;background:radial-gradient(circle at 50% 40%,#3b2470,#170e30);margin-bottom:8px}#cfImg[src=''],#cfImg:not([src]){display:none}
 #cfT{font-size:22px;margin-bottom:4px}#cfS{margin-bottom:12px}
@@ -271,6 +271,7 @@ html,body{-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
   <div class="lbl">Pick a starter look (change it anytime)</div><div class="presets" id="presets"></div>
   <p class="muted" id="hCrew" style="margin-top:6px"></p>
   <button class="big" id="hGo" type="button">Enter the lounge</button>
+  <button class="big dark" id="hSign" type="button" hidden style="margin-top:8px">☁️ Have an account? Sign in with Google</button>
 </div></div>
 
 <script>
@@ -281,13 +282,58 @@ html,body{-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
 const QS=new URLSearchParams(location.search),SLOT=QS.get('slot')||'',SKEY='vibelounge'+SLOT;
 const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);if(v)return JSON.parse(v)}catch(_){}try{const b=localStorage.getItem(k+'_bak');if(b){const o=JSON.parse(b);console.warn('save restored from backup');return o}}catch(_){}return d};
 const lsSet=(k,v)=>{try{const j=JSON.stringify(v);localStorage.setItem(k,j);if(k.startsWith('vibelounge'))localStorage.setItem(k+'_bak',j)}catch(_){}};
+/* ===== cloud saves: sign in with Google and your look, coins, clothes and room are kept in Firebase ===== */
+const FB_CFG={apiKey:'AIzaSyAeLxK-s7OT9yUfmQ2VtQ0o2Cl8jgQexzA',authDomain:'vibe-lounge-7eacb.firebaseapp.com',projectId:'vibe-lounge-7eacb',storageBucket:'vibe-lounge-7eacb.firebasestorage.app',messagingSenderId:'109291902889',appId:'1:109291902889:web:529e1e7b2aac3b690b16b8'};
+const CLOUD={auth:null,db:null,user:null,state:'loading',lastSync:0,timer:null,signingIn:false,err:''};
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.async=true;s.onload=res;s.onerror=rej;document.head.append(s)})}
+function cloudMsg(e){const c=(e&&e.code)||'';CLOUD.err=c;console.warn('cloud',c,e&&e.message);
+  if(c==='auth/unauthorized-domain')return 'Sign-in isn\'t switched on for this website yet';if(c==='permission-denied'||c==='firestore/permission-denied')return 'Cloud saving isn\'t switched on yet';
+  if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request')return '';if(c==='auth/network-request-failed'||c==='unavailable')return 'No internet right now. Your stuff is still saved on this phone';return 'Couldn\'t reach the cloud. Your stuff is still saved on this phone'}
+async function cloudInit(){if(location.protocol==='file:'&&!window.__FAKEFB){CLOUD.state='off';return}
+  try{if(!window.firebase){const V='https://www.gstatic.com/firebasejs/10.14.1/';await loadScript(V+'firebase-app-compat.js');await Promise.all([loadScript(V+'firebase-auth-compat.js'),loadScript(V+'firebase-firestore-compat.js')])}
+    firebase.initializeApp(FB_CFG);CLOUD.auth=firebase.auth();CLOUD.db=firebase.firestore();
+    try{await CLOUD.auth.getRedirectResult()}catch(e){const m=cloudMsg(e);if(m)toast(m,4500)}
+    CLOUD.auth.onAuthStateChanged(u=>{CLOUD.user=u&&!u.isAnonymous?u:null;CLOUD.state=CLOUD.user?'in':'out';if(!CLOUD.user)CLOUD.synced=false;
+      if(CLOUD.user){let fresh=CLOUD.signingIn;try{if(sessionStorage.getItem('vl_signin')){fresh=true;sessionStorage.removeItem('vl_signin')}}catch(_){}CLOUD.signingIn=false;cloudPull(fresh)}
+      cloudUI()})}
+  catch(e){CLOUD.state='off';console.warn('cloud unavailable',e);cloudUI()}}
+const cloudRef=()=>CLOUD.db.collection('saves').doc(CLOUD.user.uid);
+const sumOf=o=>(o.coins|0)+' coins, '+((o.owned||[]).length)+' items, '+((o.room||[]).length)+' things in the room';
+function adoptCloud(o,ct){const set=SAVE.set;Object.keys(SAVE).forEach(k=>delete SAVE[k]);Object.assign(SAVE,o,{set,cloudT:ct,cloudUid:CLOUD.user.uid,saveT:ct});lsSet(SKEY,SAVE);toast('Loaded your cloud save. Restarting…');setTimeout(()=>location.reload(),900)}
+function markSynced(t){SAVE.cloudT=t;SAVE.cloudUid=CLOUD.user.uid;lsSet(SKEY,SAVE);CLOUD.lastSync=Date.now();if(CLOUD.state==='err')CLOUD.state='in';cloudUI()}
+async function cloudPull(fresh){try{const doc=await cloudRef().get();CLOUD.synced=true;const uid=CLOUD.user.uid;
+    if(!doc.exists){await cloudPush(true);if(fresh)toast('Signed in! Your stuff is now saved in the cloud ☁️',3500);return}
+    const data=doc.data();let o=null;try{o=JSON.parse(data.d||'null')}catch(_){}if(!o||!Array.isArray(o.owned)){await cloudPush(true);return}
+    const ct=data.t||0,known=SAVE.cloudUid===uid;
+    if(fresh&&!known){if(JSON.stringify(o.room)===JSON.stringify(SAVE.room)&&o.coins===SAVE.coins&&(o.owned||[]).length===(SAVE.owned||[]).length){markSynced(ct);toast('Signed in! Your stuff is saved in the cloud ☁️',3500);return}
+      CLOUD.ask('Use your cloud save?',0,null,()=>adoptCloud(o,ct),'Use cloud save');$('cfS').textContent='Cloud: '+sumOf(o)+'. This phone: '+sumOf(SAVE)+'. Cancel keeps this phone\'s stuff and saves it to the cloud instead.';
+      $('cfNo').addEventListener('click',()=>{cloudPush(true);toast('Saved this phone\'s stuff to the cloud ☁️')},{once:true});return}
+    if(fresh)toast('Signed in! Your stuff is saved in the cloud ☁️',3500);
+    if(ct>(SAVE.cloudT||0)+500)adoptCloud(o,ct);else if((SAVE.saveT||0)>(SAVE.cloudT||0))cloudPush(true);else markSynced(ct)}
+  catch(e){const m=cloudMsg(e);if(m&&fresh)toast(m,4500);if(CLOUD.user)CLOUD.state='err';cloudUI()}}
+async function cloudPush(force){if(!CLOUD.user||(!CLOUD.synced&&!force))return;clearTimeout(CLOUD.timer);CLOUD.timer=null;const uid=CLOUD.user.uid;
+  try{if(!force){const doc=await cloudRef().get();if(doc.exists&&SAVE.cloudUid===uid){const ct=doc.data().t||0;if(ct>(SAVE.cloudT||0)+500){let o=null;try{o=JSON.parse(doc.data().d)}catch(_){}if(o&&Array.isArray(o.owned)){adoptCloud(o,ct);return}}}}
+    const t=Date.now();await cloudRef().set({d:JSON.stringify(Object.assign({},SAVE,{cloudT:t,cloudUid:uid})),t,n:SAVE.name||''});CLOUD.lastPush=Date.now();markSynced(t)}
+  catch(e){cloudMsg(e);CLOUD.state='err';cloudUI()}}
+function cloudSoon(){if(!CLOUD.user||!CLOUD.synced)return;clearTimeout(CLOUD.timer);CLOUD.timer=setTimeout(()=>cloudPush(false),Math.max(4000,30000-(Date.now()-(CLOUD.lastPush||0))))}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&CLOUD.timer)cloudPush(false)});
+async function cloudSignIn(){if(!CLOUD.auth){toast(CLOUD.state==='loading'?'One sec, still connecting…':'Cloud saving is offline right now');return}
+  const p=new firebase.auth.GoogleAuthProvider();CLOUD.signingIn=true;
+  try{await CLOUD.auth.signInWithPopup(p)}catch(e){const c=e&&e.code;if(c==='auth/popup-blocked'||c==='auth/operation-not-supported-in-this-environment'){try{sessionStorage.setItem('vl_signin','1')}catch(_){}try{await CLOUD.auth.signInWithRedirect(p)}catch(e2){CLOUD.signingIn=false;const m=cloudMsg(e2);if(m)toast(m,4500)}}else{CLOUD.signingIn=false;const m=cloudMsg(e);if(m)toast(m,4500)}}}
+async function cloudSignOut(){if(CLOUD.timer)await cloudPush(false);CLOUD.synced=false;try{await CLOUD.auth.signOut()}catch(_){}toast('Signed out. Your stuff stays on this phone too')}
+function cloudUI(){const hb=$('hSign');if(hb){hb.hidden=CLOUD.state==='off'||CLOUD.state==='in';}try{if(panelKind==='settings')renderPanel()}catch(_){}}
+function cloudBox(){const ago=CLOUD.lastSync?Math.max(0,Math.round((Date.now()-CLOUD.lastSync)/60000)):null;
+  if(CLOUD.state==='in'||CLOUD.state==='err')return `<div class="row2"><div><div class="lil" style="font-size:17px">☁️ ${esc(CLOUD.user.displayName||CLOUD.user.email||'Signed in')}</div><div class="muted">${CLOUD.state==='err'?'Couldn\'t reach the cloud. Saved on this phone, will retry':ago===null?'Connecting…':'Saved to the cloud '+(ago<1?'just now':ago+' min ago')}</div></div><button class="tog" id="sOut" type="button">Sign out</button></div>`;
+  if(CLOUD.state==='off')return `<p class="muted">Cloud saving is offline right now.</p>`;
+  return `<button class="big" id="sIn" type="button" style="background:#fff;color:#1a1a1a;box-shadow:0 4px 0 #9a9aa8">Sign in with Google</button><p class="muted">Keeps your look, coins, clothes and room safe in the cloud, even if you lose your phone or clear your browser.</p>`}
+
 const rid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
 const DEF_LOOK={skin:2,hair:'dreads',hairCol:0,hat:'none',hatCol:3,face:'grin',top:'tee',topCol:0,bottom:'black',bottomCol:0,shoes:'white',acc:['chain']};
 let SAVE=Object.assign({id:rid(),name:'',look:null,coins:250,owned:[],room:[],roomCol:{wall:0,floor:0},daily:{last:'',streak:0},best:{stack:0,catch:0},ch:'',
   set:{sound:true,music:true,quality:'auto',regulars:true},play:0},lsGet(SKEY,{}));
 SAVE.set=Object.assign({sound:true,music:true,quality:'auto',regulars:true},SAVE.set||{});SAVE.roomLvl=SAVE.roomLvl|0;
 try{const m=localStorage.getItem(SKEY);if(m){JSON.parse(m);localStorage.setItem(SKEY+'_bak',m)}}catch(_){}   /* back up a good save as soon as the game opens */
-const save=()=>lsSet(SKEY,SAVE);
+const save=()=>{SAVE.saveT=Date.now();lsSet(SKEY,SAVE);cloudSoon()};
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(_){}   /* ask the phone to keep our saved data */
 const saveCode=()=>{const j=JSON.stringify(SAVE);const b=btoa(unescape(encodeURIComponent(j)));let h=0;for(let i=0;i<j.length;i++)h=(h*31+j.charCodeAt(i))|0;return 'VL1.'+b+'.'+(h>>>0).toString(36)};
 const readCode=c=>{try{const m=String(c).trim().replace(/\s+/g,'').match(/^VL1\.([A-Za-z0-9+/=]+)\.([a-z0-9]+)$/);if(!m)return null;const j=decodeURIComponent(escape(atob(m[1])));let h=0;for(let i=0;i<j.length;i++)h=(h*31+j.charCodeAt(i))|0;if((h>>>0).toString(36)!==m[2])return null;const o=JSON.parse(j);return o&&typeof o==='object'&&Array.isArray(o.owned)?o:null}catch(_){return null}};
@@ -1454,9 +1500,10 @@ function renderPanel(){const T=$('pTitle'),B=$('pBody');const k=panelKind;
     const tog=(key,label,sub)=>`<div class="row2"><div><div class="lil" style="font-size:17px">${label}</div>${sub?`<div class="muted">${sub}</div>`:''}</div><button class="tog ${s[key]?'on':''}" data-set="${key}" type="button" aria-pressed="${!!s[key]}">${s[key]?'ON':'OFF'}</button></div>`;
     B.innerHTML=`<div class="lbl">Your name</div><input class="tin" id="sName" maxlength="14" value="${esc(SAVE.name)}" aria-label="Your name">`+tog('sound','Sound effects')+tog('music','Lo-fi music')+tog('regulars','Lounge regulars','Characters who hang out when your crew is small')+
       `<div class="row2"><div><div class="lil" style="font-size:17px">Graphics</div><div class="muted">Lower it if the game feels slow</div></div><button class="tog on" id="sQ" type="button">${{auto:'AUTO',high:'HIGH',low:'LOW'}[s.quality]}</button></div>
-      <div class="lbl" style="margin-top:14px">Your save</div><p class="muted">Your look, coins, clothes and room are saved on this device. Copy your save code to keep a backup or move to another phone.</p>
+      <div class="lbl" style="margin-top:14px">Your account</div>${cloudBox()}<div class="lbl" style="margin-top:14px">Save code</div><p class="muted">Your stuff is also saved on this device. A save code is another way to keep a backup or move to another phone.</p>
       <div class="btnrow"><button class="big blue" id="sCopy" type="button">Copy save code</button><button class="big dark" id="sLoad" type="button">Load a save code</button></div>
       <div id="sLoadBox" hidden style="margin-top:8px"><textarea class="tin" id="sCode" rows="3" placeholder="Paste your save code" aria-label="Save code" style="width:100%;resize:vertical;font-size:16px"></textarea><button class="big" id="sLoadGo" type="button" style="margin-top:6px">Load it</button></div>`;
+    {const si=$('sIn');if(si)si.onclick=()=>{sfx('tap');cloudSignIn()};const so=$('sOut');if(so)so.onclick=()=>{sfx('tap');cloudSignOut()}}
     $('sCopy').onclick=async()=>{const c=saveCode();try{await navigator.clipboard.writeText(c);toast('Save code copied. Keep it somewhere safe!')}catch(_){$('sLoadBox').hidden=false;$('sCode').value=c;$('sCode').select();toast('Copy the code from the box')}};
     $('sLoad').onclick=()=>{$('sLoadBox').hidden=!$('sLoadBox').hidden};
     $('sLoadGo').onclick=()=>{const o=readCode($('sCode').value);if(!o){toast('That code doesn\'t look right');sfx('err');return}const n=(o.room||[]).length;askBuy('Load this save?',0,null,()=>{const keepId=SAVE.id;Object.assign(SAVE,o);SAVE.id=o.id||keepId;save();toast('Save loaded. Restarting…');setTimeout(()=>location.reload(),900)},'Load');$('cfS').textContent='It replaces what is on this device: '+(o.coins|0)+' coins, '+(o.owned||[]).length+' items, '+n+' things in the room.'};
@@ -1478,6 +1525,7 @@ function renderPanel(){const T=$('pTitle'),B=$('pBody');const k=panelKind;
     B.querySelectorAll('[data-visit]').forEach(b=>b.onclick=()=>{closePanel();goRoom(b.dataset.visit)});B.querySelectorAll('[data-inv]').forEach(b=>b.onclick=()=>{closePanel();inviteTo(b.dataset.inv)})}
   // item pictures load a few at a time so the panel opens instantly
   const imgs=[...B.querySelectorAll('img[data-th]')];let qi=0;const step=()=>{const t0=performance.now();while(qi<imgs.length&&performance.now()-t0<12){const im=imgs[qi++];im.src=thumb(im.dataset.th)}if(qi<imgs.length)requestAnimationFrame(step)};step()}
+CLOUD.ask=(...a)=>askBuy(...a);
 function askBuy(title,price,img,yes,label){const c=$('confirm');$('cfT').textContent=title;$('cfS').innerHTML='Costs <b style="color:var(--gold)">'+price.toLocaleString()+'</b> coins · you have '+SAVE.coins.toLocaleString();const im=$('cfImg');if(img)im.src=img;else im.removeAttribute('src');$('cfYes').textContent=label||'Buy';c.hidden=false;sfx('tap');
   $('cfYes').onclick=()=>{c.hidden=true;yes()};$('cfNo').onclick=()=>{c.hidden=true;sfx('tap')};setTimeout(()=>$('cfNo').focus(),30)}
 function buy(id,sure){const i=IT[id];if(i.slot!=='furn'&&owns(id)){if(i.slot!=='furn'){openPanel('inv');invTab=i.slot;renderPanel()}return}
@@ -1666,18 +1714,20 @@ function hello(){$('hello').hidden=false;$('loadMsg').hidden=true;$('hName').val
   const draw=()=>{box.innerHTML='';PRESETS.forEach((p,i)=>{const b=document.createElement('button');b.type='button';b.className='card'+(i===pick?' on':'');b.setAttribute('aria-label','Look '+(i+1));const img=document.createElement('img');img.alt='';
     img.src=thumbLook(p);b.append(img);b.onclick=()=>{pick=i;draw()};box.append(b)})};draw();
   const crew=(QS.get('crew')||'').replace(/\D/g,'');$('hCrew').textContent=crew.length===6?'You were invited to crew '+crew+'. You\'ll join them when you enter.':'';
+  $('hSign').onclick=()=>{audio();cloudSignIn()};
   $('hGo').onclick=()=>{audio();const n=$('hName').value.trim().slice(0,14);if(!n){toast('Type your name');$('hName').focus();return}SAVE.name=n;SAVE.look=Object.assign({},DEF_LOOK,PRESETS[pick]);grantLook(SAVE.look);save();enter()}}
 $('loadMsg').hidden=true;
 if(!SAVE.name||!SAVE.look)hello();else enter();
 requestAnimationFrame(loop);
 
 /* auto-update: the published copy is stamped with a build id; version.json on the site names the newest one */
-const BUILD='20261227181800';
+const BUILD='20261227184623';
 (function(){if(BUILD.startsWith('__')||location.protocol==='file:')return;let newest=null;
   const check=()=>fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v&&j.v!==BUILD){newest=j.v;$('upd').hidden=false}}).catch(()=>{});
   $('upd').onclick=()=>{const q=new URLSearchParams(location.search);q.set('v',newest||Date.now());location.replace(location.pathname+'?'+q.toString())};
   setTimeout(check,8000);setInterval(check,60000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check()})})();
-window.__VL={findPath,navFor,FITS,buyFit,FTOP,FBOT,ADMIN,adm,isAdmin,surfaceAt,arcadeTap,JOY,setDrink,sip,passTo,takeDrink,FRIDGE,GAMES,TVPLACES,tvPlace,ROOM,ROOMSIZES,askBuy,PRESETS,BOTS,tvPos,tvSync,inviteTo,sendOut,ROOMS,addPerson,sitOn,layoutRoom,mk:makeAvatar,TVS,tvSet,ytId,get YTP(){return YTP},get ME(){return ME},PEOPLE,SAVE,SEATS,OBST,NET,openPanel,closePanel,openArcade,arcadeTap,get AG(){return AG},goRoom,goLounge,decoStart,ROOMOBJ,tap,CAM,emote,buy,addCoins,camera,renderer};
+setTimeout(cloudInit,300);
+window.__VL={save,CLOUD,cloudPush,findPath,navFor,FITS,buyFit,FTOP,FBOT,ADMIN,adm,isAdmin,surfaceAt,arcadeTap,JOY,setDrink,sip,passTo,takeDrink,FRIDGE,GAMES,TVPLACES,tvPlace,ROOM,ROOMSIZES,askBuy,PRESETS,BOTS,tvPos,tvSync,inviteTo,sendOut,ROOMS,addPerson,sitOn,layoutRoom,mk:makeAvatar,TVS,tvSet,ytId,get YTP(){return YTP},get ME(){return ME},PEOPLE,SAVE,SEATS,OBST,NET,openPanel,closePanel,openArcade,arcadeTap,get AG(){return AG},goRoom,goLounge,decoStart,ROOMOBJ,tap,CAM,emote,buy,addCoins,camera,renderer};
 }
 </script>
 </body>
