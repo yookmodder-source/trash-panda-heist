@@ -152,10 +152,23 @@ body.touch #joy{display:block}body.touch.nojoy #joy{display:none}
 #decoHint[hidden]{display:none}
 #roomBtn{position:relative}
 /* first run */
-#hello{position:fixed;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;padding:16px;background:radial-gradient(circle at 50% 30%,rgba(155,92,255,.35),rgba(8,5,18,.92) 60%)}
+#hello{position:fixed;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;padding:calc(12px + env(safe-area-inset-top)) 16px calc(12px + env(safe-area-inset-bottom));background:radial-gradient(circle at 50% 40%,rgba(40,16,80,.25),rgba(8,5,18,.82) 75%);overflow-y:auto}
+.mwrap{width:min(440px,100%);max-height:100%;display:flex;flex-direction:column;align-items:center;gap:10px}
+.mlogo{margin:0;font:clamp(46px,13vw,78px)/.9 'Lilita One',sans-serif;text-align:center;color:#fff;letter-spacing:2px;text-shadow:0 0 10px #ff3ea5,0 0 26px #ff3ea5,0 0 50px #9b5cff;animation:mglow 2.4s ease-in-out infinite alternate}
+.mlogo br+*{}
+@keyframes mglow{from{text-shadow:0 0 8px #ff3ea5,0 0 20px #ff3ea5,0 0 40px #9b5cff}to{text-shadow:0 0 14px #ff6fb8,0 0 34px #ff3ea5,0 0 70px #9b5cff}}
+@media (prefers-reduced-motion:reduce){.mlogo{animation:none}}
+.mcard{width:100%}
+body.inmenu .ui:not(#toast):not(#upd):not(#confirm){display:none!important}body.inmenu #bubbles{display:none}
+#mMe{display:flex;align-items:center;gap:12px;margin-bottom:4px}#mMe[hidden]{display:none}#mMe img{width:84px;height:84px;border-radius:16px;background:rgba(255,255,255,.06)}
+.mplay{width:100%;margin-top:10px;font-size:26px;min-height:62px;letter-spacing:1px}
+.mrow{display:flex;gap:8px;margin-top:8px}.mrow>*{flex:1}.mrow .big{min-height:50px;font-size:16px;margin:0}
+#mAcct{display:flex;align-items:center;justify-content:center;gap:6px;border-radius:16px;background:rgba(255,255,255,.07);font:800 14px Nunito,sans-serif;color:#d8ccff;padding:6px 10px;text-align:center}#mAcct[hidden]{display:none}
+#mCrewBox{margin-top:8px}#mCrewBox[hidden]{display:none}
+.mfoot{display:flex;align-items:center;gap:8px;width:100%}.mfoot .ibtn{flex:none}.mnews{flex:1;font:700 13px Nunito,sans-serif;color:#d8ccff;background:rgba(255,255,255,.06);border-radius:14px;padding:8px 12px;line-height:1.3}
 #hello[hidden]{display:none}
-#hello .glass{width:min(420px,100%);padding:18px;max-height:100%;overflow-y:auto;touch-action:pan-y}
-#hello h1{margin:0 0 4px;font:40px/1 'Lilita One',sans-serif;text-align:center;color:#fff;text-shadow:0 0 14px var(--pink),0 0 30px var(--purple)}
+#hello .glass{padding:16px;touch-action:pan-y}
+
 #hello p{margin:0 0 12px;text-align:center;color:#d8ccff}
 .presets{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 4px}
 #loadMsg{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:10;background:#0b0718;font:22px/1.3 'Lilita One',sans-serif;text-align:center;padding:20px}
@@ -191,7 +204,7 @@ html,body{-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
 }
 @media (max-width:600px) and (max-height:700px) and (orientation:portrait){
   #log{max-height:40px}
-  #hello h1{font-size:34px}#hello p{font-size:13px;margin-bottom:8px}#hello .glass{padding:14px}
+  .mlogo{font-size:44px}#hello p{font-size:13px;margin-bottom:8px}#hello .glass{padding:14px}
 }
 @media (orientation:landscape) and (max-height:500px){
   #joy{width:104px;height:104px;left:calc(14px + env(safe-area-inset-left));bottom:calc(12px + env(safe-area-inset-bottom))!important}
@@ -204,7 +217,7 @@ html,body{-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
   #pTitle{font-size:24px}
   #hello{padding:8px calc(8px + env(safe-area-inset-right)) 8px calc(8px + env(safe-area-inset-left))}
   #hello .glass{width:min(640px,100%);padding:12px 16px}
-  #hello h1{font-size:28px}#hello p{font-size:12.5px;margin-bottom:6px}
+  .mwrap{width:min(720px,100%);display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:18px}.mlogo{font-size:52px;grid-row:span 2}.mfoot{grid-column:2}#hello p{font-size:12.5px;margin-bottom:6px}.mplay{min-height:52px;font-size:22px}
   #hello .presets{grid-template-columns:repeat(6,1fr);gap:6px;margin:4px 0}
   #hello .presets .card{min-height:0;padding:4px}#hello .presets img{max-height:74px;width:auto}
   #annc{font-size:15px;padding:8px 12px}
@@ -265,13 +278,19 @@ html,body{-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
   <div id="aTop"><button class="xbtn" id="aClose" type="button" aria-label="Leave the arcade">✕</button><div id="aScore">0</div><div style="width:44px"></div></div>
 </div>
 
-<div id="hello" hidden><div class="glass">
-  <h1>VIBE LOUNGE</h1><p>Hang out with your crew, play the arcade, earn coins and deck out your room.</p>
+<div id="hello" hidden><div class="mwrap">
+  <h1 class="mlogo">VIBE<br>LOUNGE</h1>
+  <div class="glass mcard">
+  <div id="mMe" hidden><img id="mMeImg" alt=""><div><div class="lil" id="mHi" style="font-size:22px"></div><div class="muted" id="mStats"></div></div></div>
+  <div id="mNew"><p>Hang out with your crew, play the arcade, earn coins and deck out your room.</p>
   <div class="lbl">Your name</div><label for="hName" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Your name</label><input class="tin" id="hName" maxlength="14" placeholder="Name">
-  <div class="lbl">Pick a starter look (change it anytime)</div><div class="presets" id="presets"></div>
-  <p class="muted" id="hCrew" style="margin-top:6px"></p>
-  <button class="big" id="hGo" type="button">Enter the lounge</button>
-  <button class="big dark" id="hSign" type="button" hidden style="margin-top:8px">☁️ Have an account? Sign in with Google</button>
+  <div class="lbl">Pick a starter look (change it anytime)</div><div class="presets" id="presets"></div></div>
+  <p class="muted" id="hCrew" style="margin:6px 0 0;text-align:center"></p>
+  <button class="big mplay" id="hGo" type="button">▶&nbsp; PLAY</button>
+  <div class="mrow"><button class="big dark" id="mCrew" type="button">👥 Crew</button><button class="big dark" id="hSign" type="button" hidden>☁️ Sign in with Google</button><div id="mAcct" hidden></div></div>
+  <div id="mCrewBox" hidden></div>
+  </div>
+  <div class="mfoot"><button class="ibtn" id="mSnd" type="button" aria-label="Sound effects"></button><button class="ibtn" id="mMus" type="button" aria-label="Music"></button><div class="mnews" id="mNews">✨ NEW: 20 fits in the Fashion Collection · dance floor · cloud saves</div></div>
 </div></div>
 
 <script>
@@ -300,7 +319,8 @@ async function cloudInit(){if(location.protocol==='file:'&&!window.__FAKEFB){CLO
 const cloudRef=()=>CLOUD.db.collection('saves').doc(CLOUD.user.uid);
 const sumOf=o=>(o.coins|0)+' coins, '+((o.owned||[]).length)+' items, '+((o.room||[]).length)+' things in the room';
 function adoptCloud(o,ct){const set=SAVE.set;Object.keys(SAVE).forEach(k=>delete SAVE[k]);Object.assign(SAVE,o,{set,cloudT:ct,cloudUid:CLOUD.user.uid,saveT:ct});lsSet(SKEY,SAVE);toast('Loaded your cloud save. Restarting…');setTimeout(()=>location.reload(),900)}
-function markSynced(t){SAVE.cloudT=t;SAVE.cloudUid=CLOUD.user.uid;lsSet(SKEY,SAVE);CLOUD.lastSync=Date.now();if(CLOUD.state==='err')CLOUD.state='in';cloudUI()}
+const realOf=o=>JSON.stringify(o,(k,v)=>['play','saveT','cloudT','cloudUid','set','adminOf'].includes(k)?undefined:v);   /* what counts as a real change */
+function markSynced(t){CLOUD.lastReal=realOf(SAVE);SAVE.cloudT=t;SAVE.cloudUid=CLOUD.user.uid;lsSet(SKEY,SAVE);CLOUD.lastSync=Date.now();if(CLOUD.state==='err')CLOUD.state='in';cloudUI()}
 async function cloudPull(fresh){try{const doc=await cloudRef().get();CLOUD.synced=true;const uid=CLOUD.user.uid;
     if(!doc.exists){await cloudPush(true);if(fresh)toast('Signed in! Your stuff is now saved in the cloud ☁️',3500);return}
     const data=doc.data();let o=null;try{o=JSON.parse(data.d||'null')}catch(_){}if(!o||!Array.isArray(o.owned)){await cloudPush(true);return}
@@ -309,19 +329,19 @@ async function cloudPull(fresh){try{const doc=await cloudRef().get();CLOUD.synce
       CLOUD.ask('Use your cloud save?',0,null,()=>adoptCloud(o,ct),'Use cloud save');$('cfS').textContent='Cloud: '+sumOf(o)+'. This phone: '+sumOf(SAVE)+'. Cancel keeps this phone\'s stuff and saves it to the cloud instead.';
       $('cfNo').addEventListener('click',()=>{cloudPush(true);toast('Saved this phone\'s stuff to the cloud ☁️')},{once:true});return}
     if(fresh)toast('Signed in! Your stuff is saved in the cloud ☁️',3500);
-    if(ct>(SAVE.cloudT||0)+500)adoptCloud(o,ct);else if((SAVE.saveT||0)>(SAVE.cloudT||0))cloudPush(true);else markSynced(ct)}
+    if(ct>(SAVE.cloudT||0)+500)adoptCloud(o,ct);else if((SAVE.saveT||0)>(SAVE.cloudT||0)&&realOf(SAVE)!==realOf(o))cloudPush(true);else markSynced(ct)}
   catch(e){const m=cloudMsg(e);if(m&&fresh)toast(m,4500);if(CLOUD.user)CLOUD.state='err';cloudUI()}}
 async function cloudPush(force){if(!CLOUD.user||(!CLOUD.synced&&!force))return;clearTimeout(CLOUD.timer);CLOUD.timer=null;const uid=CLOUD.user.uid;
   try{if(!force){const doc=await cloudRef().get();if(doc.exists&&SAVE.cloudUid===uid){const ct=doc.data().t||0;if(ct>(SAVE.cloudT||0)+500){let o=null;try{o=JSON.parse(doc.data().d)}catch(_){}if(o&&Array.isArray(o.owned)){adoptCloud(o,ct);return}}}}
     const t=Date.now();await cloudRef().set({d:JSON.stringify(Object.assign({},SAVE,{cloudT:t,cloudUid:uid})),t,n:SAVE.name||''});CLOUD.lastPush=Date.now();markSynced(t)}
   catch(e){cloudMsg(e);CLOUD.state='err';cloudUI()}}
-function cloudSoon(){if(!CLOUD.user||!CLOUD.synced)return;clearTimeout(CLOUD.timer);CLOUD.timer=setTimeout(()=>cloudPush(false),Math.max(4000,30000-(Date.now()-(CLOUD.lastPush||0))))}
+function cloudSoon(){if(!CLOUD.user||!CLOUD.synced||realOf(SAVE)===CLOUD.lastReal)return;clearTimeout(CLOUD.timer);CLOUD.timer=setTimeout(()=>cloudPush(false),Math.max(4000,30000-(Date.now()-(CLOUD.lastPush||0))))}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&CLOUD.timer)cloudPush(false)});
 async function cloudSignIn(){if(!CLOUD.auth){toast(CLOUD.state==='loading'?'One sec, still connecting…':'Cloud saving is offline right now');return}
   const p=new firebase.auth.GoogleAuthProvider();CLOUD.signingIn=true;
   try{await CLOUD.auth.signInWithPopup(p)}catch(e){const c=e&&e.code;if(c==='auth/popup-blocked'||c==='auth/operation-not-supported-in-this-environment'){try{sessionStorage.setItem('vl_signin','1')}catch(_){}try{await CLOUD.auth.signInWithRedirect(p)}catch(e2){CLOUD.signingIn=false;const m=cloudMsg(e2);if(m)toast(m,4500)}}else{CLOUD.signingIn=false;const m=cloudMsg(e);if(m)toast(m,4500)}}}
 async function cloudSignOut(){if(CLOUD.timer)await cloudPush(false);CLOUD.synced=false;try{await CLOUD.auth.signOut()}catch(_){}toast('Signed out. Your stuff stays on this phone too')}
-function cloudUI(){const hb=$('hSign');if(hb){hb.hidden=CLOUD.state==='off'||CLOUD.state==='in';}try{if(panelKind==='settings')renderPanel()}catch(_){}}
+function cloudUI(){const hb=$('hSign');if(hb){hb.hidden=CLOUD.state==='off'||CLOUD.state==='in'||CLOUD.state==='err';}const ma=$('mAcct');if(ma){const on=CLOUD.state==='in'||CLOUD.state==='err';ma.hidden=!on;if(on)ma.textContent='☁️ '+((CLOUD.user&&(CLOUD.user.displayName||CLOUD.user.email))||'Signed in')+' · saved'}try{if(panelKind==='settings')renderPanel()}catch(_){}}
 function cloudBox(){const ago=CLOUD.lastSync?Math.max(0,Math.round((Date.now()-CLOUD.lastSync)/60000)):null;
   if(CLOUD.state==='in'||CLOUD.state==='err')return `<div class="row2"><div><div class="lil" style="font-size:17px">☁️ ${esc(CLOUD.user.displayName||CLOUD.user.email||'Signed in')}</div><div class="muted">${CLOUD.state==='err'?'Couldn\'t reach the cloud. Saved on this phone, will retry':ago===null?'Connecting…':'Saved to the cloud '+(ago<1?'just now':ago+' min ago')}</div></div><button class="tog" id="sOut" type="button">Sign out</button></div>`;
   if(CLOUD.state==='off')return `<p class="muted">Cloud saving is offline right now.</p>`;
@@ -1149,7 +1169,7 @@ function passTo(P){PASSING=false;$('passBtn').classList.remove('sel');if(!ME.dri
   else send({k:'pass',from:ME.id,to:P.id,d});ME.yaw=Math.atan2(P.x-ME.x,P.z-ME.z);emote(ME,'wave',false);toast('You passed your '+DRINKS[d.t].n.toLowerCase()+' to '+P.name);sendPos(true)}
 $('sipBtn').onclick=()=>{if(ME)sip(ME)};
 $('passBtn').onclick=()=>{if(!ME||!ME.drink)return;PASSING=!PASSING;$('passBtn').classList.toggle('sel',PASSING);sfx('tap');if(PASSING)toast('Tap a friend who doesn\'t have a drink',3000)};
-function updCamera(dt){if(!ME)return;if(CAM.fix){camera.position.set(...CAM.fix);camera.lookAt(...CAM.look);for(const w of WALLS)w.g.visible=(w.nx*CAM.fix[0]+w.nz*CAM.fix[2])>=w.d-.2;CEIL.forEach(c=>c.visible=CAM.fix[1]<5.9);return}   // fixed camera, used by tests
+function updCamera(dt){if(!ME){if(!$('hello').hidden){const a=performance.now()/1000*(RM?0:.07)+.6;camera.position.set(Math.sin(a)*13,7.5,3+Math.cos(a)*13);camera.lookAt(0,1.2,3);for(const w of WALLS)w.g.visible=w.area==='lounge'&&(w.nx*camera.position.x+w.nz*camera.position.z)>=w.d-.2;CEIL.forEach(c=>c.visible=false)}return}if(CAM.fix){camera.position.set(...CAM.fix);camera.lookAt(...CAM.look);for(const w of WALLS)w.g.visible=(w.nx*CAM.fix[0]+w.nz*CAM.fix[2])>=w.d-.2;CEIL.forEach(c=>c.visible=CAM.fix[1]<5.9);return}   // fixed camera, used by tests
 let fx=ME.x,fz=ME.z,fy=1.6,dist=CAM.dist,pitch=CAM.pitch,yaw=CAM.yaw;
   if(CAM.focus==='me'){const wide=innerWidth>700;fy=wide?1.7:.15;dist=wide?6:7.2;pitch=wide?.12:.22;yaw=ME.yaw+(wide?-.5:0)}   // dressing room view: you, from the front, above the panel
   if(CAM.focus==='room'){const B=ROOM;fx=(B.x0+B.x1)/2;fz=(B.z0+B.z1)/2+1;fy=0;dist=17*Math.max(1,(B.x1-B.x0)/16);pitch=1.05}
@@ -1697,7 +1717,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
   updCamera(dt);renderer.render(scene,camera);bubbles();if(TVS.vid){placeTv();tvAudio()}
   fpsT+=dt;fpsN++;if(fpsT>3){const fps=fpsN/fpsT;fpsT=0;fpsN=0;if(SAVE.set.quality==='auto'&&fps<30&&renderer.getPixelRatio()>1){if(++slow>=2){renderer.setPixelRatio(Math.max(1,renderer.getPixelRatio()-.25));slow=0}}else slow=0}}
 
-function enter(){$('hello').hidden=true;if(ME)return;ME=addPerson(SAVE.id,SAVE.name,SAVE.look,'me');{const sp=[[-1,4],[2.5,3.8],[-4,3.2],[4,1.2],[-3,-2],[2,-3]];const k=sp[Math.floor(Math.random()*sp.length)];ME.x=k[0]+(Math.random()-.5);ME.z=k[1]+(Math.random()-.5)}ME.yaw=Math.PI;CAM.yaw=.25;
+function enter(){$('hello').hidden=true;document.body.classList.remove('inmenu');if(ME)return;ME=addPerson(SAVE.id,SAVE.name,SAVE.look,'me');{const sp=[[-1,4],[2.5,3.8],[-4,3.2],[4,1.2],[-3,-2],[2,-3]];const k=sp[Math.floor(Math.random()*sp.length)];ME.x=k[0]+(Math.random()-.5);ME.z=k[1]+(Math.random()-.5)}ME.yaw=Math.PI;CAM.yaw=.25;
   $('coinN').textContent=SAVE.coins.toLocaleString();refreshDot();updBots();
   logLine('','Welcome to the lounge, '+SAVE.name+'! Tap the floor to walk, tap a couch to sit, tap an arcade to play.','',true);
   const crew=(QS.get('crew')||'').replace(/\D/g,'');if(crew.length===6&&crew!==SAVE.ch){SAVE.ch=crew;save();history.replaceState(null,'',location.pathname+(SLOT?'?slot='+SLOT:''))}
@@ -1710,18 +1730,29 @@ const PRESETS=[{skin:3,hair:'longwaves',hairCol:1,hat:'none',face:'lashes',top:'
   {skin:1,hair:'curls',hairCol:1,hat:'none',face:'smile',top:'tee',topCol:3,bottom:'jeans',shoes:'white',acc:[]},
   {skin:4,hair:'spiky',hairCol:4,hat:'none',face:'cool',top:'hoodie',topCol:2,bottom:'black',shoes:'white',acc:['chain']}];
 const grantLook=L=>{['hair','hat','face','top','bottom','shoes'].forEach(k=>{const id=k+':'+L[k];if(IT[id]&&!SAVE.owned.includes(id))SAVE.owned.push(id)});(L.acc||[]).forEach(a=>{const id='acc:'+a;if(IT[id]&&!SAVE.owned.includes(id))SAVE.owned.push(id)})};
-function hello(){$('hello').hidden=false;$('loadMsg').hidden=true;$('hName').value=SAVE.name||'';let pick=0;const box=$('presets');
-  const draw=()=>{box.innerHTML='';PRESETS.forEach((p,i)=>{const b=document.createElement('button');b.type='button';b.className='card'+(i===pick?' on':'');b.setAttribute('aria-label','Look '+(i+1));const img=document.createElement('img');img.alt='';
-    img.src=thumbLook(p);b.append(img);b.onclick=()=>{pick=i;draw()};box.append(b)})};draw();
-  const crew=(QS.get('crew')||'').replace(/\D/g,'');$('hCrew').textContent=crew.length===6?'You were invited to crew '+crew+'. You\'ll join them when you enter.':'';
+function hello(){$('hello').hidden=false;document.body.classList.add('inmenu');$('loadMsg').hidden=true;$('hName').value=SAVE.name||'';let pick=0;const box=$('presets');const back=!!(SAVE.name&&SAVE.look);
+  $('mNew').hidden=back;$('mMe').hidden=!back;
+  if(back){$('mMeImg').src=thumbLook(SAVE.look);$('mHi').textContent='Welcome back, '+SAVE.name+'!';$('mStats').textContent='🪙 '+(SAVE.coins|0).toLocaleString()+' coins · '+((SAVE.owned||[]).length)+' items · '+((SAVE.room||[]).length)+' things in your room'}
+  else{const draw=()=>{box.innerHTML='';PRESETS.forEach((p,i)=>{const b=document.createElement('button');b.type='button';b.className='card'+(i===pick?' on':'');b.setAttribute('aria-label','Look '+(i+1));const img=document.createElement('img');img.alt='';
+    img.src=thumbLook(p);b.append(img);b.onclick=()=>{pick=i;draw()};box.append(b)})};draw()}
+  const crew=(QS.get('crew')||'').replace(/\D/g,'');$('hCrew').textContent=crew.length===6&&crew!==SAVE.ch?'You were invited to crew '+crew+'. You\'ll join them when you play.':SAVE.ch?'You\'re in crew '+SAVE.ch+'.':'';
   $('hSign').onclick=()=>{audio();cloudSignIn()};
-  $('hGo').onclick=()=>{audio();const n=$('hName').value.trim().slice(0,14);if(!n){toast('Type your name');$('hName').focus();return}SAVE.name=n;SAVE.look=Object.assign({},DEF_LOOK,PRESETS[pick]);grantLook(SAVE.look);save();enter()}}
+  const sndUI=()=>{$('mSnd').textContent=SAVE.set.sound?'🔊':'🔇';$('mMus').textContent=SAVE.set.music?'🎵':'🔕';$('mMus').style.opacity=SAVE.set.music?1:.55};sndUI();
+  $('mSnd').onclick=()=>{SAVE.set.sound=!SAVE.set.sound;save();sndUI();sfx('tap')};$('mMus').onclick=()=>{audio();SAVE.set.music=!SAVE.set.music;save();if(SAVE.set.music)startMusic();else stopMusic();sndUI()};
+  const crewBox=()=>{const B=$('mCrewBox');if(SAVE.ch){B.innerHTML=`<div class="muted" style="text-align:center;margin-bottom:6px">Crew code <b style="color:#fff;letter-spacing:2px">${SAVE.ch}</b>. Friends with your link join you.</div><div class="mrow"><button class="big blue" id="mCopy" type="button">Copy invite link</button><button class="big dark" id="mLeave" type="button">Leave crew</button></div>`;
+      $('mCopy').onclick=copyLink;$('mLeave').onclick=()=>{SAVE.ch='';save();crewBox();$('hCrew').textContent='';toast('You left the crew')}}
+    else{B.innerHTML=`<div class="muted" style="text-align:center;margin-bottom:6px">Got a 6-digit code from a friend? Join their crew.</div><div class="mrow"><input class="tin" id="mCode" inputmode="numeric" maxlength="6" placeholder="Crew code" aria-label="Crew code" style="flex:1.3"><button class="big blue" id="mJoin" type="button">Join</button></div><button class="big dark" id="mStart" type="button" style="width:100%;margin-top:6px">Start my own crew</button>`;
+      $('mJoin').onclick=()=>{const c=$('mCode').value.replace(/\D/g,'');if(c.length!==6){toast('Crew codes are 6 numbers');return}SAVE.ch=c;save();crewBox();$('hCrew').textContent='You\'ll join crew '+c+' when you play.';sfx('tap')};
+      $('mStart').onclick=()=>{const c=String(Math.floor(Math.random()*1e6)).padStart(6,'0');SAVE.adminOf=c;SAVE.ch=c;save();crewBox();$('hCrew').textContent='Your crew '+c+' is ready. You\'re its admin 👑';sfx('tap')}}};
+  $('mCrew').onclick=()=>{audio();const B=$('mCrewBox');B.hidden=!B.hidden;if(!B.hidden)crewBox();sfx('tap')};
+  updBots();cloudUI();
+  $('hGo').onclick=()=>{audio();if(back){enter();return}const n=$('hName').value.trim().slice(0,14);if(!n){toast('Type your name');$('hName').focus();return}SAVE.name=n;SAVE.look=Object.assign({},DEF_LOOK,PRESETS[pick]);grantLook(SAVE.look);save();enter()}}
 $('loadMsg').hidden=true;
-if(!SAVE.name||!SAVE.look)hello();else enter();
+hello();   /* the main menu shows every time the game opens */
 requestAnimationFrame(loop);
 
 /* auto-update: the published copy is stamped with a build id; version.json on the site names the newest one */
-const BUILD='20261227184623';
+const BUILD='20261227193241';
 (function(){if(BUILD.startsWith('__')||location.protocol==='file:')return;let newest=null;
   const check=()=>fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v&&j.v!==BUILD){newest=j.v;$('upd').hidden=false}}).catch(()=>{});
   $('upd').onclick=()=>{const q=new URLSearchParams(location.search);q.set('v',newest||Date.now());location.replace(location.pathname+'?'+q.toString())};
