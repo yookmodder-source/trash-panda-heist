@@ -627,9 +627,10 @@ function fashCap(H,L){const neon=L.hat==='neoncap',cc=neon?0x15131c:PAL[L.hatCol
   part(H,sbox(1,.32,1,cm,0,1.08,0));part(H,sbox(.88,.12,.88,cm,0,1.25,0));part(H,sbox(.94,.4,.1,cm,0,1.12,.46));part(H,sbox(.12,.08,.12,cm,0,1.32,0));
   part(H,sbox(.98,.05,.52,cm,0,.95,.73));part(H,box(.92,.012,.48,dm(neon?acc:0x15131c),0,.922,.73));const st=cyl(.075,.075,.012,mat(0xc9c9d2),.3,.98,.83,null,14);part(H,st);
   part(H,box(.36,.08,.02,mat(0x2a2a30),0,1.0,-.51));part(H,box(.5,.03,.02,dm(acc),0,1.05,-.512));
-  const ec=neon?'#'+acc.toString(16).padStart(6,'0'):[0xf4f4f8,0xffc21f,0x2fd3ff,0xd8262f,0x9dff2e].includes(cc)?'#15131c':'#f4f4f8';const star=L.hat==='starcap';
-  const key='cap:'+ec+(neon?'n':'')+(star?'s':'');const em=FMC[key]||(FMC[key]=new THREE.MeshBasicMaterial({map:ctex(128,96,(x)=>{if(star){fStar(x,64,50,34,ec)}else if(neon){x.shadowColor=ec;x.shadowBlur=14;fCrown(x,64,54,30,null,ec,.2);x.shadowBlur=0;fCrown(x,64,54,30,null,'#ffffff',.07)}else fCrown(x,64,54,30,ec)}),transparent:true}));
-  const e=new THREE.Mesh(dgeo(.42,.32),em);e.position.set(0,1.12,.515);part(H,e)}
+  const ec=neon?'#'+acc.toString(16).padStart(6,'0'):[0xf4f4f8,0xffc21f,0x2fd3ff,0xd8262f,0x9dff2e].includes(cc)?'#15131c':'#f4f4f8';const star=L.hat==='starcap',vl=L.hat==='vlcap';
+  const key='cap:'+ec+(neon?'n':'')+(star?'s':'')+(vl?'v':'');const em=FMC[key]||(FMC[key]=new THREE.MeshBasicMaterial({map:ctex(128,96,(x)=>{if(vl){fText(x,'VL',64,52,62,ec,ec==='#15131c'?'rgba(255,255,255,.35)':'rgba(0,0,0,.45)',-.08,7)}else if(star){fStar(x,64,50,34,ec)}else if(neon){x.shadowColor=ec;x.shadowBlur=14;fCrown(x,64,54,30,null,ec,.2);x.shadowBlur=0;fCrown(x,64,54,30,null,'#ffffff',.07)}else fCrown(x,64,54,30,ec)}),transparent:true}));
+  const e=new THREE.Mesh(dgeo(.42,.32),em);e.position.set(0,1.12,.515);part(H,e);
+  if(vl){part(H,sbox(.62,.26,.08,cm,0,1.17,-.56));const b=new THREE.Mesh(dgeo(.4,.3),em);b.position.set(0,1.17,-.605);b.rotation.y=Math.PI;part(H,b)}}
 function fashChain(A,kind,zf){const silver=new THREE.MeshStandardMaterial({color:/gold/.test(kind)?0xffc21f:0xe2e6ee,metalness:.9,roughness:.22,emissive:/gold/.test(kind)?0x3a2600:0x22252c});
   const pts=[[-.24,1.05,-.02],[-.28,1.03,.14],[-.2,.9,zf],[0,.76,zf+.012],[.2,.9,zf],[.28,1.03,.14],[.24,1.05,-.02]].map(p=>new THREE.Vector3(...p));
   part(A.torso,new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),40,/crownchain/.test(kind)?.03:.022,6,false),silver));
@@ -734,6 +735,7 @@ Object.assign(COURT,{courtorange:[0xf4f4f8,0xff6a00,0x15131c],courtbling:[0xe8b9
 [['top',FTOP,['volthoodie','blazejacket','goldflame','leathercrown','pinkflame','angelhoodie','tealflake','skullcamo']],['bottom',FBOT,['voltpants','blazepants','medallionpants','crowncargo','pinkflamecargo','bluecamo','skullcargo']]].forEach(([slot,T,ks])=>ks.forEach(k=>{const it={id:slot+':'+k,slot,v:k,name:T[k].name,price:T[k].price};ITEMS.push(it);IT[it.id]=it}));
 [['courtorange','Court high-tops orange'],['courtbling','Court high-tops all gold'],['courtteal','Court high-tops teal'],['courtcherry','Court high-tops cherry']].forEach(([k,n])=>{const it={id:'shoes:'+k,slot:'shoes',v:k,name:n,price:220};ITEMS.push(it);IT[it.id]=it});
 {const it={id:'hat:starcap',slot:'hat',v:'starcap',name:'Star snapback',price:180};ITEMS.push(it);IT[it.id]=it}
+{const it={id:'hat:vlcap',slot:'hat',v:'vlcap',name:'VL logo cap',price:200};ITEMS.push(it);IT[it.id]=it}
 
 function makeAvatar(look){const A={g:new THREE.Group(),look:null,anim:'idle',at:0,x:0,z:0,yaw:0,walk:0};const g=A.g;
   A.hip=new THREE.Group();A.hip.position.y=1.05;g.add(A.hip);
@@ -781,7 +783,7 @@ function dress(A,L){L=Object.assign({},DEF_LOOK,L||{});A.look=L;[A.torso,A.legL,
   /* head is a box: x,z from -.45 to .45, y from .03 to .93. Hats are boxes too, so nothing pokes through.
      Under a cap, beanie or bucket hat only the hair below the hat line shows. */
   const hc=mat(HAIRPAL[L.hairCol]||HAIRPAL[0]);
-  const hatOn=['cap','beanie','bucket','crowncap','neoncap','starcap'].includes(L.hat);
+  const hatOn=['cap','beanie','bucket','crowncap','neoncap','starcap','vlcap'].includes(L.hat);
   const H=A.head;let hairTop=.99;
   if(L.hair==='buzz'){part(H,sbox(.95,.14,.95,hc,0,.93,0));part(H,sbox(.95,.5,.06,hc,0,.68,-.46));[-1,1].forEach(k=>part(H,sbox(.06,.36,.5,hc,k*.46,.75,-.18)))}
   else if(L.hair==='dreads'){hairTop=1.03;part(H,sbox(.97,.18,.97,hc,0,.94,0));part(H,sbox(.97,.32,.08,hc,0,.78,-.47));const geo=new THREE.CylinderGeometry(.062,.055,1,6);
@@ -817,7 +819,7 @@ function dress(A,L){L=Object.assign({},DEF_LOOK,L||{});A.look=L;[A.torso,A.legL,
   const hcm=mat(PAL[L.hatCol]||PAL[3]);let hatTop=0;
   if(L.hat==='cap'){hatTop=1.27;part(H,sbox(1,.3,1,hcm,0,1.07,0));part(H,sbox(.84,.08,.84,hcm,0,1.24,0));part(H,sbox(.92,.06,.48,hcm,0,.95,.7));part(H,sbox(.12,.1,.12,mat(0xf4f4f8),0,1.29,0));
     const em=ctex(64,64,(x)=>{x.fillStyle='#fff';x.font='bold 46px sans-serif';x.textAlign='center';x.fillText('★',32,48)});const e=new THREE.Mesh(new THREE.PlaneGeometry(.3,.3),new THREE.MeshBasicMaterial({map:em,transparent:true}));e.material.userData.own=true;e.position.set(0,1.08,.505);part(H,e)}
-  else if(L.hat==='crowncap'||L.hat==='neoncap'||L.hat==='starcap'){hatTop=1.36;fashCap(H,L)}
+  else if(L.hat==='crowncap'||L.hat==='neoncap'||L.hat==='starcap'||L.hat==='vlcap'){hatTop=1.36;fashCap(H,L)}
   else if(L.hat==='beanie'){hatTop=1.42;part(H,sbox(1,.44,1,hcm,0,1.04,0));part(H,sbox(.86,.08,.86,hcm,0,1.29,0));part(H,sbox(1.04,.17,1.04,mat(0xf4f4f8),0,.86,0));part(H,sph(.14,mat(0xf4f4f8),0,1.4,0,null,8))}
   else if(L.hat==='bucket'){hatTop=1.3;part(H,sbox(.96,.36,.96,hcm,0,1.11,0));part(H,sbox(1.38,.05,1.38,hcm,0,.94,0));part(H,sbox(.98,.06,.98,mat(0x15131c),0,1,0))}
   else if(L.hat==='crown'){const y={spiky:.98,curls:1.06,puffs:.98}[L.hair]||hairTop+.02;hatTop=y+.36;const gm=new THREE.MeshStandardMaterial({color:0xffc21f,metalness:.8,roughness:.25,emissive:0x5a3c00});
@@ -1752,7 +1754,7 @@ hello();   /* the main menu shows every time the game opens */
 requestAnimationFrame(loop);
 
 /* auto-update: the published copy is stamped with a build id; version.json on the site names the newest one */
-const BUILD='20261227193241';
+const BUILD='20261227194005';
 (function(){if(BUILD.startsWith('__')||location.protocol==='file:')return;let newest=null;
   const check=()=>fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v&&j.v!==BUILD){newest=j.v;$('upd').hidden=false}}).catch(()=>{});
   $('upd').onclick=()=>{const q=new URLSearchParams(location.search);q.set('v',newest||Date.now());location.replace(location.pathname+'?'+q.toString())};
