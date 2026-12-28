@@ -331,6 +331,7 @@ html,body{-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
 <div id="triv" class="glass" hidden role="dialog" aria-label="Crew Trivia"><button class="xbtn" id="tClose" type="button" aria-label="Hide trivia">✕</button><div class="tbar"><i id="tBar"></i></div><div id="tQ" class="lil"></div><div id="tO"></div><div id="tInfo" class="muted"></div><div id="tBoard"></div></div>
 <div id="ann" hidden role="alertdialog" aria-modal="true" aria-labelledby="annT"><div class="glass cfbox"><div id="annT" class="lil" style="font-size:22px"></div><p id="annS" style="white-space:pre-line;line-height:1.4"></p><button class="big" id="annOk" type="button">OK</button></div></div>
 
+<div id="djwrap" aria-hidden="true" style="position:fixed;left:-600px;top:0;width:200px;height:200px;opacity:0;pointer-events:none;overflow:hidden"><div id="djp"></div></div>
 <div id="hello" hidden><div class="mwrap">
   <h1 class="mlogo">VIBE<br>LOUNGE</h1>
   <div class="glass mcard">
@@ -343,7 +344,7 @@ html,body{-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
   <div class="mrow"><button class="big dark" id="mCrew" type="button">👥 Crew</button><button class="big dark" id="hSign" type="button" hidden>☁️ Sign in with Google</button><div id="mAcct" hidden></div></div>
   <div id="mCrewBox" hidden></div>
   </div>
-  <div class="mfoot"><button class="ibtn" id="mSnd" type="button" aria-label="Sound effects"></button><button class="ibtn" id="mMus" type="button" aria-label="Music"></button><div class="mnews" id="mNews">✨ NEW: 🍸 VIP club (18+) · 💸 Make it rain · pets · levels + badges · Dance-off · Crew Trivia · Lounge Hop · New Year's event 🎆</div></div>
+  <div class="mfoot"><button class="ibtn" id="mSnd" type="button" aria-label="Sound effects"></button><button class="ibtn" id="mMus" type="button" aria-label="Music"></button><div class="mnews" id="mNews">✨ NEW: 🎧 DJ booth · 🍸 VIP club (18+) · 💸 Make it rain · pets · levels + badges · Dance-off · Crew Trivia · Lounge Hop · New Year's event 🎆</div></div>
 </div></div>
 
 <script>
@@ -1080,6 +1081,7 @@ const a=A.anim,s=A.at;const L=A.legL,R=A.legR,AL=A.armL,AR=A.armR;
   else if(a==='p_hang'){const b=Math.sin(s*1.6);hipY=3.3;alx=arx=-2.9+b*.15;alz=.4;arz=-.4;lx=-.35+b*.12;rx=.55-b*.12;hx=.25}
   else if(a==='p_twerk'){const b=Math.sin(s*16);hipY=.84+Math.abs(b)*.06;ty=.55;lx=rx=-.8;alx=arx=-.7;alz=.08;arz=-.08;lieRot=b*.1;hx=-.35;tz=Math.sin(s*8)*.05}
   else if(a==='p_roll'){const b=Math.sin(s*2.6),c2=Math.cos(s*2.6);alx=-2.4+b*.3;alz=.2;arx=-.8+c2*.5;arz=-.5;ty=b*.22;tz=c2*.08;hx=-b*.25;hy=c2*.2;hipY=1.0+b*.06;lx=b*.12;rx=-b*.12}   /* VIP stage moves */
+  else if(a==='dj'){const b=Math.sin(s*8.4),up=Math.max(0,Math.sin(s*1.7)-.4);alx=-1.2+b*.06;alz=.12;arx=-1.15-up*1.6;arz=-.2-up*.3;hx=.1+Math.abs(b)*.14;hipY=1.05+Math.abs(b)*.03;ty=.06}   /* on the decks: head nods, a hand goes up now and then */
   else{const b=Math.sin(t*1.8+A.x);alx=b*.04;arx=-b*.04;ty=b*.01;alz=.05;arz=-.05}
   if(A.seat&&a!=='sit'){lx=rx=-1.45;hipY=sitH(A)}
   if(A.drink&&!['wave','cheer','dance1','dance2','dance3'].includes(a)){if(A.sipT>0){arx=-2.35;arz=-.25;hx=-.28}else{arx=a==='lie'?-2.0:-1.05;arz=-.12}}   /* hold the drink in front, bring it up to sip */
@@ -1395,7 +1397,7 @@ function tap(cx,cy){if(!ME)return;if(DECO.on){decoTap(cx,cy);return}if(petTap(cx
   const hits=pick(cx,cy,[...ACTS.filter(a=>a.parent&&a.parent.visible!==false&&inArea(a)),...FLOORS.filter(f=>f.userData.floor===ME.area),...people,...(ME.area==='lounge'?LOBJ:ROOMOBJ).map(o=>o.g)]);
   for(const h of hits){
     const pa=[...PEOPLE.values()].find(p=>isChild(p.g,h.object));if(pa&&pa!==ME){if(PASSING){passTo(pa);return}faceAndWave(pa);openProfile(pa.id);return}
-    const fo=h.object.userData.furnObj;if(fo&&fo.it.v==='tv'){openPanel('tv');return}if(fo&&fo.it.v==='vipstage'){openPanel('pole');return}if(fo&&fo.it.v==='vipbar'){const r=(fo.it.r||0)*Math.PI/2;walkTo(ME,fo.g.position.x+Math.sin(r)*2.1,fo.g.position.z+Math.cos(r)*2.1,()=>{ME.yaw=r+Math.PI;openPanel('vipbar')});sfx('tap');return}
+    const fo=h.object.userData.furnObj;if(fo&&fo.it.v==='tv'){openPanel('tv');return}if(fo&&fo.it.v==='vipstage'){openPanel('pole');return}if(fo&&fo.it.v==='vipdj'){djTap(fo);sfx('tap');return}if(fo&&fo.it.v==='vipbar'){const r=(fo.it.r||0)*Math.PI/2;walkTo(ME,fo.g.position.x+Math.sin(r)*2.1,fo.g.position.z+Math.cos(r)*2.1,()=>{ME.yaw=r+Math.PI;openPanel('vipbar')});sfx('tap');return}
     if(fo&&fo.it.v==='laptop'){openPanel('laptop');return}
     if(fo&&fo.it.v==='fridge'){const r=(fo.it.r||0)*Math.PI/2;walkTo(ME,fo.g.position.x+Math.sin(r)*1.5,fo.g.position.z+Math.cos(r)*1.5,()=>{ME.yaw=r+Math.PI;FRIDGE.open=fo;sfx('door');setTimeout(()=>openPanel('fridge'),350)});sfx('tap');return}if(fo){if(fo.seats&&fo.seats.length){goSit(fo.seats,h.point);return}if(fo.it.v==='arcade'){walkTo(ME,fo.g.position.x+1.2,fo.g.position.z+1.2,()=>openArcade('stack'));return}
       const cg={neonbox:'bricks',retro8:'snake',cubepod:'hop',L_stack:'stack',L_catch:'catch'}[fo.it.v];if(cg){const r=(fo.it.r||0)*Math.PI/2;walkTo(ME,fo.g.position.x+Math.sin(r)*1.6,fo.g.position.z+Math.cos(r)*1.6,()=>{ME.yaw=r+Math.PI;openArcade(cg)});sfx('tap');return}continue}
@@ -1559,7 +1561,7 @@ $('emoTog').onclick=()=>{const o=$('emotes').classList.toggle('open');$('emoTog'
    ========================================================================================= */
 const TX={on:false,want:false,rec:null,stream:null,chunks:[],t0:0,mime:''},VOICES=new Map();
 function pickMime(){if(!window.MediaRecorder)return null;for(const m of['audio/mp4','audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus'])try{if(MediaRecorder.isTypeSupported(m))return m}catch(_){}return''}
-function duck(){if(musicNode&&AC)musicNode.gain.setTargetAtTime(TX.on||RX.on?.008:(!$('arcade').hidden||!$('dance').hidden||(TVS.vid&&!TVS.paused&&ME))?.012:.05,AC.currentTime,.1)}
+function duck(){if(musicNode&&AC)musicNode.gain.setTargetAtTime(TX.on||RX.on?.008:(!$('arcade').hidden||!$('dance').hidden||(DJ.state===1&&inVip())||(TVS.vid&&!TVS.paused&&ME))?.012:.05,AC.currentTime,.1)}
 function recUI(on,text){$('rec').hidden=!on;if(text)$('recT').textContent=text;$('ptt').classList.toggle('dn',on)}
 async function txStart(){if(TX.on||!ME)return;if(amMuted()){toast('The admin muted you');return}audio();const mime=pickMime();if(mime===null||!navigator.mediaDevices){toast('This browser can\'t record voice');return}
   TX.on=true;TX.want=true;recUI(true,'Connecting the mic…');
@@ -2438,9 +2440,9 @@ function masterPowers(B){const on=GLOBAL.x2>Date.now(),evf=GLOBAL.ev||'auto',E=c
   B.querySelectorAll('[data-mev]').forEach(b=>b.onclick=()=>put({ev:b.dataset.mev},'Event set: '+b.textContent))}
 
 /* ---------- panels and network messages added by this section ---------- */
-const XPANEL={profile:profilePanel,explore:explorePanel,pole:(T,B)=>polePanel(T,B),vipbar:(T,B)=>vipBarPanel(T,B)};
-const XNET={rain:d=>{const P=PEOPLE.get(d.id);if(P&&P!==ME){P.rainT=.6;throwBills(P,Math.max(1,Math.min(40,d.n|0)))}},light:d=>{const P=PEOPLE.get(d.id);if(P&&P!==ME){setSmoke(P,{k:(P.net&&P.net.smk&&P.net.smk.k)||'reg'});P.smk.lit=false;P.lightT=2.2}},puff:d=>{const P=PEOPLE.get(d.id);if(P&&P!==ME)puff(P,false)},fr:onFriendMsg,triv:onTriv,pet:d=>{if(d.id&&d.id!==SAVE.id)petTrick(d.id,false)},dob:d=>{const P=PEOPLE.get(d.id);if(P)logLine('','💃 '+P.name+' scored '+(d.s|0).toLocaleString()+' in the Dance-off!','',true)}};
-function featFrame(dt,t){featTail.t=t;stepVip(Math.min(.1,dt));stepSmoke(dt);stepRain();stepBills(Math.min(.05,dt),t);if(DNC.pending&&!DNC.on){if(Date.now()-DNC.pending>20000||!ME.path.length&&!onDanceFloor())DNC.pending=0;else if(onDanceFloor()&&Math.abs(ME.x-danceFloor().x)<danceFloor().hw-.8&&Math.abs(ME.z-danceFloor().z)<danceFloor().hd-.6){DNC.pending=0;ME.path=[];ME.then=null;ME.anim='idle';danceStart()}}stepPets(dt,t);evFrame(dt,t);fxFrame(dt);danceFrame(dt);trivFrame();
+const XPANEL={dj:(T,B)=>djPanel(T,B),profile:profilePanel,explore:explorePanel,pole:(T,B)=>polePanel(T,B),vipbar:(T,B)=>vipBarPanel(T,B)};
+const XNET={dj:onDjMsg,rain:d=>{const P=PEOPLE.get(d.id);if(P&&P!==ME){P.rainT=.6;throwBills(P,Math.max(1,Math.min(40,d.n|0)));if(Array.isArray(d.to)&&d.to.includes(SAVE.id)&&d.tip>0&&ME&&String(ME.anim).startsWith('p_'))tipRecv(P,Math.max(1,Math.floor(Math.min(100000,d.tip)/Math.max(1,d.to.length))))}},light:d=>{const P=PEOPLE.get(d.id);if(P&&P!==ME){setSmoke(P,{k:(P.net&&P.net.smk&&P.net.smk.k)||'reg'});P.smk.lit=false;P.lightT=2.2}},puff:d=>{const P=PEOPLE.get(d.id);if(P&&P!==ME)puff(P,false)},fr:onFriendMsg,triv:onTriv,pet:d=>{if(d.id&&d.id!==SAVE.id)petTrick(d.id,false)},dob:d=>{const P=PEOPLE.get(d.id);if(P)logLine('','💃 '+P.name+' scored '+(d.s|0).toLocaleString()+' in the Dance-off!','',true)}};
+function featFrame(dt,t){featTail.t=t;stepDj();stepVip(Math.min(.1,dt));stepSmoke(dt);stepRain();stepBills(Math.min(.05,dt),t);if(DNC.pending&&!DNC.on){if(Date.now()-DNC.pending>20000||!ME.path.length&&!onDanceFloor())DNC.pending=0;else if(onDanceFloor()&&Math.abs(ME.x-danceFloor().x)<danceFloor().hw-.8&&Math.abs(ME.z-danceFloor().z)<danceFloor().hd-.6){DNC.pending=0;ME.path=[];ME.then=null;ME.anim='idle';danceStart()}}stepPets(dt,t);evFrame(dt,t);fxFrame(dt);danceFrame(dt);trivFrame();
   clubFrame(Math.min(.1,dt),t);const db=$('danceBtn'),show=!DNC.on&&!DECO.on&&!!ME&&ME.anim!=='walk'&&onDanceFloor();if(db.hidden===show)db.hidden=!show}
 
 /* ---------- wiring ---------- */
@@ -2517,12 +2519,12 @@ function stepBills(dt,t){for(const b of BILLS){if(!b.on)continue;b.t+=dt;b.m.vis
       if(b.m.position.y<=.03){b.m.position.y=.02+Math.random()*.02;b.land=true;b.lt=b.t;b.m.rotation.set(-Math.PI/2,0,Math.random()*6)}}
     else{const k=b.t-b.lt;if(k>9){b.m.material.opacity=1;b.on=false;b.m.visible=false}else if(k>8)b.m.visible=b.m.visible&&Math.floor(k*10)%2===0}}}
 function rainStart(){if(!ME)return;audio();if(SAVE.coins<=0){sfx('err');toast('You\'re out of cash! Hit the arcade or claim your daily reward');return}if(['dance1','dance2','dance3','lie'].includes(ME.anim)){ME.emT=0;ME.anim=ME.seat?'sit':'idle'}
-  RAIN.on=true;RAIN.t0=performance.now();RAIN.spent=0;RAIN.acc=0;RAIN.thrown=0;RAIN.cheer=false;$('rainBtn').classList.add('sel');rainBill(3)}
+  RAIN.on=true;RAIN.t0=performance.now();RAIN.spent=0;RAIN.acc=0;RAIN.thrown=0;RAIN.cheer=false;RAIN.tipped=0;RAIN.tipTo=tipTargets();if(RAIN.tipTo.length){const P=PEOPLE.get(RAIN.tipTo[0]);ME.yaw=Math.atan2(P.x-ME.x,P.z-ME.z);sendPos(true)}$('rainBtn').classList.add('sel');rainBill(3)}
 function rainStop(){if(!RAIN.on)return;const held=(performance.now()-RAIN.t0)/1000;if(held<.3&&RAIN.thrown<10)rainBill(10-RAIN.thrown);RAIN.on=false;$('rainBtn').classList.remove('sel');rainSettle();
-  if(RAIN.spent){toast('💸 You made it rain $'+RAIN.spent.toLocaleString()+'!',2200);if(RAIN.spent>=500)fxBurst(0x6dff6a)}}
+  if(RAIN.spent){const tn=(RAIN.tipTo||[]).map(id=>(PEOPLE.get(id)||{}).name).filter(Boolean);toast(RAIN.tipped&&tn.length?'💸 You tipped '+tn.join(' & ')+' $'+RAIN.tipped.toLocaleString()+'!':'💸 You made it rain $'+RAIN.spent.toLocaleString()+'!',2600);if(RAIN.spent>=500)fxBurst(0x6dff6a)}}
 function rainBill(n){n=Math.min(n,SAVE.coins-RAIN.owed);if(n<=0){if(RAIN.on){RAIN.on=false;$('rainBtn').classList.remove('sel');rainSettle();toast('💸 That\'s all your cash! You made it rain $'+RAIN.spent.toLocaleString())}return}
   RAIN.owed+=n;RAIN.spent+=n;RAIN.thrown+=n;RAIN.net+=n;ME.rainT=.45;throwBills(ME,n);for(let i=0;i<Math.min(n,4);i++)tone(1500+Math.random()*900,.03,.012,'square',i*.03)}
-function rainSettle(){if(RAIN.owed>0){const k=RAIN.owed;RAIN.owed=0;addCoins(-k)}if(RAIN.net>0){send({k:'rain',id:SAVE.id,n:Math.min(40,RAIN.net)});RAIN.net=0}}
+function rainSettle(){if(RAIN.owed>0){const k=RAIN.owed;RAIN.owed=0;addCoins(-k)}if(RAIN.net>0){const to=RAIN.tipTo&&RAIN.tipTo.length?RAIN.tipTo:undefined;send({k:'rain',id:SAVE.id,n:Math.min(40,RAIN.net),to,tip:to?RAIN.net:0});if(to)RAIN.tipped+=RAIN.net;RAIN.net=0}}
 function stepRain(){const now=performance.now(),dt=Math.min(.25,(now-(stepRain.t||now))/1000);stepRain.t=now;
   for(const A of PEOPLE.values())if(A.rainT>0)A.rainT-=dt;
   if(RAIN.on){const held=(now-RAIN.t0)/1000,rate=Math.min(30,5+held*held*3);RAIN.acc+=rate*dt;const n=Math.floor(RAIN.acc);if(n>0){RAIN.acc-=n;rainBill(n)}
@@ -2673,6 +2675,61 @@ function clubFrame(dt,t){const vip=inVip();for(const a of AMB){const w=a.base*(v
   const R=stageRects();for(const A of PEOPLE.values()){if(A.area==='room'&&A.room===ME.room&&onStage(A.x,A.z,R))A.g.position.y=STAGEH}}
 
 const featTail={};
+/* ---------- DJ booth (VIP club): queue YouTube songs, only the sound plays, everyone in the club hears it, the DJ gets paid ---------- */
+const DJ={on:false,q:[],cur:null,pos:0,at:0,by:null,byName:'',rx:0,ytp:null,loaded:'',state:-1,startT:0,lastAct:0,payT:0,afkWarn:false,title:''};
+const DJPAY=20,DJCROWD=5;   /* dollars a minute while music plays, plus a bonus for each person in the club */
+function djBooth(){return ROOMOBJ.find(o=>o.it.v==='vipdj')}
+function djSpot(fo){const r=(fo.it.r||0)*Math.PI/2;return{x:fo.g.position.x-Math.sin(r)*1.25,z:fo.g.position.z-Math.cos(r)*1.25,yaw:r}}
+function djTap(fo){if(!inVip())return;if(DJ.by&&DJ.by!==SAVE.id&&Date.now()-DJ.rx<20000){openPanel('dj');return}if(DJ.on){DJ.lastAct=Date.now();openPanel('dj');return}
+  const sp=djSpot(fo);const go=()=>{ME.x=sp.x;ME.z=sp.z;ME.yaw=sp.yaw;ME.path=[];ME.then=null;ME.emT=0;ME.anim='dj';ME.at=0;DJ.on=true;DJ.by=SAVE.id;DJ.byName=SAVE.name;DJ.lastAct=Date.now();DJ.payT=Date.now();DJ.afkWarn=false;sendPos(true);sfx('emote');openPanel('dj');djBroadcast()};
+  if(Math.hypot(ME.x-sp.x,ME.z-sp.z)<1)go();else{walkTo(ME,sp.x,sp.z,go);sendPos(true);toast('Heading to the decks 🎧')}}
+function djEnd(quiet){if(!DJ.on)return;DJ.on=false;DJ.q=[];DJ.cur=null;djBroadcast();djApply();if(ME&&ME.anim==='dj'){ME.anim='idle';sendPos(true)}if(!quiet)toast('You left the decks. Thanks for spinning 🎧')}
+function djAdd(link){const v=ytId(link);if(!v){toast('That doesn\'t look like a YouTube link');sfx('err');return false}DJ.q.push({vid:v.id,t:v.t||0});DJ.lastAct=Date.now();sfx('tap');if(!DJ.cur)djNext();else{toast('Added to the queue ('+DJ.q.length+' up next)');djBroadcast()}return true}
+function djNext(why){const n=DJ.q.shift();if(why)toast(why,2600);DJ.cur=n?{vid:n.vid}:null;DJ.pos=n?n.t:0;DJ.at=Date.now()+1200;DJ.startT=Date.now();DJ.title='';djBroadcast();djApply();if(panelKind==='dj')renderPanel()}
+function djBroadcast(){if(!ME)return;let pos=DJ.pos,at=DJ.at;if(DJ.cur&&DJ.ytp&&DJ.ytp.getCurrentTime&&DJ.state===1){pos=DJ.ytp.getCurrentTime();at=Date.now();DJ.pos=pos;DJ.at=at}
+  send({k:'dj',by:SAVE.id,name:SAVE.name,room:ME.room,on:DJ.on,vid:DJ.on&&DJ.cur?DJ.cur.vid:null,pos,at,n:DJ.q.length})}
+function onDjMsg(d){if(!ME||!d||d.by===SAVE.id||d.room!==ME.room)return;if(DJ.on){if(d.on){toast(String(d.name||'Someone').slice(0,14)+' took over the decks');djEnd(true)}else return}
+  DJ.by=d.on?d.by:null;DJ.byName=String(d.name||'').slice(0,14);DJ.rx=Date.now();const vid=d.on&&d.vid?String(d.vid).slice(0,11):null;DJ.cur=vid?{vid}:null;DJ.pos=+d.pos||0;DJ.at=+d.at||Date.now();DJ.qn=d.n|0;djApply();if(panelKind==='dj')renderPanel()}
+const djWant=()=>DJ.pos+(Date.now()-DJ.at)/1000;
+function djApply(){const vid=inVip()&&DJ.cur?DJ.cur.vid:null;if(!vid){DJ.loaded='';if(DJ.ytp&&DJ.ytp.stopVideo)try{DJ.ytp.stopVideo()}catch(_){}DJ.state=-1;duck();return}
+  loadYT().then(()=>{if(!DJ.ytp){DJ.ytp='loading';DJ.ytp=new YT.Player('djp',{width:200,height:200,host:'https://www.youtube.com',playerVars:{autoplay:1,playsinline:1,controls:0,rel:0,disablekb:1,fs:0,iv_load_policy:3},
+      events:{onReady:()=>{DJ.ytReady=true;try{DJ.ytp.setVolume(85)}catch(_){}djApply()},onStateChange:e=>{DJ.state=e.data;if(e.data===1&&DJ.ytp.getVideoData){DJ.title=(DJ.ytp.getVideoData().title||'').slice(0,60);if(panelKind==='dj')renderPanel()}duck();if(e.data===0&&DJ.on)djNext()},
+        onError:()=>{if(DJ.on)djNext('⏭ Skipped a song that won\'t play here');else DJ.loaded=''}}});return}
+    if(!DJ.ytReady)return;const w=Math.max(0,djWant());if(DJ.loaded!==vid){DJ.loaded=vid;DJ.state=-1;try{DJ.ytp.loadVideoById({videoId:vid,startSeconds:w})}catch(_){}return}
+    try{const c=DJ.ytp.getCurrentTime();if(Math.abs(c-djWant())>2.5&&djWant()>0)DJ.ytp.seekTo(djWant(),true);if(DJ.state===2)DJ.ytp.playVideo()}catch(_){}})}
+function djPanel(T,B){T.textContent='🎧 DJ booth';$('panel').style.setProperty('--pc','#2fd3ff');const mine=DJ.on,other=!mine&&DJ.by&&Date.now()-DJ.rx<20000;
+  if(other){B.innerHTML=`<p class="muted">🎧 <b style="color:#fff">${esc(DJ.byName)}</b> is on the decks right now${DJ.qn?' · '+DJ.qn+' songs up next':''}.</p><p class="muted">When they leave the booth, you can take over.</p>`;return}
+  if(!mine){B.innerHTML='<p class="muted">Walk up to the decks to start.</p>';return}
+  const crowd=[...PEOPLE.values()].filter(A=>A!==ME&&A.area==='room'&&A.room===ME.room).length,rate=DJPAY+DJCROWD*Math.min(6,crowd);
+  B.innerHTML=`<p class="muted">Paste a YouTube link. Only the sound plays, for everyone in the club. Songs play one after another, and ones that won't play get skipped.</p>
+    <div style="display:flex;gap:8px"><input class="tin" id="djIn" placeholder="YouTube link" aria-label="YouTube link" autocomplete="off" style="flex:1;min-width:0"><button class="tog on" id="djAdd" type="button">Add</button></div>
+    <div class="lbl" style="margin-top:12px">Now playing</div><div class="row2"><div class="lil" style="font-size:16px">${DJ.cur?'🎵 '+esc(DJ.title||'Loading…'):'<span class="muted">Nothing yet. Add a song!</span>'}</div>${DJ.cur?'<button class="tog" id="djSkip" type="button">⏭ Skip</button>':''}</div>
+    <div class="lbl" style="margin-top:10px">Up next (${DJ.q.length})</div>${DJ.q.length?DJ.q.map((s,i)=>`<div class="row2"><div class="muted">${i+1}. youtu.be/${esc(s.vid)}</div><button class="tog" data-djx="${i}" type="button" aria-label="Remove">✕</button></div>`).join(''):'<p class="muted">Queue more songs and they play back to back.</p>'}
+    <div class="party" style="margin-top:10px">💵 <b>DJ pay:</b> $${rate} a minute while music plays ($${DJPAY} + $${DJCROWD} for each person in the club, up to 6). You've made $${(DJ.paid|0).toLocaleString()} this shift.</div>
+    <button class="big dark" id="djStop" type="button">Leave the decks</button>`;
+  const inp=$('djIn'),add=()=>{if(djAdd(inp.value)){inp.value='';renderPanel()}};$('djAdd').onclick=add;inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();add()}};
+  const sk=$('djSkip');if(sk)sk.onclick=()=>{DJ.lastAct=Date.now();djNext()};B.querySelectorAll('[data-djx]').forEach(b=>b.onclick=()=>{DJ.q.splice(+b.dataset.djx,1);djBroadcast();renderPanel()});$('djStop').onclick=()=>{closePanel();djEnd()}}
+let djPhones=null;
+function phonesMesh(){const g=new THREE.Group(),K=mat(0x0c0c10),R=mat(0x22222a);const band=new THREE.Mesh(new THREE.TorusGeometry(.72,.09,8,24,Math.PI),K);band.position.y=.46;g.add(band);const pad0=new THREE.Mesh(new THREE.TorusGeometry(.7,.05,6,24,Math.PI),R);pad0.position.y=.44;pad0.scale.z=1.6;g.add(pad0);
+  [-1,1].forEach(s=>{const c=new THREE.Group();c.position.set(s*.72,.4,0);g.add(c);const cup=new THREE.Mesh(new THREE.CylinderGeometry(.32,.32,.26,18),K);cup.rotation.z=Math.PI/2;c.add(cup);const pad=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.06,16),R);pad.rotation.z=Math.PI/2;pad.position.x=-s*.11;c.add(pad);
+    const ring=new THREE.Mesh(new THREE.TorusGeometry(.24,.03,6,20),glow(s<0?0x2fd3ff:0xff3ea5));ring.rotation.y=Math.PI/2;ring.position.x=s*.135;c.add(ring)});return g}
+function stepDj(){const now=Date.now();
+  for(const A of PEOPLE.values()){const on=A.anim==='dj';if(on&&!A.djHead){A.djHead=phonesMesh();A.head.add(A.djHead)}else if(!on&&A.djHead){A.head.remove(A.djHead);A.djHead=null}}
+  if(!ME)return;if(DJ.on&&(ME.anim!=='dj'||!inVip()))djEnd();
+  if(!DJ.on&&DJ.by&&now-DJ.rx>16000){DJ.by=null;DJ.cur=null;djApply()}
+  if(!inVip()&&DJ.loaded)djApply();
+  if(DJ.on){if(now-DJ.lastAct<15*60000)DJ.afkWarn=false;if(now-(DJ.bT||0)>5000){DJ.bT=now;djBroadcast()}
+    if(DJ.cur&&DJ.state!==1&&now-DJ.startT>14000&&now>DJ.at+3000){DJ.startT=now;djNext('⏭ That song wouldn\'t start, so it was skipped')}
+    if(now-DJ.payT>=60000){DJ.payT=now;const playing=DJ.state===1&&document.visibilityState==='visible';const afk=now-DJ.lastAct>15*60000;
+      if(playing&&!afk){const crowd=[...PEOPLE.values()].filter(A=>A!==ME&&A.area==='room'&&A.room===ME.room).length,pay=DJPAY+DJCROWD*Math.min(6,crowd);DJ.paid=(DJ.paid|0)+pay;addCoins(pay,'DJ shift 🎧');addXP(4);if(panelKind==='dj')renderPanel()}
+      else if(afk&&!DJ.afkWarn){DJ.afkWarn=true;toast('🎧 Still DJing? Tap the decks or add a song to keep getting paid',4000)}}}
+  else if(DJ.cur&&DJ.ytReady&&now-(DJ.cT||0)>5000){DJ.cT=now;djApply()}}
+
+/* tips: making it rain near someone on a VIP pole sends them the money */
+function tipTargets(){if(!inVip())return[];return[...PEOPLE.values()].filter(A=>A!==ME&&A.area==='room'&&A.room===ME.room&&String(A.anim).startsWith('p_')&&Math.hypot(A.x-ME.x,A.z-ME.z)<9).sort((a,b)=>Math.hypot(a.x-ME.x,a.z-ME.z)-Math.hypot(b.x-ME.x,b.z-ME.z)).slice(0,3).map(A=>A.id)}
+const TIPS={n:0,from:'',t:0};
+function tipRecv(P,n){addCoins(n);TIPS.n+=n;TIPS.from=P.name;SAVE.stats.tips=(SAVE.stats.tips|0)+n;const now=Date.now();if(now-TIPS.t>1300){TIPS.t=now;toast('💸 '+TIPS.from+' is making it rain on you! +$'+TIPS.n.toLocaleString(),2400);TIPS.n=0;sfx('coin')}}
+
 function enter(){$('hello').hidden=true;setTimeout(()=>{checkBadges();pushOnline(true);lvUI()},5000);setTimeout(smokeUI,800);setTimeout(()=>{publishRoom();publishLounge()},3000);document.body.classList.remove('inmenu');if(ME)return;ME=addPerson(SAVE.id,SAVE.name,SAVE.look,'me');{const sp=[[-1,4],[2.5,3.8],[-4,3.2],[4,1.2],[-3,-2],[2,-3]];const k=sp[Math.floor(Math.random()*sp.length)];ME.x=k[0]+(Math.random()-.5);ME.z=k[1]+(Math.random()-.5)}ME.yaw=Math.PI;CAM.yaw=.25;
   $('coinN').textContent=SAVE.coins.toLocaleString();refreshDot();updBots();
   logLine('','Welcome to the lounge, '+SAVE.name+'! Tap the floor to walk, tap a couch to sit, tap an arcade to play.','',true);
@@ -2708,13 +2765,13 @@ hello();   /* the main menu shows every time the game opens */
 requestAnimationFrame(loop);
 
 /* auto-update: the published copy is stamped with a build id; version.json on the site names the newest one */
-const BUILD='20261228021054';
+const BUILD='20261228023435';
 (function(){if(BUILD.startsWith('__')||location.protocol==='file:')return;let newest=null;
   const check=()=>fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v&&j.v!==BUILD){newest=j.v;$('upd').hidden=false}}).catch(()=>{});
   $('upd').onclick=()=>{const q=new URLSearchParams(location.search);q.set('v',newest||Date.now());location.replace(location.pathname+'?'+q.toString())};
   setTimeout(check,8000);setInterval(check,60000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check()})})();
 setTimeout(cloudInit,300);setInterval(()=>{publishRoom();publishLounge()},30000);setInterval(()=>{if(!DECO.on&&!MASTER.view)refreshLounge()},1500);$('mView').onclick=masterExit;   /* follow crew changes and the admin's design */
-window.__VL={goVip,vipOK,inVip,poleGo,POLE_MOVES,cleanChat,VIPLAYOUT,get ADM_STATE(){return ADM_STATE},RAIN,BILLS,rainStart,rainStop,throwBills,lightUp,puff,putOut,buyCigs,setSmoke,SMK,nowS,danceGo,danceClose,IT,ITEMS,renderPanel,walkTo,XFURN,trivSend,GLOBAL,DROP,dropToday,priceOf,level,addXP,checkBadges,BADGES,PETOBJ,PETS,makePet,petTrick,curEvent,evDecor,EVENTS,HOP,hopView,hopLoad,publishHop,FR_IN,FR_SENT,friendReq,openProfile,TRIV,trivStart,DNC,danceStart,danceHit,danceEnd,onDanceFloor,masterSend,loadGlobal,checkInbox,applyInbox,pushOnline,friendsLoad,FRS,get exTab(){return exTab},set exTab(v){exTab=v},get shopTab(){return shopTab},set shopTab(v){shopTab=v},get invTab(){return invTab},set invTab(v){invTab=v},MASTER,isMaster,masterView,masterExit,publishLounge,publishRoom,sendPos,PEOPLE,LOBJ,loungeDecoStart,layoutLounge,myLounge,LOUNGE_DEFAULT,get LAYOUT(){return LAYOUT},SEATS,updBots,save,CLOUD,cloudPush,findPath,navFor,FITS,buyFit,FTOP,FBOT,ADMIN,adm,isAdmin,surfaceAt,arcadeTap,JOY,setDrink,sip,passTo,takeDrink,FRIDGE,GAMES,TVPLACES,tvPlace,ROOM,ROOMSIZES,askBuy,PRESETS,BOTS,tvPos,tvSync,inviteTo,sendOut,ROOMS,addPerson,sitOn,layoutRoom,mk:makeAvatar,TVS,tvSet,ytId,get YTP(){return YTP},get ME(){return ME},PEOPLE,SAVE,SEATS,OBST,NET,openPanel,closePanel,openArcade,arcadeTap,get AG(){return AG},goRoom,goLounge,decoStart,ROOMOBJ,tap,CAM,emote,buy,addCoins,camera,renderer};
+window.__VL={DJ,djAdd,djNext,djEnd,djTap,djBooth,tipTargets,TIPS,ytId,goVip,vipOK,inVip,poleGo,POLE_MOVES,cleanChat,VIPLAYOUT,get ADM_STATE(){return ADM_STATE},RAIN,BILLS,rainStart,rainStop,throwBills,lightUp,puff,putOut,buyCigs,setSmoke,SMK,nowS,danceGo,danceClose,IT,ITEMS,renderPanel,walkTo,XFURN,trivSend,GLOBAL,DROP,dropToday,priceOf,level,addXP,checkBadges,BADGES,PETOBJ,PETS,makePet,petTrick,curEvent,evDecor,EVENTS,HOP,hopView,hopLoad,publishHop,FR_IN,FR_SENT,friendReq,openProfile,TRIV,trivStart,DNC,danceStart,danceHit,danceEnd,onDanceFloor,masterSend,loadGlobal,checkInbox,applyInbox,pushOnline,friendsLoad,FRS,get exTab(){return exTab},set exTab(v){exTab=v},get shopTab(){return shopTab},set shopTab(v){shopTab=v},get invTab(){return invTab},set invTab(v){invTab=v},MASTER,isMaster,masterView,masterExit,publishLounge,publishRoom,sendPos,PEOPLE,LOBJ,loungeDecoStart,layoutLounge,myLounge,LOUNGE_DEFAULT,get LAYOUT(){return LAYOUT},SEATS,updBots,save,CLOUD,cloudPush,findPath,navFor,FITS,buyFit,FTOP,FBOT,ADMIN,adm,isAdmin,surfaceAt,arcadeTap,JOY,setDrink,sip,passTo,takeDrink,FRIDGE,GAMES,TVPLACES,tvPlace,ROOM,ROOMSIZES,askBuy,PRESETS,BOTS,tvPos,tvSync,inviteTo,sendOut,ROOMS,addPerson,sitOn,layoutRoom,mk:makeAvatar,TVS,tvSet,ytId,get YTP(){return YTP},get ME(){return ME},PEOPLE,SAVE,SEATS,OBST,NET,openPanel,closePanel,openArcade,arcadeTap,get AG(){return AG},goRoom,goLounge,decoStart,ROOMOBJ,tap,CAM,emote,buy,addCoins,camera,renderer};
 }
 </script>
 </body>
