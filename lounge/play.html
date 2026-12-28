@@ -3805,7 +3805,7 @@ window.addEventListener('resize',()=>{if(CC.open)ccResize()});
 .cc-foot{display:flex;gap:8px;padding:8px 12px calc(10px + env(safe-area-inset-bottom))}.cc-foot button{flex:1;height:52px;border:0;border-radius:16px;font:18px 'Lilita One',sans-serif;color:#fff}#ccUndo{flex:0 0 34%;background:#3a2c4e;box-shadow:0 4px 0 #1a1226}#ccDone{background:linear-gradient(180deg,#ff6fd8,#c81e8a);box-shadow:0 4px 0 #6b0b44}
 @media (orientation:landscape) and (min-width:600px){.cc-main{flex-direction:row}.cc-stage{flex:0 0 46%;min-height:0}.cc-side{border-radius:22px 0 0 0}}`;document.head.append(st)})();
 
-function enter(){$('hello').hidden=true;if(!SAVE.ccDone)setTimeout(()=>{if(!SAVE.ccDone&&!CC.open&&$('sheet').hidden)ccOpen(true)},2000);setTimeout(()=>{checkBadges();pushOnline(true);lvUI();atmInterest()},5000);setTimeout(smokeUI,800);setTimeout(()=>{publishRoom();publishLounge()},3000);document.body.classList.remove('inmenu');if(ME)return;ME=addPerson(SAVE.id,SAVE.name,SAVE.look,'me');{const sp=[[-1,4],[2.5,3.8],[-4,3.2],[4,1.2],[-3,-2],[2,-3]];const k=sp[Math.floor(Math.random()*sp.length)];ME.x=k[0]+(Math.random()-.5);ME.z=k[1]+(Math.random()-.5)}ME.yaw=Math.PI;CAM.yaw=.25;
+function enter(){$('hello').hidden=true;if(!SAVE.ccDone&&!window.__noCC)setTimeout(()=>{if(!SAVE.ccDone&&!CC.open&&$('sheet').hidden)ccOpen(true)},2000);setTimeout(()=>{checkBadges();pushOnline(true);lvUI();atmInterest()},5000);setTimeout(smokeUI,800);setTimeout(()=>{publishRoom();publishLounge()},3000);document.body.classList.remove('inmenu');if(ME)return;ME=addPerson(SAVE.id,SAVE.name,SAVE.look,'me');{const sp=[[-1,4],[2.5,3.8],[-4,3.2],[4,1.2],[-3,-2],[2,-3]];const k=sp[Math.floor(Math.random()*sp.length)];ME.x=k[0]+(Math.random()-.5);ME.z=k[1]+(Math.random()-.5)}ME.yaw=Math.PI;CAM.yaw=.25;
   $('coinN').textContent=SAVE.coins.toLocaleString();refreshDot();updBots();
   logLine('','Welcome to the lounge, '+SAVE.name+'! Tap the floor to walk, tap a couch to sit, tap an arcade to play.','',true);
   const crew=(QS.get('crew')||'').replace(/\D/g,'');if(crew.length===6&&crew!==SAVE.ch){SAVE.ch=crew;save();history.replaceState(null,'',location.pathname+(SLOT?'?slot='+SLOT:''))}
@@ -3840,7 +3840,7 @@ hello();setTimeout(()=>{try{djPreload()}catch(_){}},800);   /* the main menu sho
 requestAnimationFrame(loop);
 
 /* auto-update: the published copy is stamped with a build id; version.json on the site names the newest one */
-const BUILD='20261228213613';
+const BUILD='20261228215221';
 (function(){if(BUILD.startsWith('__')||location.protocol==='file:')return;let newest=null;
   const check=()=>fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v&&j.v!==BUILD){newest=j.v;$('upd').hidden=false}}).catch(()=>{});
   $('upd').onclick=()=>{const q=new URLSearchParams(location.search);q.set('v',newest||Date.now());location.replace(location.pathname+'?'+q.toString())};
