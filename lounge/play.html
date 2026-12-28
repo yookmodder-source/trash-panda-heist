@@ -535,6 +535,13 @@ function topTex(top,col,skin){const hex=c=>'#'+c.toString(16).padStart(6,'0');re
   else if(top==='stripes'){for(let y=0;y<100;y+=16){x.fillStyle=y%32?'#f4f4f8':hex(PAL[col]);x.fillRect(0,y,128,16)}x.fillStyle=hex(SKIN[skin]);x.fillRect(0,100,128,28)}
   else if(top==='corset'){x.fillStyle=hex(SKIN[skin]);x.fillRect(0,0,128,30);x.fillStyle=hex(PAL[col]);x.beginPath();x.moveTo(0,30);x.quadraticCurveTo(32,14,64,30);x.quadraticCurveTo(96,14,128,30);x.lineTo(128,128);x.lineTo(0,128);x.fill();
     x.strokeStyle='rgba(255,255,255,.75)';x.lineWidth=2;for(let y=40;y<120;y+=12){x.beginPath();x.moveTo(56,y);x.lineTo(72,y+10);x.moveTo(72,y);x.lineTo(56,y+10);x.stroke()}x.strokeStyle='rgba(0,0,0,.25)';[30,98].forEach(xx=>{x.beginPath();x.moveTo(xx,30);x.lineTo(xx,128);x.stroke()})}
+  else if(top==='bikini'){const sk=hex(SKIN[skin]),c=hex(PAL[col]);x.fillStyle=sk;x.fillRect(0,0,128,128);x.fillStyle=c;x.fillRect(0,56,128,6);
+    [[10,60,48],[70,60,48]].forEach(([a,b,w])=>{x.beginPath();x.moveTo(a,b+4);x.quadraticCurveTo(a+w/2,b-50,a+w,b+4);x.closePath();x.fill()});x.fillStyle='rgba(255,255,255,.25)';[[22,44],[82,44]].forEach(([a,b])=>{x.beginPath();x.ellipse(a,b,5,9,-.5,0,7);x.fill()});x.strokeStyle=c;x.lineWidth=4;x.beginPath();x.moveTo(34,20);x.lineTo(44,0);x.moveTo(94,20);x.lineTo(84,0);x.stroke();
+    x.fillStyle='rgba(255,255,255,.95)';for(let i=0;i<18;i++){const a=i%2?94:34;x.beginPath();x.arc(a-12+(i*7)%24,32+(i*11)%26,1.6,0,7);x.fill()}x.fillStyle='rgba(255,255,255,.5)';x.fillRect(0,56,128,2)}
+  else if(top==='meshtop'){const sk=hex(SKIN[skin]);x.fillStyle=sk;x.fillRect(0,0,128,128);x.fillStyle=hex(PAL[col]);x.fillRect(0,36,128,24);x.beginPath();x.moveTo(20,36);x.quadraticCurveTo(34,24,50,36);x.moveTo(78,36);x.quadraticCurveTo(94,24,108,36);x.fill();
+    x.strokeStyle='rgba(12,8,14,.8)';x.lineWidth=1.5;for(let i=-128;i<128;i+=8){x.beginPath();x.moveTo(i,0);x.lineTo(i+96,96);x.stroke();x.beginPath();x.moveTo(i+96,0);x.lineTo(i,96);x.stroke()}x.fillStyle='rgba(12,8,14,.9)';x.fillRect(0,0,128,4);x.fillRect(0,94,128,3)}
+  else if(top==='halter'){const sk=hex(SKIN[skin]),c=hex(PAL[col]);x.fillStyle=sk;x.fillRect(0,0,128,128);x.fillStyle=c;x.beginPath();x.moveTo(10,30);x.lineTo(54,4);x.lineTo(74,4);x.lineTo(118,30);x.lineTo(118,78);x.quadraticCurveTo(64,90,10,78);x.closePath();x.fill();
+    x.fillStyle='rgba(255,255,255,.95)';for(let r=0;r<5;r++)for(let i=0;i<9;i++){x.beginPath();x.arc(18+i*11+(r%2)*5,30+r*10,1.8,0,7);x.fill()}x.strokeStyle='rgba(255,255,255,.85)';x.lineWidth=2;x.beginPath();for(let i=0;i<=12;i++)x.lineTo(10+i*9,80+(i%2)*6+Math.sin(i)*2);x.stroke()}
   else if(top==='tube'){x.fillStyle=hex(SKIN[skin]);x.fillRect(0,0,128,40);x.fillRect(0,96,128,32);x.fillStyle='rgba(255,255,255,.3)';x.fillRect(0,40,128,5)}
   else if(top==='sweater'){x.strokeStyle='rgba(255,255,255,.35)';x.lineWidth=3;for(let xx=14;xx<128;xx+=24){x.beginPath();for(let y=0;y<100;y+=10)x.lineTo(xx+(y%20?5:-5),y);x.stroke()}x.fillStyle='rgba(0,0,0,.15)';x.fillRect(0,88,128,10);x.fillStyle=hex(SKIN[skin]);x.fillRect(0,98,128,30)}
   else if(top==='denimjacket'){x.fillStyle='#4a7cc4';x.fillRect(0,0,128,128);x.fillStyle='#f4f4f8';x.fillRect(44,0,40,128);x.strokeStyle='#e0b050';x.lineWidth=2;[[6,40,34,22],[88,40,34,22]].forEach(([a,b,c,d])=>x.strokeRect(a,b,c,d));x.fillStyle='rgba(255,255,255,.12)';for(let i=0;i<70;i++)x.fillRect(Math.random()*128,Math.random()*128,2,5)}
@@ -587,6 +594,8 @@ function shoe(l,k,skin){const P=o=>part(l,o),wh=mat(0xf4f4f8),dk=mat(0x15131c);i
   else if(k==='slides'){P(sbox(.54,.08,.76,dk,0,-1.04,.1));P(sbox(.4,.12,.56,skin,0,-.95,.1));P(sbox(.56,.12,.3,mat(0x15131c),0,-.92,.18));P(box(.3,.02,.04,wh,0,-.86,.18))}
   else if(k==='loafers'){const br=new THREE.MeshStandardMaterial({color:0x5a2e14,roughness:.35,metalness:.1});P(sbox(.52,.06,.78,mat(0x2a1608),0,-1.05,.1));P(sbox(.5,.18,.74,br,0,-.95,.1));P(box(.3,.02,.1,mat(0x3a1e0c),0,-.85,.2));[-1,1].forEach(s=>P(sph(.025,mat(0xc9a24a),s*.06,-.86,.27,null,6)))}
   else if(k==='workboots'){const tan=mat(0xc8923e);P(sbox(.58,.14,.78,mat(0x3a2410),0,-1.02,.08));P(sbox(.54,.5,.66,tan,0,-.74,.06));P(sbox(.5,.16,.24,tan,0,-.9,.34));P(sbox(.56,.08,.6,mat(0x8a5a2a),0,-.5,.04));[0,1,2,3].forEach(i=>P(box(.26,.02,.03,mat(0x6b3d1e),0,-.56-i*.08,.37)))}
+  else if(k==='platforms'){const cl=new THREE.MeshLambertMaterial({color:0xffb8ea,emissive:0x6a0a48,transparent:true,opacity:.8}),pk=mat(0xff3ea5);P(sbox(.5,.22,.72,cl,0,-.96,.12));P(sbox(.46,.12,.6,pk,0,-.8,.12));P(box(.5,.04,.08,pk,0,-.72,.18));P(box(.5,.05,.06,pk,0,-.7,-.12))}
+  else if(k==='thighboots'){const bk=new THREE.MeshStandardMaterial({color:0x0c0a10,roughness:.18,metalness:.35});P(sbox(.46,.9,.5,bk,0,-.58,.02));P(sbox(.5,.16,.72,bk,0,-.96,.13));P(cyl(.045,.03,.2,bk,0,-1.0,-.15));P(box(.47,.05,.51,mat(0xff3ea5),0,-.14,.02))}
   else if(k==='heels'){const pk=mat(0xff3ea5);P(sbox(.46,.12,.62,pk,0,-.96,.14));P(box(.34,.06,.16,pk,0,-.98,.46));P(cyl(.04,.03,.16,pk,0,-1.04,-.14));P(box(.48,.03,.05,pk,0,-.88,-.05))}
   else if(k==='flats'){const fl=mat(0xffb3d6);P(sbox(.48,.05,.72,mat(0xd88aa8),0,-1.05,.1));P(sbox(.46,.12,.66,fl,0,-.98,.1));P(sbox(.36,.05,.3,skin,0,-.92,.1));[-1,1].forEach(s=>{const w=sbox(.1,.07,.04,mat(0xff3ea5),s*.06,-.95,.43);w.rotation.z=s*.4;P(w)})}
   else if(k==='kneeboots'){const bk=new THREE.MeshStandardMaterial({color:0x15131c,roughness:.35,metalness:.15});P(sbox(.5,.95,.56,bk,0,-.58,.02));P(sbox(.52,.14,.78,bk,0,-.98,.1));P(cyl(.05,.05,.12,bk,0,-1.05,-.2));P(box(.02,.8,.02,mat(0xc9a24a),.252,-.55,-.1))}
@@ -961,22 +970,23 @@ function part(parent,o){o.userData.part=true;o.traverse(m=>{m.userData.part=true
 function dress(A,L){L=Object.assign({},DEF_LOOK,L||{});A.look=L;[A.torso,A.legL,A.legR,A.armL,A.armR,A.head,A.hip].forEach(clearGroup);A.skirt=null;
   const skin=mat(SKIN[L.skin]||SKIN[2]);const FT=FTOP[L.top],FB=FBOT[L.bottom];const tt=FT?null:topTex(L.top,L.topCol,L.skin);const tm=new THREE.MeshLambertMaterial({map:tt});tm.userData.own=true;
   const DRESS={dress:{rt:.58,rb:.86,h:.74},floraldress:{rt:.58,rb:.88,h:.78},slipdress:{rt:.56,rb:.72,h:.86,shine:1},bodycon:{rt:.56,rb:.55,h:.6},partydress:{rt:.58,rb:.92,h:.58,shine:1}}[L.top];
-  const wrap=['tank','croptee','offshoulder','butterfly','stripes','corset','tube','sweater'].includes(L.top)||!!DRESS;   /* skin bands show all the way around */
-  const tside=wrap?tm:mat(L.top==='denimjacket'?0x4a7cc4:PAL[L.topCol]),tcap=mat(L.top==='tank'?SKIN[L.skin]:L.top==='denimjacket'?0x4a7cc4:PAL[L.topCol]);
+  const wrap=['tank','croptee','offshoulder','butterfly','stripes','corset','tube','sweater','bikini','meshtop','halter'].includes(L.top)||!!DRESS;   /* skin bands show all the way around */
+  const tside=wrap?tm:mat(L.top==='denimjacket'?0x4a7cc4:PAL[L.topCol]),tcap=mat(['tank','bikini','meshtop','halter'].includes(L.top)?SKIN[L.skin]:L.top==='denimjacket'?0x4a7cc4:PAL[L.topCol]);
   const puff=L.top==='puffer';let tdepth=puff?.68:.58;if(FT)tdepth=fashTop(A,L,FT,skin);else{const torso=sbox(puff?1.16:1.06,puff?1.1:1.05,puff?.68:.58,[tside,tside,tcap,tcap,tm,tside]);torso.position.y=.5;part(A.torso,torso);
-  const bareArms=['tank','dress','corset','tube'].includes(L.top)||!!DRESS;
+  const bareArms=['tank','dress','corset','tube','bikini','meshtop','halter'].includes(L.top)||!!DRESS;
   const sleeve=bareArms?skin:mat(L.top==='jacket'?(L.topCol===1?0xd8262f:0xf4f4f8):L.top==='denimjacket'?0x4a7cc4:PAL[L.topCol]);
   [A.armL,A.armR].forEach(a=>{if(['tee','jersey','skull','croptee','heart','butterfly','stripes'].includes(L.top)){part(a,sbox(.4,.42,.46,sleeve,0,-.2,0));part(a,sbox(.36,.62,.4,skin,0,-.7,0))}
     else if(L.top==='offshoulder'){part(a,sbox(.36,.16,.4,skin,0,-.05,0));part(a,sbox(.46,.34,.5,sleeve,0,-.28,0));part(a,sbox(.38,.5,.42,sleeve,0,-.7,0));part(a,sbox(.34,.14,.38,skin,0,-.98,0))}
     else if(puff||L.top==='sweater'){part(a,sbox(puff?.48:.44,.9,puff?.52:.48,sleeve,0,-.42,0));part(a,sbox(.34,.16,.38,skin,0,-.97,0))}
     else{part(a,sbox(.4,.86,.46,sleeve,0,-.42,0));part(a,sbox(.34,.2,.38,skin,0,-.96,0))}})}
-  const SKIRT=FSKIRT[L.bottom]||{skirt:{rt:.6,rb:.78,h:.46,pleat:1},maxi:{rt:.6,rb:.88,h:1.02},plaid:{rt:.6,rb:.8,h:.46,pleat:1,tex:'plaid'},denimskirt:{rt:.58,rb:.66,h:.44,tex:'denim'},tennis:{rt:.6,rb:.82,h:.4,pleat:1,white:1}}[L.bottom];
+  const SKIRT=FSKIRT[L.bottom]||{skirt:{rt:.6,rb:.78,h:.46,pleat:1},maxi:{rt:.6,rb:.88,h:1.02},plaid:{rt:.6,rb:.8,h:.46,pleat:1,tex:'plaid'},denimskirt:{rt:.58,rb:.66,h:.44,tex:'denim'},tennis:{rt:.6,rb:.82,h:.4,pleat:1,white:1},miniskirt:{rt:.6,rb:.7,h:.3,tex:'sequin',shine:1}}[L.bottom];
   const bare=!!DRESS||!!SKIRT;
   const lt=FB?null:legTex(L.bottom,L.bottomCol);const lm=new THREE.MeshLambertMaterial({map:lt});lm.userData.own=true;const lside=mat(['jeans','ripped','flare'].includes(L.bottom)?0x4a7cc4:L.bottom==='black'?0x1c1a22:L.bottom==='leggings'?0x18161e:L.bottom==='sweats'?0x8d93a6:PAL[L.bottomCol]);
   const LM=[lside,lside,lside,lside,lm,lside];
   [A.legL,A.legR].forEach(l=>{if(bare)part(l,sbox(.42,1,.46,skin,0,-.5,0));
     else if(FB)fashLeg(l,L,FB,l===A.legL?-1:1);
     else if(L.bottom==='shorts'){part(l,sbox(.48,.5,.5,LM,0,-.25,0));part(l,sbox(.4,.5,.42,skin,0,-.72,0))}
+    else if(L.bottom==='hotpants'||L.bottom==='fishnets'){part(l,sbox(.48,.28,.5,LM,0,-.14,0));part(l,sbox(.41,.74,.43,L.bottom==='fishnets'?netMat(L.skin|0):skin,0,-.65,0));if(L.bottom==='fishnets')part(l,sbox(.43,.05,.45,mat(0x15131c),0,-.3,0))}
     else if(L.bottom==='leggings')part(l,sbox(.42,1,.46,LM,0,-.5,0));
     else if(L.bottom==='flare'){part(l,sbox(.46,.7,.5,LM,0,-.35,0));part(l,sbox(.56,.34,.6,LM,0,-.82,.02))}
     else if(L.bottom==='wideleg')part(l,sbox(.56,1,.6,LM,0,-.5,.02));
@@ -1382,7 +1392,7 @@ const BOTS=[{id:'bot1',name:'Nova',look:{skin:1,hair:'longwaves',hairCol:0,hat:'
 const BOTLINES=['Good vibes 😎','Who wants to play Stack? 🎮','Squad 💜','Let\'s gooo 🔥','This song is a whole mood','Turn up!!! 🔥','Yesss 💕','Anyone beat 20 on Stack yet?','Check out my kicks 👟','Wassup fam 👑','Dance break! 💃','Lowkey love this couch'];
 function updBots(){const friends=[...PEOPLE.values()].filter(p=>p.kind==='friend').length;const want=SAVE.set.regulars?Math.max(0,5-friends*2):0;
   BOTS.forEach((b,i)=>{const has=PEOPLE.has(b.id);if(i<want&&!has){const A=addPerson(b.id,b.name,b.look,'bot');const spots=[[-4,-2],[3,4],[-6,2],[4,-5],[-2,-5]];A.x=spots[i][0];A.z=spots[i][1];A.think=1+i*1.5}else if(i>=want&&has)removePerson(b.id)})}
-function botBrain(A,dt){A.think-=dt;if(A.drink&&Math.random()<dt*.15&&A.anim!=='walk'){A.sipT=1.1;A.drink.lv--;if(A.drink.lv<=0)setTimeout(()=>setDrink(A,null),1100)}if(A.think>0||A.path.length)return;const r=Math.random();A.think=4+Math.random()*7;
+function botBrain(A,dt){if(A.vipd){dancerBrain(A,dt);return}A.think-=dt;if(A.drink&&Math.random()<dt*.15&&A.anim!=='walk'){A.sipT=1.1;A.drink.lv--;if(A.drink.lv<=0)setTimeout(()=>setDrink(A,null),1100)}if(A.think>0||A.path.length)return;const r=Math.random();A.think=4+Math.random()*7;
   if(r<.3){const free=SEATS.filter(s=>s.area==='lounge'&&!s.who);if(free.length){const s=free[Math.floor(Math.random()*free.length)];walkTo(A,s.ax,s.az,()=>{sitOn(A,s)});A.think+=6}}
   else if(r<.55){emote(A,['dance','dance','cheer','wave','laugh'][Math.floor(Math.random()*5)],false)}
   else if(r<.72){say(A,BOTLINES[Math.floor(Math.random()*BOTLINES.length)]);logLine(A.name,A.say,A.col)}
@@ -2453,7 +2463,7 @@ function masterPowers(B){const on=GLOBAL.x2>Date.now(),evf=GLOBAL.ev||'auto',E=c
 /* ---------- panels and network messages added by this section ---------- */
 const XPANEL={atm:(T,B)=>atmPanel(T,B),dj:(T,B)=>djPanel(T,B),profile:profilePanel,explore:explorePanel,pole:(T,B)=>polePanel(T,B),vipbar:(T,B)=>vipBarPanel(T,B)};
 const XNET={djf:onDjfMsg,atm:onAtmMsg,dj:onDjMsg,rain:d=>{const P=PEOPLE.get(d.id);if(P&&P!==ME){P.rainT=.6;throwBills(P,Math.max(1,Math.min(40,d.n|0)));if(Array.isArray(d.to)&&d.to.includes(SAVE.id)&&d.tip>0&&ME&&String(ME.anim).startsWith('p_'))tipRecv(P,Math.max(1,Math.floor(Math.min(100000,d.tip)/Math.max(1,d.to.length))))}},light:d=>{const P=PEOPLE.get(d.id);if(P&&P!==ME){setSmoke(P,{k:(P.net&&P.net.smk&&P.net.smk.k)||'reg'});P.smk.lit=false;P.lightT=2.2}},puff:d=>{const P=PEOPLE.get(d.id);if(P&&P!==ME)puff(P,false)},fr:onFriendMsg,triv:onTriv,pet:d=>{if(d.id&&d.id!==SAVE.id)petTrick(d.id,false)},dob:d=>{const P=PEOPLE.get(d.id);if(P)logLine('','💃 '+P.name+' scored '+(d.s|0).toLocaleString()+' in the Dance-off!','',true)}};
-function featFrame(dt,t){featTail.t=t;stepDj();stepVip(Math.min(.1,dt));stepSmoke(dt);stepCards();stepRain();stepBills(Math.min(.05,dt),t);if(DNC.pending&&!DNC.on){if(Date.now()-DNC.pending>20000||!ME.path.length&&!onDanceFloor())DNC.pending=0;else if(onDanceFloor()&&Math.abs(ME.x-danceFloor().x)<danceFloor().hw-.8&&Math.abs(ME.z-danceFloor().z)<danceFloor().hd-.6){DNC.pending=0;ME.path=[];ME.then=null;ME.anim='idle';danceStart()}}stepPets(dt,t);evFrame(dt,t);fxFrame(dt);danceFrame(dt);trivFrame();
+function featFrame(dt,t){featTail.t=t;stepDj();stepVip(Math.min(.1,dt));stepSmoke(dt);stepCards();stepDancers();stepRain();stepBills(Math.min(.05,dt),t);if(DNC.pending&&!DNC.on){if(Date.now()-DNC.pending>20000||!ME.path.length&&!onDanceFloor())DNC.pending=0;else if(onDanceFloor()&&Math.abs(ME.x-danceFloor().x)<danceFloor().hw-.8&&Math.abs(ME.z-danceFloor().z)<danceFloor().hd-.6){DNC.pending=0;ME.path=[];ME.then=null;ME.anim='idle';danceStart()}}stepPets(dt,t);evFrame(dt,t);fxFrame(dt);danceFrame(dt);trivFrame();
   clubFrame(Math.min(.1,dt),t);const db=$('danceBtn'),show=!DNC.on&&!DECO.on&&!!ME&&ME.anim!=='walk'&&onDanceFloor();if(db.hidden===show)db.hidden=!show}
 
 /* ---------- wiring ---------- */
@@ -2535,7 +2545,7 @@ function rainStop(){if(!RAIN.on)return;const held=(performance.now()-RAIN.t0)/10
   if(RAIN.spent){const tn=(RAIN.tipTo||[]).map(id=>(PEOPLE.get(id)||{}).name).filter(Boolean);toast(RAIN.tipped&&tn.length?'💸 You tipped '+tn.join(' & ')+' $'+RAIN.tipped.toLocaleString()+'!':'💸 You made it rain $'+RAIN.spent.toLocaleString()+'!',2600);if(RAIN.spent>=500)fxBurst(0x6dff6a)}}
 function rainBill(n){n=Math.min(n,SAVE.coins-RAIN.owed);if(n<=0){if(RAIN.on){RAIN.on=false;$('rainBtn').classList.remove('sel');rainSettle();toast('💸 That\'s all your cash! You made it rain $'+RAIN.spent.toLocaleString())}return}
   RAIN.owed+=n;RAIN.spent+=n;RAIN.thrown+=n;RAIN.net+=n;ME.rainT=.45;throwBills(ME,n);for(let i=0;i<Math.min(n,4);i++)tone(1500+Math.random()*900,.03,.012,'square',i*.03)}
-function rainSettle(){if(RAIN.owed>0){const k=RAIN.owed;RAIN.owed=0;addCoins(-k)}if(RAIN.net>0){const to=RAIN.tipTo&&RAIN.tipTo.length?RAIN.tipTo:undefined;send({k:'rain',id:SAVE.id,n:Math.min(40,RAIN.net),to,tip:to?RAIN.net:0});if(to)RAIN.tipped+=RAIN.net;RAIN.net=0}}
+function rainSettle(){if(RAIN.owed>0){const k=RAIN.owed;RAIN.owed=0;addCoins(-k)}if(RAIN.net>0){const to=RAIN.tipTo&&RAIN.tipTo.length?RAIN.tipTo:undefined;send({k:'rain',id:SAVE.id,n:Math.min(40,RAIN.net),to,tip:to?RAIN.net:0});if(to){RAIN.tipped+=RAIN.net;dancerTipped(to)}RAIN.net=0}}
 function stepRain(){const now=performance.now(),dt=Math.min(.25,(now-(stepRain.t||now))/1000);stepRain.t=now;
   for(const A of PEOPLE.values())if(A.rainT>0)A.rainT-=dt;
   if(RAIN.on){const held=(now-RAIN.t0)/1000,rate=Math.min(30,5+held*held*3);RAIN.acc+=rate*dt;const n=Math.floor(RAIN.acc);if(n>0){RAIN.acc-=n;rainBill(n)}
@@ -2591,7 +2601,7 @@ const POLE_MOVES=[['p_spin','🌀','Pole spin','Swing around the pole',1.9,.82],
 function polePanel(T,B){T.textContent='🍸 Stage moves';$('panel').style.setProperty('--pc','#ff3ea5');
   B.innerHTML=`<p class="muted">Pick a move. You keep doing it until you walk away. Everyone in VIP sees it.</p><div class="drinks">${POLE_MOVES.map(([id,e,n,d])=>`<button class="big dark" data-pm="${id}" type="button"><span>${e}</span>${n}<span class="muted" style="font-size:12px">${d}</span></button>`).join('')}</div>`;
   B.querySelectorAll('[data-pm]').forEach(b=>b.onclick=()=>poleGo(b.dataset.pm))}
-function poleGo(m){closePanel();const o=ROOMOBJ.find(o=>o.it.v==='vipstage');const M=POLE_MOVES.find(q=>q[0]===m);if(!o||!M)return;const P=(o.g.userData.poles||[[0,0]]).map(([x,z])=>({x:o.g.position.x+x,z:o.g.position.z+z}));const taken=[...PEOPLE.values()].filter(A=>A!==ME&&A.area==='room'&&A.room===ME.room).map(A=>[A.x,A.z]);const c=P.map(p=>({p,d:Math.hypot(ME.x-p.x,ME.z-p.z)+(taken.some(([x,z])=>Math.hypot(x-p.x,z-p.z)<2.2)?50:0)})).sort((a,b)=>a.d-b.d)[0].p;
+function poleGo(m){closePanel();const o=ROOMOBJ.find(o=>o.it.v==='vipstage');const M=POLE_MOVES.find(q=>q[0]===m);if(!o||!M)return;const P=(o.g.userData.poles||[[0,0]]).map(([x,z])=>({x:o.g.position.x+x,z:o.g.position.z+z}));const taken=[...PEOPLE.values()].filter(A=>A!==ME&&!A.vipd&&A.area==='room'&&A.room===ME.room).map(A=>[A.x,A.z]);const c=P.map(p=>({p,d:Math.hypot(ME.x-p.x,ME.z-p.z)+(taken.some(([x,z])=>Math.hypot(x-p.x,z-p.z)<2.2)?50:0)})).sort((a,b)=>a.d-b.d)[0].p;
   const start=()=>{ME.poleC=c;ME.poleM=M;ME.poleA=Math.atan2(ME.x-c.x,ME.z-c.z);ME.path=[];ME.then=null;ME.emT=0;ME.anim=m;ME.at=0;sendPos(true);sfx('emote')};
   if(Math.hypot(ME.x-c.x,ME.z-c.z)<1.4){start();return}walkTo(ME,c.x-1.1,c.z+(c.z?(c.z>0?-.6:.6):0),start);sendPos(true)}
 function vipBarPanel(T,B){T.textContent='🍸 VIP bar';$('panel').style.setProperty('--pc','#ffd23f');B.innerHTML=`<p class="muted">Drinks are on the house in VIP.</p><div class="drinks">${Object.entries(DRINKS).map(([k2,d])=>`<button class="big dark" data-dr="${k2}" type="button"><span>${d.e}</span>${d.n}</button>`).join('')}</div>`;B.querySelectorAll('[data-dr]').forEach(b=>b.onclick=()=>takeDrink(b.dataset.dr))}
@@ -2780,7 +2790,7 @@ function djPoll(now){if(DJ.cur&&DJ.cur.fid)return;if(!DJ.ytp||!DJ.ytReady||!DJ.c
   if(DJ.on&&DJ.started&&!DJ.endFired&&(st===0||(d>75&&t>=d-1.2&&t>60))){DJ.endFired=true;djNext()}}catch(_){}}
 
 /* tips: making it rain near someone on a VIP pole sends them the money */
-function tipTargets(){if(!inVip())return[];return[...PEOPLE.values()].filter(A=>A!==ME&&A.area==='room'&&A.room===ME.room&&String(A.anim).startsWith('p_')&&Math.hypot(A.x-ME.x,A.z-ME.z)<9).sort((a,b)=>Math.hypot(a.x-ME.x,a.z-ME.z)-Math.hypot(b.x-ME.x,b.z-ME.z)).slice(0,3).map(A=>A.id)}
+function tipTargets(){if(!inVip())return[];return[...PEOPLE.values()].filter(A=>A!==ME&&A.area==='room'&&A.room===ME.room&&String(A.anim).startsWith('p_')&&Math.hypot(A.x-ME.x,A.z-ME.z)<9&&(!A.vipd||!realPoleNear())).sort((a,b)=>Math.hypot(a.x-ME.x,a.z-ME.z)-Math.hypot(b.x-ME.x,b.z-ME.z)).slice(0,3).map(A=>A.id)}
 const TIPS={n:0,from:'',t:0};
 function tipRecv(P,n){addCoins(n);TIPS.n+=n;TIPS.from=P.name;SAVE.stats.tips=(SAVE.stats.tips|0)+n;const now=Date.now();if(now-TIPS.t>1300){TIPS.t=now;toast('💸 '+TIPS.from+' is making it rain on you! +$'+TIPS.n.toLocaleString(),2400);TIPS.n=0;sfx('coin')}}
 
@@ -2947,6 +2957,47 @@ function cardShop(){const on=cardOn();return`<div class="shead">💳 Credit card
 function cardAtmLine(){const k=cardOn();if(!k)return SAVE.cards.length?'<p class="muted" style="color:#c8d4ff">💳 Your card is off. Turn it on in Shop → Hangout.</p>':'';const C=CARDS[k];return`<p class="muted" style="color:#c8d4ff">💳 ${C.n} on · ${Math.round(C.cb*100)}% cash back${SAVE.cbTot?' · earned $'+(SAVE.cbTot|0).toLocaleString():''}. When your wallet's short, purchases come out of the bank.</p>`}
 setTimeout(cardUI,600);
 
+/* ---------- VIP dancers: five club dancers who work the poles, strut the runway, walk the floor and take breaks ---------- */
+const DANCERS=[
+  {id:'vd1',name:'Diamond',look:{skin:0,hair:'sleek',hairCol:4,hat:'none',hatCol:0,face:'glam',top:'halter',topCol:1,bottom:'miniskirt',bottomCol:1,shoes:'platforms',acc:['hoops']}},
+  {id:'vd2',name:'Cherry',look:{skin:2,hair:'longwaves',hairCol:8,hat:'none',hatCol:0,face:'lashes',top:'bikini',topCol:2,bottom:'hotpants',bottomCol:2,shoes:'thighboots',acc:['hoops']}},
+  {id:'vd3',name:'Roxy',look:{skin:4,hair:'buns',hairCol:5,hat:'none',hatCol:0,face:'wink',top:'meshtop',topCol:4,bottom:'fishnets',bottomCol:0,shoes:'platforms',acc:[]}},
+  {id:'vd4',name:'Sapphire',look:{skin:3,hair:'braids',hairCol:0,hat:'none',hatCol:0,face:'glam',top:'bikini',topCol:3,bottom:'miniskirt',bottomCol:3,shoes:'thighboots',acc:['hoops']}},
+  {id:'vd5',name:'Velvet',look:{skin:5,hair:'bob',hairCol:7,hat:'none',hatCol:0,face:'lashes',top:'halter',topCol:5,bottom:'fishnets',bottomCol:5,shoes:'platforms',acc:[]}}];
+const DLINES=['Welcome to VIP 💋','Who\'s making it rain tonight? 💸','This song is my vibe 🎶','Don\'t be shy, come say hi ✨','The DJ is on fire tonight 🔥','Tip your dancers, babe 😘','Love the energy in here 💜','Best seat in the house 👑'];
+const DTHANKS=['Thank you, babe 💋','Ooh, make it rain! 💸','You\'re the best 😘','Big spender in the house 👑','Appreciate you ✨'];
+const DNC_ST={room:null,welcomed:false};
+const netMats={};
+function netMat(si){return netMats[si]||(netMats[si]=new THREE.MeshLambertMaterial({map:lin(ctex(64,128,x=>{x.fillStyle='#'+SKIN[si].toString(16).padStart(6,'0');x.fillRect(0,0,64,128);x.strokeStyle='rgba(12,8,14,.85)';x.lineWidth=1.6;
+  for(let i=-128;i<128;i+=9){x.beginPath();x.moveTo(i,0);x.lineTo(i+128,128);x.stroke();x.beginPath();x.moveTo(i+128,0);x.lineTo(i,128);x.stroke()}x.fillStyle='rgba(12,8,14,.9)';x.fillRect(0,0,64,6)}))}))}
+function vipPoles(){return[[122.2,0],[138,-5],[138,5]].map(([x,z])=>({x,z}))}
+function isDancer(A){return !!(A&&A.vipd)}
+function realPoleNear(){return[...PEOPLE.values()].some(B=>B!==ME&&!B.vipd&&B.area==='room'&&B.room===ME.room&&String(B.anim).startsWith('p_')&&Math.hypot(B.x-ME.x,B.z-ME.z)<9)}
+function poleFree(c,me){return ![...PEOPLE.values()].some(B=>B!==me&&B.area==='room'&&B.room===ME.room&&(Math.hypot(B.x-c.x,B.z-c.z)<2.4||B.poleC===c||(B.dPole&&B.dPole.x===c.x&&B.dPole.z===c.z)))}
+function floorSpot(A){const R=stageRects();for(let i=0;i<20;i++){const x=ROOM.x0+3+Math.random()*(ROOM.x1-ROOM.x0-26),z=ROOM.z0+3+Math.random()*(ROOM.z1-ROOM.z0-6);if(onStage(x,z,R))continue;if(findPath('room',A.x,A.z,x,z).length)return[x,z]}return null}
+function dancerLeavePole(A){A.poleC=null;A.dPole=null;A.anim='idle';A.at=0;A.think=1+Math.random()*2;const s=floorSpot(A);if(s)walkTo(A,s[0],s[1])}
+function dancerOnPole(A,c){const M=POLE_MOVES[Math.floor(Math.random()*POLE_MOVES.length)];A.dPole=c;A.poleC=c;A.poleM=M;A.poleA=Math.atan2(A.x-c.x,A.z-c.z);A.path=[];A.emT=0;A.anim=M[0];A.at=0;A.think=9+Math.random()*7;A.poleN=0}
+function dancerPole(A){const free=vipPoles().filter(c=>poleFree(c,A));const onPole=[...PEOPLE.values()].filter(B=>B.vipd&&B.poleC).length;if(!free.length||onPole>=2)return false;
+  const c=free[Math.floor(Math.random()*free.length)];A.dPole=c;const go=()=>{if(!A.vipd||!poleFree(c,A)){A.dPole=null;return}dancerOnPole(A,c)};
+  walkTo(A,c.x-1.1,c.z+(c.z?(c.z>0?-.6:.6):0),go);return true}
+function dancerBrain(A,dt){A.think-=dt;
+  if(A.poleC){const c=A.poleC,M=A.poleM;A.poleA+=dt*M[4];A.x=c.x+Math.sin(A.poleA)*M[5];A.z=c.z+Math.cos(A.poleA)*M[5];A.yaw=M[0]==='p_twerk'?A.poleA+Math.PI:M[0]==='p_roll'?A.poleA:A.poleA+Math.PI/2;
+    const intr=[...PEOPLE.values()].some(B=>!B.vipd&&B.area==='room'&&B.room===ME.room&&(Math.hypot(B.x-c.x,B.z-c.z)<2.4||B.poleC===c));
+    if(intr){dancerLeavePole(A);return}
+    if(A.think<=0){A.poleN++;if(A.poleN>=2+Math.floor(Math.random()*2)){dancerLeavePole(A);return}const M2=POLE_MOVES[Math.floor(Math.random()*POLE_MOVES.length)];A.poleM=M2;A.anim=M2[0];A.at=0;A.think=9+Math.random()*7}return}
+  if(A.think>0||A.path.length)return;A.think=5+Math.random()*6;const r=Math.random();
+  if(r<.5&&dancerPole(A))return;
+  if(r<.52){const z=(Math.random()-.5)*2.4;walkTo(A,139,z,()=>walkTo(A,125.2,z*.4,()=>{A.yaw=-Math.PI/2;emote(A,'dance',false);A.think=8}));A.think=14;return}
+  if(r<.64&&ME&&!ME.seat&&Math.hypot(ME.x-A.x,ME.z-A.z)<30&&!String(ME.anim).startsWith('p_')){const a=Math.random()*6.28;walkTo(A,ME.x+Math.sin(a)*1.7,ME.z+Math.cos(a)*1.7,()=>{A.yaw=Math.atan2(ME.x-A.x,ME.z-A.z);emote(A,Math.random()<.5?'wave':'dance',false);const t=Math.random()<.5?'Hey '+String(SAVE.name||'babe').slice(0,14)+', enjoying VIP? ✨':DLINES[Math.floor(Math.random()*DLINES.length)];say(A,t);logLine('💃 '+A.name,t,A.col)});A.think=9;return}
+  if(r<.78){const free=SEATS.filter(s=>s.area==='room'&&!s.who&&!onStage(s.x,s.z,stageRects()));if(free.length){const s=free[Math.floor(Math.random()*free.length)];walkTo(A,s.ax,s.az,()=>{sitOn(A,s)});A.think=14+Math.random()*8;return}}
+  if(r<.88){emote(A,'dance',false);return}
+  const s=floorSpot(A);if(s)walkTo(A,s[0],s[1])}
+function dancerTipped(ids){const D=(ids||[]).map(id=>PEOPLE.get(id)).filter(isDancer);D.forEach((A,i)=>setTimeout(()=>{if(!A.vipd||A.sayT>2)return;const t=DTHANKS[Math.floor(Math.random()*DTHANKS.length)];say(A,t);logLine('💃 '+A.name,t,A.col)},400+i*700))}
+function stepDancers(){const want=inVip()&&SAVE.set.regulars!==false?ME.room:null;
+  if(DNC_ST.room!==want){for(const d of DANCERS)if(PEOPLE.has(d.id))removePerson(d.id);DNC_ST.room=want;DNC_ST.welcomed=false;
+    if(want){const spots=[[110,-6],[106,4],[114,8],[103,-10],[116,-2]];DANCERS.forEach((d,i)=>{const A=addPerson(d.id,d.name,d.look,'bot');A.vipd=true;A.area='room';A.room=want;A.x=spots[i][0];A.z=spots[i][1];A.yaw=Math.random()*6;A.think=.5+i*1.3;A.tag.innerHTML=esc(d.name)+'<i>DANCER</i>'});[['vd2',0],['vd5',2]].forEach(([id,k])=>{const A=PEOPLE.get(id),c=vipPoles()[k];A.x=c.x-1.1;A.z=c.z;dancerOnPole(A,c)});
+      setTimeout(()=>{const A=PEOPLE.get('vd'+(1+Math.floor(Math.random()*5)));if(A&&A.vipd&&!DNC_ST.welcomed){DNC_ST.welcomed=true;const t='Welcome to VIP, '+String(SAVE.name||'babe').slice(0,14)+' 💋';say(A,t);logLine('💃 '+A.name,t,A.col)}},3500)}}}
+
 function enter(){$('hello').hidden=true;setTimeout(()=>{checkBadges();pushOnline(true);lvUI();atmInterest()},5000);setTimeout(smokeUI,800);setTimeout(()=>{publishRoom();publishLounge()},3000);document.body.classList.remove('inmenu');if(ME)return;ME=addPerson(SAVE.id,SAVE.name,SAVE.look,'me');{const sp=[[-1,4],[2.5,3.8],[-4,3.2],[4,1.2],[-3,-2],[2,-3]];const k=sp[Math.floor(Math.random()*sp.length)];ME.x=k[0]+(Math.random()-.5);ME.z=k[1]+(Math.random()-.5)}ME.yaw=Math.PI;CAM.yaw=.25;
   $('coinN').textContent=SAVE.coins.toLocaleString();refreshDot();updBots();
   logLine('','Welcome to the lounge, '+SAVE.name+'! Tap the floor to walk, tap a couch to sit, tap an arcade to play.','',true);
@@ -2982,13 +3033,13 @@ hello();setTimeout(()=>{try{djPreload()}catch(_){}},800);   /* the main menu sho
 requestAnimationFrame(loop);
 
 /* auto-update: the published copy is stamped with a build id; version.json on the site names the newest one */
-const BUILD='20261228043532';
+const BUILD='20261228051623';
 (function(){if(BUILD.startsWith('__')||location.protocol==='file:')return;let newest=null;
   const check=()=>fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v&&j.v!==BUILD){newest=j.v;$('upd').hidden=false}}).catch(()=>{});
   $('upd').onclick=()=>{const q=new URLSearchParams(location.search);q.set('v',newest||Date.now());location.replace(location.pathname+'?'+q.toString())};
   setTimeout(check,8000);setInterval(check,60000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check()})})();
 setTimeout(cloudInit,300);setInterval(()=>{publishRoom();publishLounge()},30000);setInterval(()=>{if(!DECO.on&&!MASTER.view)refreshLounge()},1500);$('mView').onclick=masterExit;   /* follow crew changes and the admin's design */
-window.__VL={CARDS,cardTap,spendable,pay,myCard,cardOn,stepCards,DJF,FP,djQueueFile,libAdd,libLoad,fpTime,ATM,atmDo,atmInterest,DJ,djAdd,djNext,djEnd,djTap,djBooth,tipTargets,TIPS,ytId,goVip,vipOK,inVip,poleGo,POLE_MOVES,cleanChat,VIPLAYOUT,get ADM_STATE(){return ADM_STATE},RAIN,BILLS,rainStart,rainStop,throwBills,lightUp,puff,putOut,buyCigs,setSmoke,SMK,nowS,danceGo,danceClose,IT,ITEMS,renderPanel,walkTo,XFURN,trivSend,GLOBAL,DROP,dropToday,priceOf,level,addXP,checkBadges,BADGES,PETOBJ,PETS,makePet,petTrick,curEvent,evDecor,EVENTS,HOP,hopView,hopLoad,publishHop,FR_IN,FR_SENT,friendReq,openProfile,TRIV,trivStart,DNC,danceStart,danceHit,danceEnd,onDanceFloor,masterSend,loadGlobal,checkInbox,applyInbox,pushOnline,friendsLoad,FRS,get exTab(){return exTab},set exTab(v){exTab=v},get shopTab(){return shopTab},set shopTab(v){shopTab=v},get invTab(){return invTab},set invTab(v){invTab=v},MASTER,isMaster,masterView,masterExit,publishLounge,publishRoom,sendPos,PEOPLE,LOBJ,loungeDecoStart,layoutLounge,myLounge,LOUNGE_DEFAULT,get LAYOUT(){return LAYOUT},SEATS,updBots,save,CLOUD,cloudPush,findPath,navFor,FITS,buyFit,FTOP,FBOT,ADMIN,adm,isAdmin,surfaceAt,arcadeTap,JOY,setDrink,sip,passTo,takeDrink,FRIDGE,GAMES,TVPLACES,tvPlace,ROOM,ROOMSIZES,askBuy,PRESETS,BOTS,tvPos,tvSync,inviteTo,sendOut,ROOMS,addPerson,sitOn,layoutRoom,mk:makeAvatar,TVS,tvSet,ytId,get YTP(){return YTP},get ME(){return ME},PEOPLE,SAVE,SEATS,OBST,NET,openPanel,closePanel,openArcade,arcadeTap,get AG(){return AG},goRoom,goLounge,decoStart,ROOMOBJ,tap,CAM,emote,buy,addCoins,camera,renderer};
+window.__VL={DANCERS,dancerBrain,vipPoles,dancerPole,poleFree,cardTap,spendable,pay,myCard,cardOn,stepCards,DJF,FP,djQueueFile,libAdd,libLoad,fpTime,ATM,atmDo,atmInterest,DJ,djAdd,djNext,djEnd,djTap,djBooth,tipTargets,TIPS,ytId,goVip,vipOK,inVip,poleGo,POLE_MOVES,cleanChat,VIPLAYOUT,get ADM_STATE(){return ADM_STATE},RAIN,BILLS,rainStart,rainStop,throwBills,lightUp,puff,putOut,buyCigs,setSmoke,SMK,nowS,danceGo,danceClose,IT,ITEMS,renderPanel,walkTo,XFURN,trivSend,GLOBAL,DROP,dropToday,priceOf,level,addXP,checkBadges,BADGES,PETOBJ,PETS,makePet,petTrick,curEvent,evDecor,EVENTS,HOP,hopView,hopLoad,publishHop,FR_IN,FR_SENT,friendReq,openProfile,TRIV,trivStart,DNC,danceStart,danceHit,danceEnd,onDanceFloor,masterSend,loadGlobal,checkInbox,applyInbox,pushOnline,friendsLoad,FRS,get exTab(){return exTab},set exTab(v){exTab=v},get shopTab(){return shopTab},set shopTab(v){shopTab=v},get invTab(){return invTab},set invTab(v){invTab=v},MASTER,isMaster,masterView,masterExit,publishLounge,publishRoom,sendPos,PEOPLE,LOBJ,loungeDecoStart,layoutLounge,myLounge,LOUNGE_DEFAULT,get LAYOUT(){return LAYOUT},SEATS,updBots,save,CLOUD,cloudPush,findPath,navFor,FITS,buyFit,FTOP,FBOT,ADMIN,adm,isAdmin,surfaceAt,arcadeTap,JOY,setDrink,sip,passTo,takeDrink,FRIDGE,GAMES,TVPLACES,tvPlace,ROOM,ROOMSIZES,askBuy,PRESETS,BOTS,tvPos,tvSync,inviteTo,sendOut,ROOMS,addPerson,sitOn,layoutRoom,mk:makeAvatar,TVS,tvSet,ytId,get YTP(){return YTP},get ME(){return ME},PEOPLE,SAVE,SEATS,OBST,NET,openPanel,closePanel,openArcade,arcadeTap,get AG(){return AG},goRoom,goLounge,decoStart,ROOMOBJ,tap,CAM,emote,buy,addCoins,camera,renderer};
 }
 </script>
 </body>
