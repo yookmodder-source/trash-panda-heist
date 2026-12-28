@@ -43,7 +43,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 #tl{left:calc(10px + env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top));display:flex;gap:8px}
 #logo{width:52px;height:52px;border-radius:16px;background:#0e0a1e;border:2px solid var(--pink);box-shadow:0 0 14px rgba(255,62,165,.6),inset 0 0 10px rgba(255,62,165,.4);font:26px/1 'Lilita One',sans-serif;color:#fff;text-shadow:0 0 8px var(--pink)}
 #coins{right:calc(10px + env(safe-area-inset-right));top:calc(10px + env(safe-area-inset-top));display:flex;align-items:center;gap:8px;padding:8px 14px 8px 10px;font:22px/1 'Lilita One',sans-serif}
-.coin{width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6b8,#ffd23f 45%,#c98a00);box-shadow:inset 0 -2px 0 rgba(0,0,0,.25),0 0 8px rgba(255,210,63,.6);flex:none}
+.coin{width:36px;height:21px;border-radius:4px;background:linear-gradient(135deg,#8be38a,#3fa84a);box-shadow:inset 0 0 0 2px #1c6e2a,0 0 10px rgba(109,255,106,.5);flex:none;position:relative}.coin::after{content:'$';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:16px/1 'Lilita One',sans-serif;color:#124d1c}
 #side{right:calc(8px + env(safe-area-inset-right));top:50%;transform:translateY(-42%);display:flex;flex-direction:column;gap:6px;padding:8px 6px}
 .sbtn{border:0;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:64px;min-height:56px;padding:4px 2px;border-radius:12px;font:14px/1 'Lilita One',sans-serif;color:#fff;text-shadow:0 2px 0 #000;position:relative}
 .sbtn:active{transform:scale(.93)}
@@ -116,7 +116,7 @@ body.inroom #toast{top:calc(124px + env(safe-area-inset-top))}
 .card img{width:78px;height:78px;border-radius:12px;background:radial-gradient(circle at 50% 40%,#3b2470,#170e30)}
 .card .nm{font:14px/1.05 'Lilita One',sans-serif;text-align:center}
 .card .pr{display:flex;align-items:center;gap:4px;font:14px/1 'Lilita One',sans-serif;color:var(--gold)}
-.card .pr .coin{width:15px;height:15px}
+.card .pr .coin{width:15px;height:15px}.card .pr{color:#6dff6a!important}#rainBtn.sel{filter:brightness(1.25);transform:scale(1.06)}
 .card.on{border:2px solid var(--lime);box-shadow:0 0 12px rgba(109,255,106,.35)}
 .card.lock{opacity:.55}
 .card .own{font:12px/1 'Lilita One',sans-serif;color:var(--lime)}
@@ -222,7 +222,7 @@ button,a,.card{touch-action:manipulation}
 html,body{-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
 @media (max-width:600px),(orientation:landscape) and (max-height:500px){
   #emoTog{display:flex;align-items:center;justify-content:center;font-size:24px;min-width:52px;padding:0}
-  #emotes:not(.open) [data-emo]{display:none}
+  #emotes:not(.open) [data-emo],#emotes:not(.open) [data-rain]{display:none}
   #emotes.open #emoTog{background:linear-gradient(180deg,#ff6fb8,#d81e7a);box-shadow:0 3px 0 #6b0b3a}
 }
 @media (max-width:600px) and (orientation:portrait){
@@ -288,6 +288,7 @@ html,body{-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
   <button class="ebtn alt" data-emo="dance" type="button">Dance</button>
   <button class="ebtn" data-emo="cheer" type="button">Hype</button>
   <button class="ebtn alt" data-emo="laugh" type="button">LOL</button>
+  <button class="ebtn" id="rainBtn" data-rain type="button" aria-label="Make it rain: tap or hold" style="background:linear-gradient(180deg,#6dff6a,#2fa83c);box-shadow:0 3px 0 #125e1c;color:#0b2a0a;touch-action:none;-webkit-user-select:none;user-select:none">💸 Rain</button>
   <button class="ebtn" id="sipBtn" type="button" hidden style="background:linear-gradient(180deg,#ffd23f,#e0a800);box-shadow:0 3px 0 #7a5a00;color:#2a1a00">Sip</button>
   <button class="ebtn" id="passBtn" type="button" hidden style="background:linear-gradient(180deg,#6dff6a,#2fbf2c);box-shadow:0 3px 0 #156b13;color:#0b2a0a">Pass</button>
   <button class="ebtn" id="danceBtn" type="button" hidden style="background:linear-gradient(180deg,#ff6fb8,#d81e7a);box-shadow:0 3px 0 #6b0b3a">💃 Dance-off</button>
@@ -334,7 +335,7 @@ html,body{-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
   <h1 class="mlogo">VIBE<br>LOUNGE</h1>
   <div class="glass mcard">
   <div id="mMe" hidden><img id="mMeImg" alt=""><div><div class="lil" id="mHi" style="font-size:22px"></div><div class="muted" id="mStats"></div></div></div>
-  <div id="mNew"><p>Hang out with your crew, play the arcade, earn coins and deck out your room.</p>
+  <div id="mNew"><p>Hang out with your crew, play the arcade, stack up cash and deck out your room.</p>
   <div class="lbl">Your name</div><label for="hName" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Your name</label><input class="tin" id="hName" maxlength="14" placeholder="Name">
   <div class="lbl">Pick a starter look (change it anytime)</div><div class="presets" id="presets"></div></div>
   <p class="muted" id="hCrew" style="margin:6px 0 0;text-align:center"></p>
@@ -342,7 +343,7 @@ html,body{-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
   <div class="mrow"><button class="big dark" id="mCrew" type="button">👥 Crew</button><button class="big dark" id="hSign" type="button" hidden>☁️ Sign in with Google</button><div id="mAcct" hidden></div></div>
   <div id="mCrewBox" hidden></div>
   </div>
-  <div class="mfoot"><button class="ibtn" id="mSnd" type="button" aria-label="Sound effects"></button><button class="ibtn" id="mMus" type="button" aria-label="Music"></button><div class="mnews" id="mNews">✨ NEW: pets · levels + badges · Dance-off · Crew Trivia · Lounge Hop · daily drops · New Year's event 🎆</div></div>
+  <div class="mfoot"><button class="ibtn" id="mSnd" type="button" aria-label="Sound effects"></button><button class="ibtn" id="mMus" type="button" aria-label="Music"></button><div class="mnews" id="mNews">✨ NEW: 💸 Make it rain · pets · levels + badges · Dance-off · Crew Trivia · Lounge Hop · New Year's event 🎆</div></div>
 </div></div>
 
 <script>
@@ -369,7 +370,7 @@ async function cloudInit(){if(location.protocol==='file:'&&!window.__FAKEFB){CLO
       cloudUI()})}
   catch(e){CLOUD.state='off';console.warn('cloud unavailable',e);cloudUI()}}
 const cloudRef=()=>CLOUD.db.collection('saves').doc(CLOUD.user.uid);
-const sumOf=o=>(o.coins|0)+' coins, '+((o.owned||[]).length)+' items, '+((o.room||[]).length)+' things in the room';
+const sumOf=o=>'$'+(o.coins|0)+', '+((o.owned||[]).length)+' items, '+((o.room||[]).length)+' things in the room';
 function adoptCloud(o,ct){const set=SAVE.set;Object.keys(SAVE).forEach(k=>delete SAVE[k]);Object.assign(SAVE,o,{set,cloudT:ct,cloudUid:CLOUD.user.uid,saveT:ct});lsSet(SKEY,SAVE);toast('Loaded your cloud save. Restarting…');setTimeout(()=>location.reload(),900)}
 const realOf=o=>JSON.stringify(o,(k,v)=>['play','saveT','cloudT','cloudUid','set','adminOf','stats','hopSeen','inboxSeen','seenMsg','pubHop','pubRoom','pubLounge','hopLikes','liked'].includes(k)?undefined:k==='xp'?Math.floor((v|0)/100):v);   /* what counts as a real change (XP every 100) */   /* what counts as a real change */
 function markSynced(t){CLOUD.lastReal=realOf(SAVE);SAVE.cloudT=t;SAVE.cloudUid=CLOUD.user.uid;lsSet(SKEY,SAVE);CLOUD.lastSync=Date.now();if(CLOUD.state==='err')CLOUD.state='in';cloudUI()}
@@ -407,7 +408,7 @@ function publishRoom(){try{if(!CLOUD.db||!CLOUD.anyUid||!SAVE.name)return;const 
 function cloudBox(){const ago=CLOUD.lastSync?Math.max(0,Math.round((Date.now()-CLOUD.lastSync)/60000)):null;
   if(CLOUD.state==='in'||CLOUD.state==='err')return `<div class="row2"><div><div class="lil" style="font-size:17px">☁️ ${esc(CLOUD.user.displayName||CLOUD.user.email||'Signed in')}</div><div class="muted">${CLOUD.state==='err'?'Couldn\'t reach the cloud. Saved on this phone, will retry':ago===null?'Connecting…':'Saved to the cloud '+(ago<1?'just now':ago+' min ago')}</div></div><button class="tog" id="sOut" type="button">Sign out</button></div>${isMaster()?'<button class="big" id="sMaster" type="button" style="background:linear-gradient(180deg,#2fd3ff,#1f6bff);box-shadow:0 4px 0 #0b3a8a">🛰️ Master console</button>':''}`;
   if(CLOUD.state==='off')return `<p class="muted">Cloud saving is offline right now.</p>`;
-  return `<button class="big" id="sIn" type="button" style="background:#fff;color:#1a1a1a;box-shadow:0 4px 0 #9a9aa8">Sign in with Google</button><p class="muted">Keeps your look, coins, clothes and room safe in the cloud, even if you lose your phone or clear your browser.</p>`}
+  return `<button class="big" id="sIn" type="button" style="background:#fff;color:#1a1a1a;box-shadow:0 4px 0 #9a9aa8">Sign in with Google</button><p class="muted">Keeps your look, money, clothes and room safe in the cloud, even if you lose your phone or clear your browser.</p>`}
 
 const rid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
 const DEF_LOOK={skin:2,hair:'dreads',hairCol:0,hat:'none',hatCol:3,face:'grin',top:'tee',topCol:0,bottom:'black',bottomCol:0,shoes:'white',acc:['chain']};
@@ -1077,7 +1078,7 @@ const a=A.anim,s=A.at;const L=A.legL,R=A.legR,AL=A.armL,AR=A.armR;
   else{const b=Math.sin(t*1.8+A.x);alx=b*.04;arx=-b*.04;ty=b*.01;alz=.05;arz=-.05}
   if(A.seat&&a!=='sit'){lx=rx=-1.45;hipY=sitH(A)}
   if(A.drink&&!['wave','cheer','dance1','dance2','dance3'].includes(a)){if(A.sipT>0){arx=-2.35;arz=-.25;hx=-.28}else{arx=a==='lie'?-2.0:-1.05;arz=-.12}}   /* hold the drink in front, bring it up to sip */
-  if(A.smk&&!['wave','cheer','dance1','dance2','dance3'].includes(a)){if(A.puffT>.15||A.lightT>0){alx=-2.0;alz=.8;hx=0}else{alx=a==='lie'?-1.9:-.7;alz=.2}}if(A.lightT>0&&!A.drink&&!['wave','cheer','dance1','dance2','dance3'].includes(a)){arx=-1.8;arz=-.62}   /* cigarette: hand to your mouth for a puff, lighter in the other hand */
+  if(A.smk&&!['wave','cheer','dance1','dance2','dance3'].includes(a)){if(A.puffT>.15||A.lightT>0){alx=-2.0;alz=.8;hx=0}else{alx=a==='lie'?-1.9:-.7;alz=.2}}if(A.lightT>0&&!A.drink&&!['wave','cheer','dance1','dance2','dance3'].includes(a)){arx=-1.8;arz=-.62}if(A.rainT>0&&!['dance1','dance2','dance3'].includes(a)){const w=Math.sin(s*24);arx=-2.55+w*.5;arz=-.35+w*.18;hx=-.1}   /* making it rain: flick bills off the stack */   /* cigarette: hand to your mouth for a puff, lighter in the other hand */
   const k=Math.min(1,dt*14),lerp=(o,p,v)=>{o[p]+=(v-o[p])*k};
   lerp(A.hip.position,'y',hipY);lerp(A.hip.rotation,'x',lieRot);if(A.skirt){const want=Math.min(0,(L.rotation.x+R.rotation.x)/2)*.9;A.skirt.rotation.x+=(want-A.skirt.rotation.x)*k}lerp(L.rotation,'x',lx);lerp(R.rotation,'x',rx);lerp(AL.rotation,'x',alx);lerp(AR.rotation,'x',arx);lerp(AL.rotation,'z',alz);lerp(AR.rotation,'z',arz);
   if(A.talkT>0)hx+=Math.sin(s*14)*.06+Math.sin(s*5)*.04;
@@ -1658,7 +1659,7 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+
 const yesterday=()=>{const d=new Date(Date.now()-864e5);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 function dailyReady(){return SAVE.daily.last!==today()}
 function dailyIndex(){return(SAVE.daily.last===yesterday()?SAVE.daily.streak:0)%7}
-function addCoins(n,why){if(n>0&&why&&x2on()&&!/gift/i.test(why)){n*=2;why+=' (2× coins!)'}SAVE.coins=Math.max(0,SAVE.coins+n);if(n<0)featCoins(n);save();$('coinN').textContent=SAVE.coins.toLocaleString();if(n>0){sfx('coin');if(why)toast('+'+n+' coins · '+why)}}
+function addCoins(n,why){if(n>0&&why&&x2on()&&!/gift/i.test(why)){n*=2;why+=' (2× cash!)'}SAVE.coins=Math.max(0,SAVE.coins+n);if(n<0)featCoins(n);save();$('coinN').textContent=SAVE.coins.toLocaleString();if(n>0){sfx('coin');if(why)toast('+$'+n.toLocaleString()+' · '+why)}}
 function refreshDot(){$('rewDot').hidden=!dailyReady()}
 setInterval(()=>{if(document.visibilityState!=='visible'||!ME)return;SAVE.play=(SAVE.play||0)+10;if(SAVE.play%180===0)addCoins(15,'playtime bonus');save();refreshDot()},10000);
 
@@ -1708,7 +1709,7 @@ FITS.push({n:'Pink Lightning',l:{hat:'starcap',hatCol:4,top:'pinkbolt',bottom:'b
 const fitIds=f=>['hat','top','bottom','shoes'].map(k=>k+':'+f.l[k]).concat(f.l.acc.map(a=>'acc:'+a));
 const fitPrice=f=>{const left=fitIds(f).filter(id=>IT[id]&&!owns(id));return Math.round(left.reduce((t,id)=>t+IT[id].price,0)*.8/10)*10};
 function wearFit(f){const L=Object.assign({},SAVE.look,f.l);L.acc=[...new Set([...(SAVE.look.acc||[]).filter(a=>!['chain','gold','crownchain','goldcrownchain'].includes(a)),...f.l.acc])];SAVE.look=L;relook()}
-function buyFit(i,sure){const f=FITS[i],p=fitPrice(f);if(!p){wearFit(f);toast('Wearing the '+f.n+' fit');renderPanel();return}if(SAVE.coins<p){sfx('err');toast('You need '+(p-SAVE.coins)+' more coins. Try the arcade!');return}
+function buyFit(i,sure){const f=FITS[i],p=fitPrice(f);if(!p){wearFit(f);toast('Wearing the '+f.n+' fit');renderPanel();return}if(SAVE.coins<p){sfx('err');toast('You need $'+(p-SAVE.coins)+' more. Try the arcade!');return}
   if(!sure){askBuy('Buy the '+f.n+' fit?',p,thumbLook(Object.assign({},SAVE.look,f.l)),()=>buyFit(i,true));$('cfS').textContent='Hat, top, pants, kicks and chain. 20% off buying them one by one.';return}
   addCoins(-p);fitIds(f).forEach(id=>{if(!SAVE.owned.includes(id))SAVE.owned.push(id)});save();sfx('buy');wearFit(f);toast('Bought and wearing the '+f.n+' fit!');renderPanel()}
 /* master console: loading and viewing (needs the game's own functions) */
@@ -1725,13 +1726,13 @@ $('pClose').onclick=closePanel;$('sheet').addEventListener('pointerdown',e=>{if(
 document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openPanel(b.dataset.open));
 $('logo').onclick=()=>openPanel('crew');
 addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('confirm').hidden)$('confirm').hidden=true;else if(!$('arcade').hidden)closeArcade();else if(!$('sheet').hidden)closePanel()}});
-const coinH=n=>`<span class="pr"><span class="coin"></span>${n.toLocaleString()}</span>`;
+const coinH=n=>`<span class="pr">$${n.toLocaleString()}</span>`;
 function renderPanel(){const T=$('pTitle'),B=$('pBody');const k=panelKind;
   if(XPANEL[k])XPANEL[k](T,B);
   else if(k==='rewards'){T.textContent='Daily Rewards';$('panel').style.setProperty('--pc','#ffd23f');const idx=dailyIndex(),ready=dailyReady();
-    B.innerHTML=`<p class="muted">Come back every day for bigger rewards. Miss a day and the streak starts over.</p><div class="days">${DAILY.map((c,i)=>`<div class="day ${i<idx||(!ready&&i===idx)?'got':''} ${ready&&i===idx?'now':''}">Day ${i+1}<b>${c}</b></div>`).join('')}</div>
-      <button class="big" id="claim" type="button" ${ready?'':'disabled'}>${ready?'Claim '+DAILY[idx]+' coins':'Come back tomorrow'}</button>
-      <div class="lbl" style="margin-top:16px">Other ways to earn</div><div class="muted">• Play the arcade machines: every point earns coins<br>• Hang out: +15 coins every 3 minutes<br>• Best Stack: ${SAVE.best.stack} · Best Catch: ${SAVE.best.catch}</div>`;
+    B.innerHTML=`<p class="muted">Come back every day for bigger rewards. Miss a day and the streak starts over.</p><div class="days">${DAILY.map((c,i)=>`<div class="day ${i<idx||(!ready&&i===idx)?'got':''} ${ready&&i===idx?'now':''}">Day ${i+1}<b>$${c}</b></div>`).join('')}</div>
+      <button class="big" id="claim" type="button" ${ready?'':'disabled'}>${ready?'Claim $'+DAILY[idx]:'Come back tomorrow'}</button>
+      <div class="lbl" style="margin-top:16px">Other ways to earn</div><div class="muted">• Play the arcade machines: every point earns cash<br>• Hang out: +$15 every 3 minutes<br>• Best Stack: ${SAVE.best.stack} · Best Catch: ${SAVE.best.catch}</div>`;
     const c=$('claim');if(c)c.onclick=()=>{if(!dailyReady())return;const i=dailyIndex();SAVE.daily={last:today(),streak:i+1};addCoins(DAILY[i],'Day '+(i+1)+' reward');addXP(25);sfx('buy');refreshDot();renderPanel()}}
   else if(k==='shop'){T.textContent='Shop';$('panel').style.setProperty('--pc','#2fb8ff');
     const tabs=[['drop','Drop 🔥'],['fits','Fits ✨'],['style','Style'],['pets','Pets 🐾'],['hang','Hangout 🚬'],['furn','Furniture']];if(shopTab==='drop'||shopTab==='pets'||shopTab==='hang'){shopX(B,tabs);return}if(shopTab==='fits'){B.innerHTML=`<div class="tabs">${tabs.map(([t,n])=>`<button class="tab ${shopTab===t?'on':''}" data-tab="${t}" type="button">${n}</button>`).join('')}</div><p class="muted">The Vibe Lounge Fashion Collection. Each fit is a hat, top, pants, kicks and a crown chain.</p><div class="grid">${FITS.map((f,i)=>{const p=fitPrice(f);return`<button class="card ${p&&SAVE.coins<p?'lock':''}" data-fit="${i}" type="button"><img alt="" data-fl="${i}"><span class="nm">${esc(f.n)}</span>${p?coinH(p):'<span class="own">OWNED · WEAR</span>'}</button>`}).join('')}</div>`;
@@ -1784,9 +1785,9 @@ function renderPanel(){const T=$('pTitle'),B=$('pBody');const k=panelKind;
     if(!SAVE.ch)h+='<p class="muted" style="margin-top:12px">Start a crew from the V menu to invite friends over.</p>';
     else{h+=`<div class="lbl" style="margin-top:14px">Invite friends</div>`+(fr.length?fr.map(p=>`<div class="row2"><div class="lil" style="font-size:17px;color:${p.col}">${esc(p.name)}<div class="muted">${p.area==='room'&&p.room===SAVE.id?'Here now':ROOMS.allow.has(p.id)?'Invited':p.area==='room'?'In a room':'In the lounge'}</div></div><button class="tog on" data-inv="${esc(p.id)}" type="button">${ROOMS.allow.has(p.id)?'Again':'Invite'}</button></div>`).join('')+`<button class="big" id="rAll" type="button">Invite everyone</button>`:'<p class="muted">No friends online right now.</p>');
       h+=`<div class="lbl" style="margin-top:14px">In your room (${vis.length})</div>`+(vis.length?vis.map(p=>`<div class="row2"><div class="lil" style="font-size:17px;color:${p.col}">${esc(p.name)}</div><button class="tog" data-out="${esc(p.id)}" type="button">Send out</button></div>`).join(''):'<p class="muted">Nobody else is here yet.</p>')}
-    {const lv=SAVE.roomLvl,[w,d]=ROOMSIZES[lv],nx=ROOMSIZES[lv+1];h+=`<div class="lbl" style="margin-top:14px">Room size</div><div class="muted">Size ${lv+1} of ${ROOMSIZES.length} · ${w} × ${d}</div>`+(nx?`<button class="big" id="rExp" type="button" style="background:linear-gradient(180deg,#ffd23f,#e0a800);box-shadow:0 4px 0 #7a5a00;color:#2a1a00">Expand to ${nx[0]} × ${nx[1]} · ${ROOMPRICE[lv+1].toLocaleString()} coins</button>`:'<p class="muted">Your room is as big as it gets!</p>')}
+    {const lv=SAVE.roomLvl,[w,d]=ROOMSIZES[lv],nx=ROOMSIZES[lv+1];h+=`<div class="lbl" style="margin-top:14px">Room size</div><div class="muted">Size ${lv+1} of ${ROOMSIZES.length} · ${w} × ${d}</div>`+(nx?`<button class="big" id="rExp" type="button" style="background:linear-gradient(180deg,#ffd23f,#e0a800);box-shadow:0 4px 0 #7a5a00;color:#2a1a00">Expand to ${nx[0]} × ${nx[1]} · $${ROOMPRICE[lv+1].toLocaleString()}</button>`:'<p class="muted">Your room is as big as it gets!</p>')}
     h+=`<button class="big blue" id="rDeco" type="button" style="margin-top:14px">Decorate</button>`;B.innerHTML=h;
-    const rx=$('rExp');if(rx)rx.onclick=()=>{const lv=SAVE.roomLvl+1,price=ROOMPRICE[lv];if(SAVE.coins<price){sfx('err');toast('You need '+(price-SAVE.coins).toLocaleString()+' more coins');return}
+    const rx=$('rExp');if(rx)rx.onclick=()=>{const lv=SAVE.roomLvl+1,price=ROOMPRICE[lv];if(SAVE.coins<price){sfx('err');toast('You need $'+(price-SAVE.coins).toLocaleString()+' more');return}
       askBuy('Expand your room to '+ROOMSIZES[lv].join(' × ')+'?',price,null,()=>{addCoins(-price);SAVE.roomLvl=lv;save();if(ME.area==='room'&&ME.room===SAVE.id){layoutRoom(SAVE.room,SAVE.roomCol,SAVE.id,lv);sendPos(true)}sfx('buy');toast('Your room is bigger!');renderPanel()},'Expand')};
     $('rOpen').onclick=()=>{SAVE.roomLock=false;save();sendPos(true);roomBar();sfx('tap');renderPanel()};
     $('rLock').onclick=()=>{SAVE.roomLock=true;save();visitors().forEach(p=>ROOMS.allow.add(p.id));sendPos(true);roomBar();sfx('tap');toast('Invite only: friends already here can stay');renderPanel()};
@@ -1813,19 +1814,19 @@ function renderPanel(){const T=$('pTitle'),B=$('pBody');const k=panelKind;
     const fr=[...PEOPLE.values()].filter(p=>p.kind==='friend');
     B.innerHTML=`<div class="lbl">Announcement</div><div style="display:flex;gap:8px"><input class="tin" id="aTxt" maxlength="120" placeholder="Message for everyone" aria-label="Announcement"><button class="tog on" id="aSend" type="button">Send</button></div>
       <div class="row2"><div><div class="lil" style="font-size:17px">Lock the Vibe TV</div><div class="muted">Only you can change the lounge TV</div></div><button class="tog ${ADMIN.tvLock?'on':''}" id="aTv" type="button" aria-pressed="${ADMIN.tvLock}">${ADMIN.tvLock?'ON':'OFF'}</button></div>
-      <div class="btnrow" style="grid-template-columns:1fr 1fr 1fr;margin-top:10px"><button class="big blue" id="aAllCoins" type="button">+100 coins to all</button><button class="big dark" id="aAllLounge" type="button">Everyone to lounge</button><button class="big dark" id="aClear" type="button">Clear chat</button></div>
+      <div class="btnrow" style="grid-template-columns:1fr 1fr 1fr;margin-top:10px"><button class="big blue" id="aAllCoins" type="button">+$100 to all</button><button class="big dark" id="aAllLounge" type="button">Everyone to lounge</button><button class="big dark" id="aClear" type="button">Clear chat</button></div>
       <div class="lbl" style="margin-top:14px">Players (${fr.length})</div>${fr.length?fr.map(p=>`<div style="padding:8px 0;border-bottom:1px solid var(--line)"><div class="lil" style="font-size:17px;color:${p.col}">${esc(p.name)}${ADMIN.mute.has(p.id)?' <span class="muted">· muted</span>':''}</div>
-        <div class="adm"><button class="tog on" data-ag="${esc(p.id)}" type="button">+100 coins</button><button class="tog" data-am="${esc(p.id)}" type="button">${ADMIN.mute.has(p.id)?'Unmute':'Mute'}</button><button class="tog" data-al="${esc(p.id)}" type="button">To lounge</button><button class="tog" data-ak="${esc(p.id)}" type="button" style="background:#c81e2c">Remove</button></div></div>`).join(''):'<p class="muted">Nobody else is on right now.</p>'}
+        <div class="adm"><button class="tog on" data-ag="${esc(p.id)}" type="button">+$100</button><button class="tog" data-am="${esc(p.id)}" type="button">${ADMIN.mute.has(p.id)?'Unmute':'Mute'}</button><button class="tog" data-al="${esc(p.id)}" type="button">To lounge</button><button class="tog" data-ak="${esc(p.id)}" type="button" style="background:#c81e2c">Remove</button></div></div>`).join(''):'<p class="muted">Nobody else is on right now.</p>'}
       ${ADMIN.ban.size?`<div class="lbl" style="margin-top:14px">Removed (${ADMIN.ban.size})</div><button class="tog" id="aUnban" type="button">Let them back in</button>`:''}`;
     $('aSend').onclick=()=>{const t=$('aTxt').value.trim();if(!t)return;adm('ann','all',{text:t});$('aTxt').value=''};
     $('aTv').onclick=()=>{ADMIN.tvLock=!ADMIN.tvLock;sendPos(true);toast(ADMIN.tvLock?'Vibe TV locked':'Vibe TV unlocked');renderPanel()};
-    $('aAllCoins').onclick=()=>{adm('coins','all',{n:100});toast('Gave everyone 100 coins')};$('aAllLounge').onclick=()=>{adm('lounge','all');toast('Called everyone to the lounge')};$('aClear').onclick=()=>adm('clear','all');
-    B.querySelectorAll('[data-ag]').forEach(b=>b.onclick=()=>{adm('coins',b.dataset.ag,{n:100});toast('Sent 100 coins')});
+    $('aAllCoins').onclick=()=>{adm('coins','all',{n:100});toast('Gave everyone $100')};$('aAllLounge').onclick=()=>{adm('lounge','all');toast('Called everyone to the lounge')};$('aClear').onclick=()=>adm('clear','all');
+    B.querySelectorAll('[data-ag]').forEach(b=>b.onclick=()=>{adm('coins',b.dataset.ag,{n:100});toast('Sent $100')});
     B.querySelectorAll('[data-am]').forEach(b=>b.onclick=()=>{const id=b.dataset.am;ADMIN.mute.has(id)?ADMIN.mute.delete(id):ADMIN.mute.add(id);sendPos(true);renderPanel()});
     B.querySelectorAll('[data-al]').forEach(b=>b.onclick=()=>{adm('lounge',b.dataset.al);toast('Sent them to the lounge')});
     B.querySelectorAll('[data-ak]').forEach(b=>b.onclick=()=>{const id=b.dataset.ak,P=PEOPLE.get(id);askBuy('Remove '+(P?P.name:'this player')+' from the crew?',0,null,()=>{ADMIN.ban.add(id);adm('kick',id);sendPos(true);setTimeout(()=>{leave(id);renderPanel()},400)},'Remove');$('cfS').textContent='They can only come back if you let them back in.'});
     const ub=$('aUnban');if(ub)ub.onclick=()=>{ADMIN.ban.clear();sendPos(true);renderPanel()}}
-  else if(k==='laptop'){T.textContent='Laptop';$('panel').style.setProperty('--pc','#2fb8ff');B.innerHTML=`<p class="muted">Pick a game. Every point earns coins.</p><div class="drinks">${Object.entries(GAMES).map(([k2,G])=>`<button class="big dark" data-game="${k2}" type="button" style="color:${G.c}">${G.n}<span class="muted" style="font-size:13px">Best ${SAVE.best[k2]||0}</span></button>`).join('')}</div>`;
+  else if(k==='laptop'){T.textContent='Laptop';$('panel').style.setProperty('--pc','#2fb8ff');B.innerHTML=`<p class="muted">Pick a game. Every point earns cash.</p><div class="drinks">${Object.entries(GAMES).map(([k2,G])=>`<button class="big dark" data-game="${k2}" type="button" style="color:${G.c}">${G.n}<span class="muted" style="font-size:13px">Best ${SAVE.best[k2]||0}</span></button>`).join('')}</div>`;
     B.querySelectorAll('[data-game]').forEach(b=>b.onclick=()=>{closePanel();openArcade(b.dataset.game)})}
   else if(k==='fridge'){T.textContent='Mini fridge';$('panel').style.setProperty('--pc','#ff8fc4');B.innerHTML=`<p class="muted">Pick a drink. You can sip it, sit with it, and pass it to a friend who doesn't have one.</p><div class="drinks">${Object.entries(DRINKS).map(([k2,d])=>`<button class="big dark" data-dr="${k2}" type="button"><span>${d.e}</span>${d.n}</button>`).join('')}</div>`;
     B.querySelectorAll('[data-dr]').forEach(b=>b.onclick=()=>takeDrink(b.dataset.dr))}
@@ -1839,7 +1840,7 @@ function renderPanel(){const T=$('pTitle'),B=$('pBody');const k=panelKind;
     {const sm=$('sMaster');if(sm)sm.onclick=()=>{sfx('tap');openPanel('master')};const si=$('sIn');if(si)si.onclick=()=>{sfx('tap');cloudSignIn()};const so=$('sOut');if(so)so.onclick=()=>{sfx('tap');cloudSignOut()}}
     $('sCopy').onclick=async()=>{const c=saveCode();try{await navigator.clipboard.writeText(c);toast('Save code copied. Keep it somewhere safe!')}catch(_){$('sLoadBox').hidden=false;$('sCode').value=c;$('sCode').select();toast('Copy the code from the box')}};
     $('sLoad').onclick=()=>{$('sLoadBox').hidden=!$('sLoadBox').hidden};
-    $('sLoadGo').onclick=()=>{const o=readCode($('sCode').value);if(!o){toast('That code doesn\'t look right');sfx('err');return}const n=(o.room||[]).length;askBuy('Load this save?',0,null,()=>{const keepId=SAVE.id;Object.assign(SAVE,o);SAVE.id=o.id||keepId;save();toast('Save loaded. Restarting…');setTimeout(()=>location.reload(),900)},'Load');$('cfS').textContent='It replaces what is on this device: '+(o.coins|0)+' coins, '+(o.owned||[]).length+' items, '+n+' things in the room.'};
+    $('sLoadGo').onclick=()=>{const o=readCode($('sCode').value);if(!o){toast('That code doesn\'t look right');sfx('err');return}const n=(o.room||[]).length;askBuy('Load this save?',0,null,()=>{const keepId=SAVE.id;Object.assign(SAVE,o);SAVE.id=o.id||keepId;save();toast('Save loaded. Restarting…');setTimeout(()=>location.reload(),900)},'Load');$('cfS').textContent='It replaces what is on this device: $'+(o.coins|0)+', '+(o.owned||[]).length+' items, '+n+' things in the room.'};
     $('sName').onchange=e=>{const v=e.target.value.trim().slice(0,14);if(v){SAVE.name=v;ME.name=v;save();sendPos(true);toast('Name saved')}};
     B.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>{const k2=b.dataset.set;s[k2]=!s[k2];save();if(k2==='music'){if(s.music)startMusic();else stopMusic()}if(k2==='regulars')updBots();sfx('tap');renderPanel()});
     $('sQ').onclick=()=>{s.quality={auto:'high',high:'low',low:'auto'}[s.quality];save();resize();sfx('tap');renderPanel()}}
@@ -1860,11 +1861,11 @@ function renderPanel(){const T=$('pTitle'),B=$('pBody');const k=panelKind;
   // item pictures load a few at a time so the panel opens instantly
   const imgs=[...B.querySelectorAll('img[data-th]')];let qi=0;const step=()=>{const t0=performance.now();while(qi<imgs.length&&performance.now()-t0<12){const im=imgs[qi++];im.src=thumb(im.dataset.th)}if(qi<imgs.length)requestAnimationFrame(step)};step()}
 CLOUD.ask=(...a)=>askBuy(...a);
-function askBuy(title,price,img,yes,label){const c=$('confirm');$('cfT').textContent=title;$('cfS').innerHTML='Costs <b style="color:var(--gold)">'+price.toLocaleString()+'</b> coins · you have '+SAVE.coins.toLocaleString();const im=$('cfImg');if(img)im.src=img;else im.removeAttribute('src');$('cfYes').textContent=label||'Buy';c.hidden=false;sfx('tap');
+function askBuy(title,price,img,yes,label){const c=$('confirm');$('cfT').textContent=title;$('cfS').innerHTML='Costs <b style="color:#6dff6a">$'+price.toLocaleString()+'</b> · you have $'+SAVE.coins.toLocaleString();const im=$('cfImg');if(img)im.src=img;else im.removeAttribute('src');$('cfYes').textContent=label||'Buy';c.hidden=false;sfx('tap');
   $('cfYes').onclick=()=>{c.hidden=true;yes()};$('cfNo').onclick=()=>{c.hidden=true;sfx('tap')};setTimeout(()=>$('cfNo').focus(),30)}
 function buy(id,sure){const i=IT[id];if(i.slot!=='furn'&&owns(id)){if(i.slot!=='furn'){openPanel('inv');invTab=i.slot==='petacc'?'pet':i.slot;renderPanel()}return}
   if(buyBlock(i))return;const pr=priceOf(i);
-  if(SAVE.coins<pr){sfx('err');toast('You need '+(pr-SAVE.coins)+' more coins. Try the arcade!');return}
+  if(SAVE.coins<pr){sfx('err');toast('You need $'+(pr-SAVE.coins)+' more. Try the arcade!');return}
   if(!sure){askBuy('Buy '+i.name+'?',pr,thumb(id),()=>buy(id,true));return}
   addCoins(-pr);SAVE.owned.push(id);save();sfx('buy');
   if(i.slot!=='furn'){if(i.slot==='acc'){const CH=['chain','gold','crownchain','goldcrownchain'];SAVE.look.acc=[...new Set([...(SAVE.look.acc||[]).filter(a=>!(CH.includes(i.v)&&CH.includes(a))),i.v])]}else SAVE.look[i.slot]=i.v;relook();toast('Bought and wearing '+i.name+'!')}else toast(i.name+' bought! Place it from Inventory → Furniture');featBought(i);renderPanel()}
@@ -1876,7 +1877,7 @@ async function copyLink(){try{await navigator.clipboard.writeText(crewLink());to
    ARCADE: Stack and Catch
    ========================================================================================= */
 const acv=$('acv'),ax=acv.getContext('2d');let AG=null;
-const GAMES={stack:{n:'STACK',c:'#ff3ea5',d:'Tap to drop each block on the tower.',m:3},catch:{n:'CATCH',c:'#2fb8ff',d:'Drag to catch coins and gems. Dodge the bombs!',m:1},
+const GAMES={stack:{n:'STACK',c:'#ff3ea5',d:'Tap to drop each block on the tower.',m:3},catch:{n:'CATCH',c:'#2fb8ff',d:'Drag to catch cash and gems. Dodge the bombs!',m:1},
   snake:{n:'SNAKE',c:'#6dff6a',d:'Swipe or use the arrows to steer. Eat the dots!',m:2},bricks:{n:'BRICK BREAKER',c:'#ffd23f',d:'Drag the paddle. Break every brick!',m:1},hop:{n:'SKY HOP',c:'#c79bff',d:'Tap to fly through the gaps.',m:3}};
 function openArcade(game){$('arcade').hidden=false;stand(ME);ME.anim='idle';sizeArcade();AG={game,state:'title',score:0,t:0,blocks:[],cut:[],items:[],cur:{x:0,w:0,dir:1},bh:26,px:innerWidth/2,lives:3};arcadeStart(true);AG.state='title';$('aScore').textContent=GAMES[game].n;sfx('door');stopMusicTemp(true)}
 function closeArcade(){$('arcade').hidden=true;AG=null;stopMusicTemp(false)}
@@ -1951,7 +1952,7 @@ function arcadeFrame(dt){if(!AG)return;const W=acv.clientWidth,H=acv.clientHeigh
     if(AG.state==='play'){ax.font="22px 'Lilita One',sans-serif";ax.textAlign='left';ax.fillStyle='#ff6b6b';ax.fillText('♥'.repeat(Math.max(0,AG.lives)),16,H-12)}}
   if(AG.state==='title'){const G=GAMES[AG.game];ax.fillStyle='rgba(7,4,15,.6)';ax.fillRect(0,0,W,H);center(G.n,H*.36,G.n.length>8?44:64,G.c);center(G.d,H*.36+44,18,'#d8ccff');
     center('Best: '+(SAVE.best[AG.game]||0),H*.36+76,20,'#ffd23f');center('TAP TO START',Math.max(H*.62,H*.36+124)+Math.sin(AG.t*4)*4,30,'#6dff6a')}
-  if(AG.state==='over'){ax.fillStyle='rgba(7,4,15,.7)';ax.fillRect(0,0,W,H);center('GAME OVER',H*.32,52,'#ff3ea5');center('Score: '+AG.score+(AG.newBest?'  ·  NEW BEST!':''),H*.32+46,24,'#fff');center('+'+AG.earned+' coins',H*.32+84,30,'#ffd23f');
+  if(AG.state==='over'){ax.fillStyle='rgba(7,4,15,.7)';ax.fillRect(0,0,W,H);center('GAME OVER',H*.32,52,'#ff3ea5');center('Score: '+AG.score+(AG.newBest?'  ·  NEW BEST!':''),H*.32+46,24,'#fff');center('+$'+AG.earned,H*.32+84,30,'#ffd23f');
     if(AG.t>.6)center('TAP TO PLAY AGAIN',Math.max(H*.62,H*.32+130),28,'#6dff6a')}}
 
 /* =========================================================================================
@@ -2054,7 +2055,7 @@ function level(x){x=x==null?SAVE.xp|0:x;let l=1;while(l<99&&xpAt(l+1)<=x)l++;ret
 const LVITEMS=()=>ITEMS.filter(i=>i.lvl).sort((a,b)=>a.lvl-b.lvl);
 let xpLock=false;
 function addXP(n){n=Math.round(n);if(!(n>0))return;const b=level();SAVE.xp=(SAVE.xp|0)+n;save();const a=level();lvUI();
-  if(a>b){const c=a*25;addCoins(c);const un=ITEMS.filter(i=>i.lvl&&i.lvl>b&&i.lvl<=a).map(i=>i.name);toast('⭐ Level '+a+'! +'+c+' coins'+(un.length?' · unlocked '+un.join(', '):''),4200);sfx('buy');sendPos(true);fxBurst(0xffd23f)}
+  if(a>b){const c=a*25;addCoins(c);const un=ITEMS.filter(i=>i.lvl&&i.lvl>b&&i.lvl<=a).map(i=>i.name);toast('⭐ Level '+a+'! +$'+c+(un.length?' · unlocked '+un.join(', '):''),4200);sfx('buy');sendPos(true);fxBurst(0xffd23f)}
   if(!xpLock)checkBadges()}
 function lvUI(){const l=level(),x=SAVE.xp|0,a=xpAt(l),b=xpAt(l+1);const n=$('lvN');if(n)n.textContent=l;const bar=$('lvBar');if(bar)bar.style.width=Math.max(4,Math.round(100*(x-a)/(b-a)))+'%'}
 function featCoins(n){if(n<0){SAVE.stats.spent+=-n;addXP(-n/20)}}
@@ -2070,7 +2071,7 @@ const BADGES=[
  ['fresh','👟','Fresh Fit','Buy 5 clothing items',()=>styleBought()>=5],
  ['icon','👑','Fashion Icon','Own 40 clothing items',()=>styleBought()>=40],
  ['collector','🧢','Fit Collector','Own 3 full Fashion Collection fits',()=>FITS.filter(f=>!fitPrice(f)).length>=3],
- ['arcade','🎮','Arcade King','Earn 1,000 coins in the arcade',S=>S.stats.arc>=1000],
+ ['arcade','🎮','Arcade King','Earn $1,000 in the arcade',S=>S.stats.arc>=1000],
  ['decor','🛋️','Decorator','Put 15 things in your room',S=>(S.room||[]).length>=15],
  ['mansion','🏰','Big House','Expand your room twice',S=>(S.roomLvl|0)>=2],
  ['dancer','💃','Dance Star','Score 15,000 in a Dance-off',S=>(S.best.dance|0)>=15000],
@@ -2078,7 +2079,7 @@ const BADGES=[
  ['host','🎤','Party Starter','Host a Crew Trivia game',S=>S.stats.hosted>=1],
  ['petpal','🐾','Pet Pal','Adopt a pet',S=>Object.keys(PETS).some(k=>S.owned.includes('pet:'+k))],
  ['streak','🔥','On Fire','Claim daily rewards 7 days in a row',S=>(S.daily.streak|0)>=7],
- ['spender','💸','Big Spender','Spend 5,000 coins',S=>S.stats.spent>=5000],
+ ['spender','💸','Big Spender','Spend $5,000',S=>S.stats.spent>=5000],
  ['social','🤝','Social Butterfly','Make 5 friends',S=>Object.keys(S.friends).length>=5],
  ['explorer','🌍','Explorer','Visit 5 lounges in Lounge Hop',S=>S.hopSeen.length>=5],
  ['loved','💖','Crowd Favorite','Get 10 likes on your lounge',S=>(S.hopLikes|0)>=10],
@@ -2104,7 +2105,7 @@ function buyBlock(i){if(i.lvl&&level()<i.lvl){sfx('err');toast('🔒 Reach level
   if(!sellable(i)){sfx('err');toast(i.ev?'That one is only in the shop during its event':'That drop is gone. Watch for the next one!');return true}return false}
 function featBought(i){if(i.slot==='pet'){if(!SAVE.look.petName){const N=PETS[i.v].names;SAVE.look.petName=N[Math.floor(Math.random()*N.length)];save();sendPos(true)}toast('Say hi to '+SAVE.look.petName+'! 🐾 Tap your pet for a trick');fxBurst(0xff8fc4)}checkBadges()}
 function shopX(B,tabs){const card=i=>{const own=i.slot==='furn'?furnCount(i.v):owns(i.id),pr=priceOf(i),lock=i.lvl&&level()<i.lvl;
-    return`<button class="card ${!own&&(lock||SAVE.coins<pr)?'lock':''}" data-buy="${i.id}" type="button"><img alt="" data-th="${i.id}"><span class="nm">${esc(i.name)}</span>${i.slot!=='furn'&&own?'<span class="own">OWNED</span>':lock?`<span class="own" style="color:#c9a2ff">🔒 LEVEL ${i.lvl}</span>`:pr<i.price?`<span class="pr"><s style="color:#b9acd9;font-size:12px">${i.price}</s><span class="coin"></span>${pr.toLocaleString()}</span>`:coinH(pr)}${i.slot==='furn'&&own?`<span class="own">YOU HAVE ${own}</span>`:''}</button>`};
+    return`<button class="card ${!own&&(lock||SAVE.coins<pr)?'lock':''}" data-buy="${i.id}" type="button"><img alt="" data-th="${i.id}"><span class="nm">${esc(i.name)}</span>${i.slot!=='furn'&&own?'<span class="own">OWNED</span>':lock?`<span class="own" style="color:#c9a2ff">🔒 LEVEL ${i.lvl}</span>`:pr<i.price?`<span class="pr"><s style="color:#b9acd9;font-size:12px">$${i.price}</s> $${pr.toLocaleString()}</span>`:coinH(pr)}${i.slot==='furn'&&own?`<span class="own">YOU HAVE ${own}</span>`:''}</button>`};
   const sub=t=>` <span class="muted" style="font:700 13px Nunito,sans-serif">${t}</span>`;
   let h=`<div class="tabs">${tabs.map(([t,n])=>`<button class="tab ${shopTab===t?'on':''}" data-tab="${t}" type="button">${n}</button>`).join('')}</div>`;
   if(shopTab==='drop'){const D=dropToday(),E=curEvent(),L=D.lim&&IT[D.lim];
@@ -2211,11 +2212,11 @@ function fxFrame(dt){if(!FXB)return;FXB.t-=dt;const a=FXB.p.geometry.attributes.
 async function loadGlobal(){if(!CLOUD.db||!CLOUD.anyUid)return;try{const d=await CLOUD.db.collection('config').doc('global').get();if(!d.exists)return;const o=d.data()||{};
     Object.assign(GLOBAL,{ev:o.ev||'auto',msg:String(o.msg||'').slice(0,300),mt:+o.mt||0,x2:+o.x2||0});evDecor();x2UI();
     if(GLOBAL.msg&&GLOBAL.mt>(SAVE.seenMsg||0)){SAVE.seenMsg=GLOBAL.mt;save();showAnn('📣 From Vibe Lounge',GLOBAL.msg);logLine('','📣 Vibe Lounge: '+GLOBAL.msg,'',true)}}catch(e){if(!perm(e))console.warn('global',e&&e.code)}}
-function x2UI(){const on=GLOBAL.x2>Date.now();const b=$('x2Chip');if(b){b.hidden=!on;if(on)b.textContent='2× COINS · '+untilTxt(GLOBAL.x2)}}
+function x2UI(){const on=GLOBAL.x2>Date.now();const b=$('x2Chip');if(b){b.hidden=!on;if(on)b.textContent='2× CASH · '+untilTxt(GLOBAL.x2)}}
 function showAnn(title,text){$('annT').textContent=title;$('annS').textContent=text;$('ann').hidden=false;sfx('chat');setTimeout(()=>$('annOk').focus(),30)}
 async function checkInbox(){if(!CLOUD.db||!CLOUD.anyUid)return;try{const ref=CLOUD.db.collection('inbox').doc(CLOUD.anyUid);const d=await ref.get();if(!d.exists)return;const list=(d.data()||{}).list||[];let did=false;
     for(const e of list){if(!e||!e.id||SAVE.inboxSeen.includes(e.id))continue;SAVE.inboxSeen.push(e.id);did=true;applyInbox(e)}SAVE.inboxSeen=SAVE.inboxSeen.slice(-100);save();if(did||list.length)ref.delete().catch(()=>{})}catch(e){if(!perm(e))console.warn('inbox',e&&e.code)}}
-function applyInbox(e){if(e.k==='gift'){const n=Math.max(0,Math.min(100000,e.coins|0));if(n)addCoins(n);fxBurst(0xffd23f);showAnn('🎁 A gift for you!','The owner of Vibe Lounge sent you '+n.toLocaleString()+' coins.'+(e.msg?' "'+String(e.msg).slice(0,140)+'"':''))}
+function applyInbox(e){if(e.k==='gift'){const n=Math.max(0,Math.min(100000,e.coins|0));if(n)addCoins(n);fxBurst(0xffd23f);showAnn('🎁 A gift for you!','The owner of Vibe Lounge sent you $'+n.toLocaleString()+'.'+(e.msg?' "'+String(e.msg).slice(0,140)+'"':''))}
   else if(e.k==='resetRoom'){SAVE.room=[];save();if(ME&&ME.area==='room'&&ME.room===SAVE.id)layoutRoom(SAVE.room,SAVE.roomCol,SAVE.id,SAVE.roomLvl|0);publishRoom();showAnn('Your room was reset','The owner of Vibe Lounge cleared your room. All your furniture is back in Inventory → Furniture.')}
   else if(e.k==='resetLounge'){SAVE.lounge=null;SAVE.pubLounge='';save();if(ME&&ME.area==='lounge'&&!MASTER.view)layoutLounge(myLounge());sendPos(true);if(SAVE.hop)unpublishHop();showAnn('Your crew lounge was reset','The owner of Vibe Lounge put your crew lounge back to the original design.')}}
 
@@ -2265,8 +2266,8 @@ function profilePanel(T,B){const self=!PROF||PROF===SAVE.id;$('panel').style.set
     B.innerHTML=`<div class="prof"><img alt="" src="${thumbLook(SAVE.look)}"><div style="flex:1;min-width:0"><div class="lil" style="font-size:24px">${esc(SAVE.name)}</div><div class="lil" style="color:var(--gold);font-size:18px">⭐ Level ${l}</div>
       <div class="xpbar"><i style="width:${Math.max(3,Math.round(100*(x-a)/(b-a)))}%"></i></div><div class="muted">${(x-a).toLocaleString()} / ${(b-a).toLocaleString()} XP to level ${l+1}</div>${pet?`<div class="muted" style="margin-top:4px">🐾 ${esc(L.petName||pet.n)} the ${esc(pet.n.toLowerCase())}</div>`:''}</div></div>
       <div class="lbl" style="margin-top:12px">Badges · ${SAVE.badges.length} of ${BADGES.length}</div>${badgeGrid(SAVE.badges,true)}
-      <div class="lbl" style="margin-top:12px">Stats</div><div class="muted" style="line-height:1.7">🪙 ${SAVE.coins.toLocaleString()} coins · 👕 ${styleBought()} clothes bought · 🛋️ ${(SAVE.room||[]).length} things in your room<br>🎮 Best Stack ${SAVE.best.stack|0} · Best Catch ${SAVE.best.catch|0} · 💃 Best Dance-off ${(SAVE.best.dance|0).toLocaleString()}<br>🤝 ${Object.keys(SAVE.friends).length} friends · 🌍 ${SAVE.hopSeen.length} lounges visited · 💸 ${SAVE.stats.spent.toLocaleString()} coins spent</div>
-      <div class="lbl" style="margin-top:12px">How to earn XP</div><div class="muted" style="line-height:1.6">Hang out (5 XP a minute) · play the arcade · buy things · chat · decorate · Dance-off · Crew Trivia · unlock badges (50 XP). Every level gives you coins, and some levels unlock rewards in Shop → Drop.</div>`;return}
+      <div class="lbl" style="margin-top:12px">Stats</div><div class="muted" style="line-height:1.7">💵 $${SAVE.coins.toLocaleString()} · 👕 ${styleBought()} clothes bought · 🛋️ ${(SAVE.room||[]).length} things in your room<br>🎮 Best Stack ${SAVE.best.stack|0} · Best Catch ${SAVE.best.catch|0} · 💃 Best Dance-off ${(SAVE.best.dance|0).toLocaleString()}<br>🤝 ${Object.keys(SAVE.friends).length} friends · 🌍 ${SAVE.hopSeen.length} lounges visited · 💸 $${SAVE.stats.spent.toLocaleString()} spent</div>
+      <div class="lbl" style="margin-top:12px">How to earn XP</div><div class="muted" style="line-height:1.6">Hang out (5 XP a minute) · play the arcade · buy things · chat · decorate · Dance-off · Crew Trivia · unlock badges (50 XP). Every level pays out cash, and some levels unlock rewards in Shop → Drop.</div>`;return}
   const P=PEOPLE.get(PROF);if(!P){T.textContent='Profile';B.innerHTML='<p class="muted">They left the lounge.</p>';return}T.textContent=P.name;const q=P.net||{},bot=P.kind==='bot',lv=bot?3+(P.id.charCodeAt(3)%5):q.lv|0,bd=bot?[]:Array.isArray(q.bd)?q.bd.filter(b=>BADGE[b]):[];const L=P.look||{},pet=L.pet&&L.pet!=='none'&&PETS[L.pet];
   const fr=SAVE.friends[P.id],sent=FR_SENT.has(P.id),inc=FR_IN.has(P.id);
   B.innerHTML=`<div class="prof"><img alt="" src="${thumbLook(P.look)}"><div style="flex:1;min-width:0"><div class="lil" style="font-size:24px;color:${P.col}">${esc(P.name)}</div><div class="lil" style="color:var(--gold);font-size:18px">${lv?'⭐ Level '+lv:'New player'}</div>
@@ -2295,7 +2296,7 @@ function explorePanel(T,B){T.textContent='Explore';$('panel').style.setProperty(
       const where=here?'Here with you':on?(s.crew?(s.crew===SAVE.ch?'In your crew':'Online in another crew'):'Online, hanging solo'):s?'Last seen '+agoTxt(s.t):FRS.loading?'Checking…':'Offline';
       return`<div class="row2"><div><div class="lil" style="font-size:17px">${on?'🟢':'⚪'} ${esc(f.n)}${s&&s.lv?' <span class="muted">· LV '+(s.lv|0)+'</span>':''}</div><div class="muted">${where}</div></div><div style="display:flex;gap:6px">${on&&!here&&s&&s.crew&&s.crew!==SAVE.ch?`<button class="tog on" data-fj="${esc(id)}" type="button">Join</button>`:''}<button class="tog" data-fx="${esc(id)}" type="button" aria-label="Remove friend">✕</button></div></div>`}).join('')}
   else if(exTab==='party'){h+=`<div class="party"><div class="lil" style="font-size:20px">💃 Dance-off</div><p class="muted">Hit the arrows on the beat. Your character dances while you play and your crew sees your score. Best: ${(SAVE.best.dance|0).toLocaleString()}</p><button class="big" id="xDance" type="button">Start a Dance-off</button></div>
-      <div class="party"><div class="lil" style="font-size:20px">🧠 Crew Trivia</div><p class="muted">8 quick questions on the Vibe TV for everyone in the lounge. Faster right answers get more points. Winners get coins.</p><button class="big blue" id="xTriv" type="button" ${TRIV.on?'disabled':''}>${TRIV.on?'A game is on right now':'Host a trivia game'}</button></div>`}
+      <div class="party"><div class="lil" style="font-size:20px">🧠 Crew Trivia</div><p class="muted">8 quick questions on the Vibe TV for everyone in the lounge. Faster right answers get more points. Winners get cash.</p><button class="big blue" id="xTriv" type="button" ${TRIV.on?'disabled':''}>${TRIV.on?'A game is on right now':'Host a trivia game'}</button></div>`}
   else{const E=curEvent(),N=nextEvent();if(E){const got=SAVE.evGift===evKey(E);h+=`<div class="party" style="border-color:${E.c}"><div class="lil" style="font-size:22px">${E.e} ${esc(E.n)}</div><p class="muted">${evNow(E)?'On now · ends in '+untilTxt(evNow(E).e):'On now'}. The lounge is decorated and there are event-only items in Shop → Drop.</p>
       <button class="big" id="xGift" type="button" ${got?'disabled':''}>${got?'Event gift claimed ✓':'🎁 Claim your event gift'}</button><button class="big dark" id="xEvShop" type="button">See event items</button></div>`}else h+='<p class="muted">No event right now.</p>';
     h+=`<div class="lbl" style="margin-top:12px">Event calendar</div>${EVENTS.map(e=>`<div class="row2"><div><div class="lil" style="font-size:17px">${e.e} ${esc(e.n)}</div><div class="muted">${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][e.from[0]-1]} ${e.from[1]} to ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][e.to[0]-1]} ${e.to[1]}</div></div><span class="muted">${E&&E.id===e.id?'<b style="color:var(--lime)">ON NOW</b>':N&&N.id===e.id?'next · '+untilTxt(N.start):''}</span></div>`).join('')}`}
@@ -2343,7 +2344,7 @@ function danceFrame(dt){if(!DNC.on)return;const t=nowS()-DNC.t0,c=$('dcv'),x=c.g
   $('dcScore').textContent=DNC.score.toLocaleString();const pr=Math.min(1,Math.max(0,t/DNC.dur));$('dcProg').style.width=(pr*100)+'%'}
 function danceEnd(){const total=DNC.notes.length,acc=total?Math.round(100*DNC.hits/total):0,s=DNC.score,coins=Math.min(400,Math.round(s/120)),nb=s>(SAVE.best.dance|0);if(nb)SAVE.best.dance=s;save();
   DNC.res={s,acc,coins,nb};$('dcRes').hidden=false;$('dcResT').textContent=(acc>=95?'🔥 FLAWLESS':acc>=80?'💃 Killed it':acc>=50?'😎 Nice moves':'🕺 Keep practicing');
-  $('dcResS').innerHTML=`<b style="font-size:30px;color:#ffd23f">${s.toLocaleString()}</b><br>${acc}% hit · best combo ${DNC.best}${nb?'<br><b style="color:#6dff6a">New best!</b>':''}<br>+${coins} coins`;
+  $('dcResS').innerHTML=`<b style="font-size:30px;color:#ffd23f">${s.toLocaleString()}</b><br>${acc}% hit · best combo ${DNC.best}${nb?'<br><b style="color:#6dff6a">New best!</b>':''}<br>+$${coins}`;
   if(coins)addCoins(coins,'Dance-off');addXP(Math.max(5,s/300));logLine('','💃 '+SAVE.name+' scored '+s.toLocaleString()+' in the Dance-off!','',true);send({k:'dob',id:SAVE.id,s});sfx('buy');checkBadges()}
 function danceClose(){DNC.on=false;if(CAM.focus==='dance')CAM.focus=null;try{DNC.out&&DNC.out.disconnect()}catch(_){}DNC.out=null;$('dance').hidden=true;document.body.classList.remove('dancing');if(ME&&ME.anim.startsWith('dance')){ME.emT=0;ME.anim='idle'}duck();sendPos(true)}
 
@@ -2395,7 +2396,7 @@ function onTriv(m){if(!m||typeof m!=='object')return;TRIV.lastRx=Date.now();
     const g=m.gain&&m.gain[SAVE.id];$('tInfo').textContent=g?'✅ +'+g+' points!':TRIV.my==null?'⏱️ Too slow! The answer was '+right:'❌ The answer was '+right;if(g)sfx('coin');else sfx('err');
     $('tBoard').innerHTML=trivBoard(m.board);return}
   if(m.a==='end'){TRIV.on=false;TRIV.shown=null;clearTimeout(TRIV.timer);const B=Array.isArray(m.board)?m.board:[],rank=B.findIndex(r=>r[0]===SAVE.id);$('tQ').textContent='🏆 Final scores';$('tO').innerHTML='';$('tBoard').innerHTML=trivBoard(B);$('tBar').style.width='0%';
-    if(rank>=0){const[c,x]=[[120,60],[80,40],[50,25]][rank]||[25,15];$('tInfo').textContent=(rank===0?'🥇 You won!':rank===1?'🥈 2nd place!':rank===2?'🥉 3rd place!':'Thanks for playing!')+' +'+c+' coins';addCoins(c,'Crew Trivia');addXP(x);if(rank===0&&B.length>1){SAVE.stats.trivWins++;save();fxBurst(0xffd23f)}checkBadges()}
+    if(rank>=0){const[c,x]=[[120,60],[80,40],[50,25]][rank]||[25,15];$('tInfo').textContent=(rank===0?'🥇 You won!':rank===1?'🥈 2nd place!':rank===2?'🥉 3rd place!':'Thanks for playing!')+' +$'+c;addCoins(c,'Crew Trivia');addXP(x);if(rank===0&&B.length>1){SAVE.stats.trivWins++;save();fxBurst(0xffd23f)}checkBadges()}
     else $('tInfo').textContent=B.length?B[0][1]+' won!':'Game over';
     logLine('','🏆 Crew Trivia: '+(B.length?String(B[0][1]).slice(0,14)+' won with '+(B[0][2]|0)+' points':'game over'),'',true);setTimeout(()=>{if(!TRIV.on)$('triv').hidden=true},9000)}}
 function trivBoard(b){return Array.isArray(b)&&b.length?b.slice(0,6).map((r,k)=>`<div class="${r[0]===SAVE.id?'me':''}"><span>${['🥇','🥈','🥉'][k]||k+1+'.'} ${esc(String(r[1]).slice(0,14))}</span><b>${(r[2]|0).toLocaleString()}</b></div>`).join(''):''}
@@ -2410,33 +2411,33 @@ function masterRow(tab,d,i){const title=tab==='lounges'?'Crew '+esc(d.crew||d.id
 async function masterSend(uid,entry){Object.assign(entry,{id:rid(),t:Date.now()});await CLOUD.db.collection('inbox').doc(uid).set({list:firebase.firestore.FieldValue.arrayUnion(entry),t:Date.now()},{merge:true})}
 function masterBind(B,tab,list){const fail=e=>{toast(perm(e)?'Firebase said no. Publish the new rules first.':'That didn\'t go through. Try again.',3500);sfx('err')};
   B.querySelectorAll('[data-mg]').forEach(b=>b.onclick=()=>{const i=+b.dataset.mg,d=list[i],box=B.querySelector(`[data-gbox="${i}"]`);box.hidden=!box.hidden;if(box.hidden)return;
-    box.innerHTML=`<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><input class="tin" data-gn type="number" min="1" max="100000" value="500" aria-label="Coins" style="width:110px"><input class="tin" data-gm maxlength="140" placeholder="Note (optional)" aria-label="Note" style="flex:1;min-width:120px"><button class="tog on" data-gs type="button">Send</button></div>`;
-    box.querySelector('[data-gs]').onclick=async()=>{const n=Math.max(1,Math.min(100000,box.querySelector('[data-gn]').value|0)),msg=box.querySelector('[data-gm]').value.trim().slice(0,140);try{await masterSend(d.id,{k:'gift',coins:n,msg});toast('🎁 Sent '+n.toLocaleString()+' coins to '+(d.name||'them')+'. They get it next time they play.',3500);sfx('buy');box.hidden=true}catch(e){fail(e)}}});
+    box.innerHTML=`<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><input class="tin" data-gn type="number" min="1" max="100000" value="500" aria-label="Dollars" style="width:110px"><input class="tin" data-gm maxlength="140" placeholder="Note (optional)" aria-label="Note" style="flex:1;min-width:120px"><button class="tog on" data-gs type="button">Send</button></div>`;
+    box.querySelector('[data-gs]').onclick=async()=>{const n=Math.max(1,Math.min(100000,box.querySelector('[data-gn]').value|0)),msg=box.querySelector('[data-gm]').value.trim().slice(0,140);try{await masterSend(d.id,{k:'gift',coins:n,msg});toast('🎁 Sent $'+n.toLocaleString()+' to '+(d.name||'them')+'. They get it next time they play.',3500);sfx('buy');box.hidden=true}catch(e){fail(e)}}});
   B.querySelectorAll('[data-mr]').forEach(b=>b.onclick=()=>{const d=list[+b.dataset.mr],lounge=tab==='lounges';askBuy(lounge?'Reset crew '+(d.crew||d.id)+'\'s lounge?':'Reset '+(d.name||'this player')+'\'s room?',0,null,async()=>{try{if(lounge){if(d.uid)await masterSend(d.uid,{k:'resetLounge'});await CLOUD.db.collection('lounges').doc(d.id).delete()}else await masterSend(d.id,{k:'resetRoom'});toast('Done. It resets next time they play.',3000);delete MASTER.data[tab];masterLoad(tab)}catch(e){fail(e)}},'Reset');
     $('cfS').textContent=lounge?'Their lounge goes back to the original design. Use this if someone made something inappropriate.':'Their furniture comes off the floor and goes back to their inventory. Nothing is taken away.'});
   B.querySelectorAll('[data-mh]').forEach(b=>b.onclick=async()=>{const d=list[+b.dataset.mh];try{await CLOUD.db.collection('hop').doc(d.id).update({hidden:!d.hidden});d.hidden=!d.hidden;HOP.list=null;sfx('tap');renderPanel()}catch(e){fail(e)}});
   B.querySelectorAll('[data-md]').forEach(b=>b.onclick=()=>{const d=list[+b.dataset.md];askBuy('Delete '+(d.name||'this')+'\'s lounge from Lounge Hop?',0,null,async()=>{try{await CLOUD.db.collection('hop').doc(d.id).delete();HOP.list=null;delete MASTER.data.hop;masterLoad('hop')}catch(e){fail(e)}},'Delete');$('cfS').textContent='It disappears from Lounge Hop. Their own lounge isn\'t changed.'})}
 function masterPowers(B){const on=GLOBAL.x2>Date.now(),evf=GLOBAL.ev||'auto',E=curEvent();
   B.innerHTML+=`<div class="lbl">📣 Message to every player</div><textarea class="tin" id="mpMsg" rows="2" maxlength="300" placeholder="Shows up for everyone next time they play" aria-label="Message to every player" style="width:100%;resize:vertical;font-size:16px"></textarea><button class="big blue" id="mpSend" type="button">Send to everyone</button>${GLOBAL.msg?`<p class="muted">Last message: "${esc(GLOBAL.msg)}" · ${agoTxt(GLOBAL.mt)}</p>`:''}
-    <div class="lbl" style="margin-top:14px">💰 Double coins</div><div class="row2"><div><div class="lil" style="font-size:17px">${on?'On for '+untilTxt(GLOBAL.x2)+' more':'Off'}</div><div class="muted">Everyone earns 2× coins from the arcade, playtime, daily rewards and party games</div></div><button class="tog ${on?'on':''}" id="mpX2" type="button">${on?'Turn off':'24 hours'}</button></div>
+    <div class="lbl" style="margin-top:14px">💰 Double cash</div><div class="row2"><div><div class="lil" style="font-size:17px">${on?'On for '+untilTxt(GLOBAL.x2)+' more':'Off'}</div><div class="muted">Everyone earns 2× cash from the arcade, playtime, daily rewards and party games</div></div><button class="tog ${on?'on':''}" id="mpX2" type="button">${on?'Turn off':'24 hours'}</button></div>
     <div class="lbl" style="margin-top:14px">🎉 Event</div><p class="muted">Right now: ${E?E.e+' '+esc(E.n):'no event'}${evf==='auto'?' (automatic by date)':' (you picked this)'}</p><div class="chips">${[['auto','Automatic'],['none','No event'],...EVENTS.map(e=>[e.id,e.e+' '+e.n])].map(([id,n])=>`<button class="chip ${evf===id?'on':''}" data-mev="${id}" type="button">${esc(n)}</button>`).join('')}</div>
     <p class="muted" style="margin-top:12px">Gifts and resets are on the Rooms and Crew lounges tabs. Hiding lounges is on the Lounge Hop tab.</p>`;
   const put=async(o,ok)=>{try{await CLOUD.db.collection('config').doc('global').set(o,{merge:true});Object.assign(GLOBAL,o);evDecor();x2UI();toast(ok,3000);sfx('buy');renderPanel()}catch(e){toast(perm(e)?'Firebase said no. Publish the new rules first.':'That didn\'t go through. Try again.',3500);sfx('err')}};
   $('mpSend').onclick=()=>{const t=$('mpMsg').value.trim().slice(0,300);if(!t){toast('Type a message first');return}put({msg:t,mt:Date.now()},'📣 Sent. Everyone sees it next time they open the game (or within 5 minutes).');SAVE.seenMsg=Date.now()+1000;save()};
-  $('mpX2').onclick=()=>put({x2:on?0:Date.now()+864e5},on?'Double coins is off':'💰 Double coins is on for 24 hours');
+  $('mpX2').onclick=()=>put({x2:on?0:Date.now()+864e5},on?'Double cash is off':'💰 Double cash is on for 24 hours');
   B.querySelectorAll('[data-mev]').forEach(b=>b.onclick=()=>put({ev:b.dataset.mev},'Event set: '+b.textContent))}
 
 /* ---------- panels and network messages added by this section ---------- */
 const XPANEL={profile:profilePanel,explore:explorePanel};
-const XNET={light:d=>{const P=PEOPLE.get(d.id);if(P&&P!==ME){setSmoke(P,{k:(P.net&&P.net.smk&&P.net.smk.k)||'reg'});P.smk.lit=false;P.lightT=2.2}},puff:d=>{const P=PEOPLE.get(d.id);if(P&&P!==ME)puff(P,false)},fr:onFriendMsg,triv:onTriv,pet:d=>{if(d.id&&d.id!==SAVE.id)petTrick(d.id,false)},dob:d=>{const P=PEOPLE.get(d.id);if(P)logLine('','💃 '+P.name+' scored '+(d.s|0).toLocaleString()+' in the Dance-off!','',true)}};
-function featFrame(dt,t){stepSmoke(dt);if(DNC.pending&&!DNC.on){if(Date.now()-DNC.pending>20000||!ME.path.length&&!onDanceFloor())DNC.pending=0;else if(onDanceFloor()&&Math.abs(ME.x-danceFloor().x)<danceFloor().hw-.8&&Math.abs(ME.z-danceFloor().z)<danceFloor().hd-.6){DNC.pending=0;ME.path=[];ME.then=null;ME.anim='idle';danceStart()}}stepPets(dt,t);evFrame(dt,t);fxFrame(dt);danceFrame(dt);trivFrame();
+const XNET={rain:d=>{const P=PEOPLE.get(d.id);if(P&&P!==ME){P.rainT=.6;throwBills(P,Math.max(1,Math.min(40,d.n|0)))}},light:d=>{const P=PEOPLE.get(d.id);if(P&&P!==ME){setSmoke(P,{k:(P.net&&P.net.smk&&P.net.smk.k)||'reg'});P.smk.lit=false;P.lightT=2.2}},puff:d=>{const P=PEOPLE.get(d.id);if(P&&P!==ME)puff(P,false)},fr:onFriendMsg,triv:onTriv,pet:d=>{if(d.id&&d.id!==SAVE.id)petTrick(d.id,false)},dob:d=>{const P=PEOPLE.get(d.id);if(P)logLine('','💃 '+P.name+' scored '+(d.s|0).toLocaleString()+' in the Dance-off!','',true)}};
+function featFrame(dt,t){stepSmoke(dt);stepRain();stepBills(Math.min(.05,dt),t);if(DNC.pending&&!DNC.on){if(Date.now()-DNC.pending>20000||!ME.path.length&&!onDanceFloor())DNC.pending=0;else if(onDanceFloor()&&Math.abs(ME.x-danceFloor().x)<danceFloor().hw-.8&&Math.abs(ME.z-danceFloor().z)<danceFloor().hd-.6){DNC.pending=0;ME.path=[];ME.then=null;ME.anim='idle';danceStart()}}stepPets(dt,t);evFrame(dt,t);fxFrame(dt);danceFrame(dt);trivFrame();
   const db=$('danceBtn'),show=!DNC.on&&!DECO.on&&!!ME&&ME.anim!=='walk'&&onDanceFloor();if(db.hidden===show)db.hidden=!show}
 
 /* ---------- wiring ---------- */
 (()=>{const dz=$('dance');dz.querySelectorAll('[data-ln]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();danceHit(+b.dataset.ln)}));$('dcClose').onclick=danceClose;$('dcAgain').onclick=()=>{$('dcRes').hidden=true;DNC.on=false;danceStart()};$('dcDone').onclick=danceClose;
   addEventListener('keydown',e=>{if(!DNC.on||e.target.tagName==='INPUT')return;const k={arrowleft:0,arrowdown:1,arrowup:2,arrowright:3,a:0,s:1,w:2,d:3}[e.key.toLowerCase()];if(k!=null){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)danceHit(k)}},true);
   addEventListener('resize',()=>{if(DNC.on)danceSize()});$('danceBtn').onclick=()=>danceStart();$('tClose').onclick=()=>{$('triv').hidden=true};
-  $('annOk').onclick=()=>{$('ann').hidden=true};$('hopLike').onclick=hopLike;$('lvChip').onclick=()=>openProfile(SAVE.id);$('x2Chip').onclick=()=>toast('💰 Double coins weekend! Everything you earn is doubled for '+untilTxt(GLOBAL.x2));
+  $('annOk').onclick=()=>{$('ann').hidden=true};$('hopLike').onclick=hopLike;$('lvChip').onclick=()=>openProfile(SAVE.id);$('x2Chip').onclick=()=>toast('💰 Double cash! Everything you earn is doubled for '+untilTxt(GLOBAL.x2));
   lvUI();evDecor();
   setTimeout(()=>{loadGlobal();checkInbox()},4000);setInterval(()=>{if(document.visibilityState==='visible'){loadGlobal();checkInbox();hopLikesCheck()}},300000);
   setInterval(()=>{if(document.visibilityState!=='visible'||!ME)return;addXP(5);pushOnline();publishHop();x2UI();evDecor()},60000);
@@ -2451,7 +2452,7 @@ function packImg(k){if(PACKIMG[k])return PACKIMG[k];const C=CIGS[k],c=document.c
   x.save();x.translate(80,84);x.rotate(-.12);x.fillStyle='rgba(0,0,0,.35)';x.fillRect(-36,-46,80,104);x.fillStyle=C.box;x.fillRect(-40,-52,80,104);x.fillStyle=C.band;x.fillRect(-40,-52,80,30);x.fillStyle='rgba(255,255,255,.18)';x.fillRect(-40,-52,12,104);
   [-22,-6,10,26].forEach((cx,i)=>{x.fillStyle='#f4f4f8';x.fillRect(cx-6,-78+i%2*6,12,30);x.fillStyle='#'+C.filter.toString(16).padStart(6,'0');x.fillRect(cx-6,-78+i%2*6,12,12)});x.fillStyle=C.band;x.fillRect(-40,-52,80,6);
   x.fillStyle=C.box;x.font='900 15px "Lilita One",sans-serif';x.textAlign='center';x.fillText('VIBE',0,-32);x.fillStyle='#f4f4f8';x.font='900 13px sans-serif';x.fillText(k==='men'?'MENTHOL':'CLASSIC',0,6);x.fillText('20',0,26);x.restore();return PACKIMG[k]=c.toDataURL()}
-function buyCigs(k,sure){const C=CIGS[k],pr=C.price;if(SAVE.coins<pr){sfx('err');toast('You need '+(pr-SAVE.coins)+' more coins');return}
+function buyCigs(k,sure){const C=CIGS[k],pr=C.price;if(SAVE.coins<pr){sfx('err');toast('You need $'+(pr-SAVE.coins)+' more');return}
   if(!sure){askBuy('Buy a '+C.n.toLowerCase()+'?',pr,packImg(k),()=>buyCigs(k,true));$('cfS').innerHTML+='<br>20 cigarettes · you have '+SAVE.cigs+' left';return}
   addCoins(-pr);SAVE.cigs+=20;SAVE.cigKind=k;save();sfx('buy');toast('Got a '+C.n.toLowerCase()+' 🚬 Tap Light up to smoke one');smokeUI();renderPanel()}
 function hangShop(){return`<p class="muted">Light up with the 🚬 button next to the emotes. Each cigarette burns down as you smoke, and a pack has 20. Your crew sees the smoke too.</p>
@@ -2490,6 +2491,37 @@ function stepSmoke(){const now=performance.now(),dt=Math.min(.25,(now-(stepSmoke
   for(const s of SMK){if(!s.on)continue;s.t+=dt;const k=s.t/s.life;if(k>=1){s.on=false;s.sp.visible=false;continue}s.sp.position.addScaledVector(s.v,dt);s.v.multiplyScalar(1-dt*1.2);s.v.y+=dt*.12;s.sp.scale.setScalar(s.s0*(1+k*3.5));s.sp.material.opacity=s.op*(1-k)*Math.min(1,s.t*6)}}
 (()=>{$('smkBtn').onclick=()=>{audio();if(ME&&ME.smk)puff(ME,true);else lightUp()};$('smkOut').onclick=()=>putOut('You put it out');setTimeout(smokeUI,500)})();
 
+/* ---------- Make it rain: tap to toss a stack, hold to keep throwing (it speeds up and costs more the longer you hold) ---------- */
+const RAIN={on:false,t0:0,spent:0,acc:0,owed:0,net:0,netT:0,cheer:false,thrown:0,hint:0};
+const BILLS=[];let billMat=null;const billGeo=new THREE.PlaneGeometry(.46,.22);
+function billMatF(){return billMat||(billMat=new THREE.MeshBasicMaterial({side:THREE.DoubleSide,map:ctex(128,64,(x,w,h)=>{const g=x.createLinearGradient(0,0,w,h);g.addColorStop(0,'#8be38a');g.addColorStop(1,'#3fa84a');x.fillStyle=g;x.fillRect(0,0,w,h);
+  x.strokeStyle='#1c6e2a';x.lineWidth=4;x.strokeRect(4,4,w-8,h-8);x.fillStyle='#d6f5c8';x.beginPath();x.ellipse(w/2,h/2,17,20,0,0,7);x.fill();x.fillStyle='#1c6e2a';x.font='900 30px "Lilita One",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('$',w/2,h/2+2);
+  x.font='900 13px sans-serif';x.fillText('100',18,14);x.fillText('100',w-18,h-12)})}))}
+function throwBills(A,n){if(!A||!A.g.visible)return;A.armR.updateMatrixWorld(true);const hand=new THREE.Vector3(0,-1.05,.12);A.armR.localToWorld(hand);const fx=Math.sin(A.yaw),fz=Math.cos(A.yaw);
+  for(let i=0;i<n;i++){let b=BILLS.find(q=>!q.on);if(!b){if(BILLS.length<260){const m=new THREE.Mesh(billGeo,billMatF());scene.add(m);b={m,on:false};BILLS.push(b)}else b=BILLS.reduce((o,q)=>q.t>o.t?q:o)}
+    const sp=1.8+Math.random()*2.8,side=(Math.random()-.5)*5;b.on=true;b.m.visible=true;b.m.material.opacity=1;b.m.position.copy(hand);b.v=new THREE.Vector3(fx*sp+fz*side*.7,2.2+Math.random()*2.4,fz*sp-fx*side*.7);
+    b.spin=new THREE.Vector3((Math.random()-.5)*12,(Math.random()-.5)*12,(Math.random()-.5)*12);b.m.rotation.set(Math.random()*6,Math.random()*6,Math.random()*6);b.t=0;b.land=false;b.ph=Math.random()*6;b.area=A.area}}
+function stepBills(dt,t){for(const b of BILLS){if(!b.on)continue;b.t+=dt;b.m.visible=!!ME&&b.area===ME.area;
+    if(!b.land){b.v.y-=4.2*dt;b.v.x*=1-dt*1.6;b.v.z*=1-dt*1.6;if(b.v.y<-1.5)b.v.y=-1.5+Math.sin(t*3+b.ph)*.2;b.m.position.addScaledVector(b.v,dt);b.m.position.x+=Math.sin(t*4+b.ph)*dt*.5;
+      b.m.rotation.x+=b.spin.x*dt;b.m.rotation.y+=b.spin.y*dt;b.m.rotation.z+=b.spin.z*dt;if(b.v.y<0)b.spin.multiplyScalar(1-dt*.8);
+      if(b.m.position.y<=.03){b.m.position.y=.02+Math.random()*.02;b.land=true;b.lt=b.t;b.m.rotation.set(-Math.PI/2,0,Math.random()*6)}}
+    else{const k=b.t-b.lt;if(k>9){b.m.material.opacity=1;b.on=false;b.m.visible=false}else if(k>8)b.m.visible=b.m.visible&&Math.floor(k*10)%2===0}}}
+function rainStart(){if(!ME)return;audio();if(SAVE.coins<=0){sfx('err');toast('You\'re out of cash! Hit the arcade or claim your daily reward');return}if(['dance1','dance2','dance3','lie'].includes(ME.anim)){ME.emT=0;ME.anim=ME.seat?'sit':'idle'}
+  RAIN.on=true;RAIN.t0=performance.now();RAIN.spent=0;RAIN.acc=0;RAIN.thrown=0;RAIN.cheer=false;$('rainBtn').classList.add('sel');rainBill(3)}
+function rainStop(){if(!RAIN.on)return;const held=(performance.now()-RAIN.t0)/1000;if(held<.3&&RAIN.thrown<10)rainBill(10-RAIN.thrown);RAIN.on=false;$('rainBtn').classList.remove('sel');rainSettle();
+  if(RAIN.spent){toast('💸 You made it rain $'+RAIN.spent.toLocaleString()+'!',2200);if(RAIN.spent>=500)fxBurst(0x6dff6a)}}
+function rainBill(n){n=Math.min(n,SAVE.coins-RAIN.owed);if(n<=0){if(RAIN.on){RAIN.on=false;$('rainBtn').classList.remove('sel');rainSettle();toast('💸 That\'s all your cash! You made it rain $'+RAIN.spent.toLocaleString())}return}
+  RAIN.owed+=n;RAIN.spent+=n;RAIN.thrown+=n;RAIN.net+=n;ME.rainT=.45;throwBills(ME,n);for(let i=0;i<Math.min(n,4);i++)tone(1500+Math.random()*900,.03,.012,'square',i*.03)}
+function rainSettle(){if(RAIN.owed>0){const k=RAIN.owed;RAIN.owed=0;addCoins(-k)}if(RAIN.net>0){send({k:'rain',id:SAVE.id,n:Math.min(40,RAIN.net)});RAIN.net=0}}
+function stepRain(){const now=performance.now(),dt=Math.min(.25,(now-(stepRain.t||now))/1000);stepRain.t=now;
+  for(const A of PEOPLE.values())if(A.rainT>0)A.rainT-=dt;
+  if(RAIN.on){const held=(now-RAIN.t0)/1000,rate=Math.min(30,5+held*held*3);RAIN.acc+=rate*dt;const n=Math.floor(RAIN.acc);if(n>0){RAIN.acc-=n;rainBill(n)}
+    if(now-RAIN.netT>250){RAIN.netT=now;rainSettle();$('rainBtn').textContent='💸 $'+RAIN.spent.toLocaleString()}
+    if(!RAIN.cheer&&held>.8){RAIN.cheer=true;for(const P of PEOPLE.values())if(P.kind==='bot'&&P.area===ME.area&&Math.hypot(P.x-ME.x,P.z-ME.z)<10){emote(P,'cheer',false);if(Math.random()<.6){say(P,['Ayyy 💸','Make it rain!!','Big spender 🤑','Money moves 💰'][Math.floor(Math.random()*4)])}}}}
+  else if($('rainBtn').textContent!=='💸 Rain')$('rainBtn').textContent='💸 Rain'}
+(()=>{const b=$('rainBtn');b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}rainStart()});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,rainStop));
+  b.addEventListener('contextmenu',e=>e.preventDefault());addEventListener('keydown',e=>{if(e.key==='m'&&!e.repeat&&e.target.tagName!=='INPUT')rainStart()});addEventListener('keyup',e=>{if(e.key==='m')rainStop()})})();
+
 function enter(){$('hello').hidden=true;setTimeout(()=>{checkBadges();pushOnline(true);lvUI()},5000);setTimeout(smokeUI,800);setTimeout(()=>{publishRoom();publishLounge()},3000);document.body.classList.remove('inmenu');if(ME)return;ME=addPerson(SAVE.id,SAVE.name,SAVE.look,'me');{const sp=[[-1,4],[2.5,3.8],[-4,3.2],[4,1.2],[-3,-2],[2,-3]];const k=sp[Math.floor(Math.random()*sp.length)];ME.x=k[0]+(Math.random()-.5);ME.z=k[1]+(Math.random()-.5)}ME.yaw=Math.PI;CAM.yaw=.25;
   $('coinN').textContent=SAVE.coins.toLocaleString();refreshDot();updBots();
   logLine('','Welcome to the lounge, '+SAVE.name+'! Tap the floor to walk, tap a couch to sit, tap an arcade to play.','',true);
@@ -2505,7 +2537,7 @@ const PRESETS=[{skin:3,hair:'longwaves',hairCol:1,hat:'none',face:'lashes',top:'
 const grantLook=L=>{['hair','hat','face','top','bottom','shoes'].forEach(k=>{const id=k+':'+L[k];if(IT[id]&&!SAVE.owned.includes(id))SAVE.owned.push(id)});(L.acc||[]).forEach(a=>{const id='acc:'+a;if(IT[id]&&!SAVE.owned.includes(id))SAVE.owned.push(id)})};
 function hello(){$('hello').hidden=false;document.body.classList.add('inmenu');$('loadMsg').hidden=true;$('hName').value=SAVE.name||'';let pick=0;const box=$('presets');const back=!!(SAVE.name&&SAVE.look);
   $('mNew').hidden=back;$('mMe').hidden=!back;
-  if(back){$('mMeImg').src=thumbLook(SAVE.look);$('mHi').textContent='Welcome back, '+SAVE.name+'!';$('mStats').textContent='⭐ Level '+level()+' · 🪙 '+(SAVE.coins|0).toLocaleString()+' coins · '+((SAVE.owned||[]).length)+' items · '+((SAVE.room||[]).length)+' things in your room'}
+  if(back){$('mMeImg').src=thumbLook(SAVE.look);$('mHi').textContent='Welcome back, '+SAVE.name+'!';$('mStats').textContent='⭐ Level '+level()+' · 💵 $'+(SAVE.coins|0).toLocaleString()+' · '+((SAVE.owned||[]).length)+' items · '+((SAVE.room||[]).length)+' things in your room'}
   else{const draw=()=>{box.innerHTML='';PRESETS.forEach((p,i)=>{const b=document.createElement('button');b.type='button';b.className='card'+(i===pick?' on':'');b.setAttribute('aria-label','Look '+(i+1));const img=document.createElement('img');img.alt='';
     img.src=thumbLook(p);b.append(img);b.onclick=()=>{pick=i;draw()};box.append(b)})};draw()}
   const crew=(QS.get('crew')||'').replace(/\D/g,'');$('hCrew').textContent=crew.length===6&&crew!==SAVE.ch?'You were invited to crew '+crew+'. You\'ll join them when you play.':SAVE.ch?'You\'re in crew '+SAVE.ch+'.':'';
@@ -2525,13 +2557,13 @@ hello();   /* the main menu shows every time the game opens */
 requestAnimationFrame(loop);
 
 /* auto-update: the published copy is stamped with a build id; version.json on the site names the newest one */
-const BUILD='20261228011132';
+const BUILD='20261228012945';
 (function(){if(BUILD.startsWith('__')||location.protocol==='file:')return;let newest=null;
   const check=()=>fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v&&j.v!==BUILD){newest=j.v;$('upd').hidden=false}}).catch(()=>{});
   $('upd').onclick=()=>{const q=new URLSearchParams(location.search);q.set('v',newest||Date.now());location.replace(location.pathname+'?'+q.toString())};
   setTimeout(check,8000);setInterval(check,60000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check()})})();
 setTimeout(cloudInit,300);setInterval(()=>{publishRoom();publishLounge()},30000);setInterval(()=>{if(!DECO.on&&!MASTER.view)refreshLounge()},1500);$('mView').onclick=masterExit;   /* follow crew changes and the admin's design */
-window.__VL={lightUp,puff,putOut,buyCigs,setSmoke,SMK,nowS,danceGo,danceClose,IT,ITEMS,renderPanel,walkTo,XFURN,trivSend,GLOBAL,DROP,dropToday,priceOf,level,addXP,checkBadges,BADGES,PETOBJ,PETS,makePet,petTrick,curEvent,evDecor,EVENTS,HOP,hopView,hopLoad,publishHop,FR_IN,FR_SENT,friendReq,openProfile,TRIV,trivStart,DNC,danceStart,danceHit,danceEnd,onDanceFloor,masterSend,loadGlobal,checkInbox,applyInbox,pushOnline,friendsLoad,FRS,get exTab(){return exTab},set exTab(v){exTab=v},get shopTab(){return shopTab},set shopTab(v){shopTab=v},get invTab(){return invTab},set invTab(v){invTab=v},MASTER,isMaster,masterView,masterExit,publishLounge,publishRoom,sendPos,PEOPLE,LOBJ,loungeDecoStart,layoutLounge,myLounge,LOUNGE_DEFAULT,get LAYOUT(){return LAYOUT},SEATS,updBots,save,CLOUD,cloudPush,findPath,navFor,FITS,buyFit,FTOP,FBOT,ADMIN,adm,isAdmin,surfaceAt,arcadeTap,JOY,setDrink,sip,passTo,takeDrink,FRIDGE,GAMES,TVPLACES,tvPlace,ROOM,ROOMSIZES,askBuy,PRESETS,BOTS,tvPos,tvSync,inviteTo,sendOut,ROOMS,addPerson,sitOn,layoutRoom,mk:makeAvatar,TVS,tvSet,ytId,get YTP(){return YTP},get ME(){return ME},PEOPLE,SAVE,SEATS,OBST,NET,openPanel,closePanel,openArcade,arcadeTap,get AG(){return AG},goRoom,goLounge,decoStart,ROOMOBJ,tap,CAM,emote,buy,addCoins,camera,renderer};
+window.__VL={RAIN,BILLS,rainStart,rainStop,throwBills,lightUp,puff,putOut,buyCigs,setSmoke,SMK,nowS,danceGo,danceClose,IT,ITEMS,renderPanel,walkTo,XFURN,trivSend,GLOBAL,DROP,dropToday,priceOf,level,addXP,checkBadges,BADGES,PETOBJ,PETS,makePet,petTrick,curEvent,evDecor,EVENTS,HOP,hopView,hopLoad,publishHop,FR_IN,FR_SENT,friendReq,openProfile,TRIV,trivStart,DNC,danceStart,danceHit,danceEnd,onDanceFloor,masterSend,loadGlobal,checkInbox,applyInbox,pushOnline,friendsLoad,FRS,get exTab(){return exTab},set exTab(v){exTab=v},get shopTab(){return shopTab},set shopTab(v){shopTab=v},get invTab(){return invTab},set invTab(v){invTab=v},MASTER,isMaster,masterView,masterExit,publishLounge,publishRoom,sendPos,PEOPLE,LOBJ,loungeDecoStart,layoutLounge,myLounge,LOUNGE_DEFAULT,get LAYOUT(){return LAYOUT},SEATS,updBots,save,CLOUD,cloudPush,findPath,navFor,FITS,buyFit,FTOP,FBOT,ADMIN,adm,isAdmin,surfaceAt,arcadeTap,JOY,setDrink,sip,passTo,takeDrink,FRIDGE,GAMES,TVPLACES,tvPlace,ROOM,ROOMSIZES,askBuy,PRESETS,BOTS,tvPos,tvSync,inviteTo,sendOut,ROOMS,addPerson,sitOn,layoutRoom,mk:makeAvatar,TVS,tvSet,ytId,get YTP(){return YTP},get ME(){return ME},PEOPLE,SAVE,SEATS,OBST,NET,openPanel,closePanel,openArcade,arcadeTap,get AG(){return AG},goRoom,goLounge,decoStart,ROOMOBJ,tap,CAM,emote,buy,addCoins,camera,renderer};
 }
 </script>
 </body>
