@@ -343,7 +343,7 @@ html,body{-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
   <div class="mrow"><button class="big dark" id="mCrew" type="button">👥 Crew</button><button class="big dark" id="hSign" type="button" hidden>☁️ Sign in with Google</button><div id="mAcct" hidden></div></div>
   <div id="mCrewBox" hidden></div>
   </div>
-  <div class="mfoot"><button class="ibtn" id="mSnd" type="button" aria-label="Sound effects"></button><button class="ibtn" id="mMus" type="button" aria-label="Music"></button><div class="mnews" id="mNews">✨ NEW: 💸 Make it rain · pets · levels + badges · Dance-off · Crew Trivia · Lounge Hop · New Year's event 🎆</div></div>
+  <div class="mfoot"><button class="ibtn" id="mSnd" type="button" aria-label="Sound effects"></button><button class="ibtn" id="mMus" type="button" aria-label="Music"></button><div class="mnews" id="mNews">✨ NEW: 🍸 VIP lounge (18+) · 💸 Make it rain · pets · levels + badges · Dance-off · Crew Trivia · Lounge Hop · New Year's event 🎆</div></div>
 </div></div>
 
 <script>
@@ -487,7 +487,7 @@ function tube(pts,r,c,parent,closed=false){const curve=new THREE.CatmullRomCurve
    AVATARS: blocky, made of boxes, rebuilt when the look changes
    ========================================================================================= */
 const DRINKS={soda:{n:'Soda',e:'🥤'},wine:{n:'Wine',e:'🍷'},beer:{n:'Beer',e:'🍺'},water:{n:'Water',e:'💧'}};
-function drinkMesh(t){const g=new THREE.Group();
+function drinkMesh(t){const g=new THREE.Group();if(XDRINK[t]){XDRINK[t](g);g.traverse(o=>{o.userData.drinkPart=true});return g}
   if(t==='soda'){cyl(.075,.075,.24,mat(0xd8262f),0,0,0,g,12);cyl(.07,.075,.02,mat(0xc8ccd6),0,.13,0,g,12);box(.06,.08,.01,mat(0xf4f4f8),0,.02,.075,g)}
   else if(t==='wine'){cyl(.012,.012,.14,mat(0xf4f4f8,{transparent:true,opacity:.8}),0,-.06,0,g,6);cyl(.05,.05,.01,mat(0xf4f4f8,{transparent:true,opacity:.8}),0,-.13,0,g,10);const bw=new THREE.Mesh(new THREE.SphereGeometry(.08,12,8,0,Math.PI*2,Math.PI*.35,Math.PI*.65),new THREE.MeshLambertMaterial({color:0xffffff,transparent:true,opacity:.45,side:THREE.DoubleSide}));bw.position.y=.1;bw.rotation.x=Math.PI;g.add(bw);sph(.06,mat(0x8a1030),0,.06,0,g,8).scale.y=.6}
   else if(t==='beer'){cyl(.06,.065,.2,mat(0x6b3d10,{transparent:true,opacity:.9}),0,0,0,g,10);cyl(.025,.04,.09,mat(0x6b3d10),0,.14,0,g,8);cyl(.027,.027,.02,mat(0xffc21f),0,.19,0,g,8);box(.08,.07,.01,mat(0xf4ead8),0,0,.062,g)}
@@ -1075,6 +1075,11 @@ const a=A.anim,s=A.at;const L=A.legL,R=A.legR,AL=A.armL,AR=A.armR;
   else if(a==='dance1'){const b=Math.sin(s*8);alx=-1.6+b*.9;arx=-1.6-b*.9;lx=Math.max(0,b)*.5;rx=Math.max(0,-b)*.5;hipY=1.05+Math.abs(b)*.1;body=b*.25}
   else if(a==='dance2'){const b=Math.sin(s*6);alz=1.2+b*.6;arz=-1.2+b*.6;hipY=1.0+Math.abs(Math.cos(s*6))*.15;tz=b*.15;hy=b*.3}
   else if(a==='dance3'){const b=Math.sin(s*10);alx=-2.6;arx=Math.sin(s*5)*1.2-1;lx=b*.4;rx=-b*.4;body=s*4%(Math.PI*2);hipY=1.05+Math.abs(b)*.08}
+  else if(a==='p_spin'){const b=Math.sin(s*3.8);alx=-2.95;alz=-.15;arx=-1.3;arz=-1.1+b*.2;lx=-1.1;rx=.25+b*.15;hipY=1.15;tz=.18;hx=-.15;hy=.3}
+  else if(a==='p_climb'){const c=(s%4.5)/4.5,up=c<.6?c/.6:1-(c-.6)/.4;alx=-3.0;arx=-2.75;alz=-.1;arz=.1;lx=-1.05+up*.3;rx=-.35-up*.5;hipY=1.05+up*1.8;ty=-.05}
+  else if(a==='p_hang'){const b=Math.sin(s*1.6);hipY=3.3;alx=arx=-2.9+b*.15;alz=.4;arz=-.4;lx=-.35+b*.12;rx=.55-b*.12;hx=.25}
+  else if(a==='p_twerk'){const b=Math.sin(s*16);hipY=.84+Math.abs(b)*.06;ty=.55;lx=rx=-.8;alx=arx=-.7;alz=.08;arz=-.08;lieRot=b*.1;hx=-.35;tz=Math.sin(s*8)*.05}
+  else if(a==='p_roll'){const b=Math.sin(s*2.6),c2=Math.cos(s*2.6);alx=-2.4+b*.3;alz=.2;arx=-.8+c2*.5;arz=-.5;ty=b*.22;tz=c2*.08;hx=-b*.25;hy=c2*.2;hipY=1.0+b*.06;lx=b*.12;rx=-b*.12}   /* VIP stage moves */
   else{const b=Math.sin(t*1.8+A.x);alx=b*.04;arx=-b*.04;ty=b*.01;alz=.05;arz=-.05}
   if(A.seat&&a!=='sit'){lx=rx=-1.45;hipY=sitH(A)}
   if(A.drink&&!['wave','cheer','dance1','dance2','dance3'].includes(a)){if(A.sipT>0){arx=-2.35;arz=-.25;hx=-.28}else{arx=a==='lie'?-2.0:-1.05;arz=-.12}}   /* hold the drink in front, bring it up to sip */
@@ -1389,7 +1394,7 @@ function tap(cx,cy){if(!ME)return;if(DECO.on){decoTap(cx,cy);return}if(petTap(cx
   const hits=pick(cx,cy,[...ACTS.filter(a=>a.parent&&a.parent.visible!==false&&inArea(a)),...FLOORS.filter(f=>f.userData.floor===ME.area),...people,...(ME.area==='lounge'?LOBJ:ROOMOBJ).map(o=>o.g)]);
   for(const h of hits){
     const pa=[...PEOPLE.values()].find(p=>isChild(p.g,h.object));if(pa&&pa!==ME){if(PASSING){passTo(pa);return}faceAndWave(pa);openProfile(pa.id);return}
-    const fo=h.object.userData.furnObj;if(fo&&fo.it.v==='tv'){openPanel('tv');return}
+    const fo=h.object.userData.furnObj;if(fo&&fo.it.v==='tv'){openPanel('tv');return}if(fo&&fo.it.v==='vipstage'){openPanel('pole');return}if(fo&&fo.it.v==='vipbar'){const r=(fo.it.r||0)*Math.PI/2;walkTo(ME,fo.g.position.x+Math.sin(r)*2.1,fo.g.position.z+Math.cos(r)*2.1,()=>{ME.yaw=r+Math.PI;openPanel('vipbar')});sfx('tap');return}
     if(fo&&fo.it.v==='laptop'){openPanel('laptop');return}
     if(fo&&fo.it.v==='fridge'){const r=(fo.it.r||0)*Math.PI/2;walkTo(ME,fo.g.position.x+Math.sin(r)*1.5,fo.g.position.z+Math.cos(r)*1.5,()=>{ME.yaw=r+Math.PI;FRIDGE.open=fo;sfx('door');setTimeout(()=>openPanel('fridge'),350)});sfx('tap');return}if(fo){if(fo.seats&&fo.seats.length){goSit(fo.seats,h.point);return}if(fo.it.v==='arcade'){walkTo(ME,fo.g.position.x+1.2,fo.g.position.z+1.2,()=>openArcade('stack'));return}
       const cg={neonbox:'bricks',retro8:'snake',cubepod:'hop',L_stack:'stack',L_catch:'catch'}[fo.it.v];if(cg){const r=(fo.it.r||0)*Math.PI/2;walkTo(ME,fo.g.position.x+Math.sin(r)*1.6,fo.g.position.z+Math.cos(r)*1.6,()=>{ME.yaw=r+Math.PI;openArcade(cg)});sfx('tap');return}continue}
@@ -1397,6 +1402,7 @@ function tap(cx,cy){if(!ME)return;if(DECO.on){decoTap(cx,cy);return}if(petTap(cx
     if(a){if(a.type==='couch'){goSit(a.seats,h.point);return}
       if(a.type==='arcade'){const g=ACTS.find(x=>{let f=false;x.traverse(m=>{if(m===h.object)f=true});return f});const wp=g.position;walkTo(ME,wp.x-1.8,wp.z,()=>{ME.yaw=Math.PI/2;openArcade(a.game)});sfx('tap');return}
       if(a.type==='tv'){openPanel('tv');return}
+      if(a.type==='door'&&a.to==='vip'){walkTo(ME,LOUNGE.x1-1.5,11,()=>goVip());sfx('tap');return}
       if(a.type==='door'){if(a.to==='room')walkTo(ME,LOUNGE.x1-1.5,5.6,()=>goRoom(SAVE.id));else walkTo(ME,ROOM.x0+1.5,0,()=>goLounge());sfx('tap');return}}
     if(h.object.userData.floor===ME.area){walkTo(ME,h.point.x,h.point.z);sendPos(true);sfx('step');marker(h.point);return}}}
 function isChild(root,o){while(o){if(o===root)return true;o=o.parent}return false}
@@ -1449,7 +1455,7 @@ function goRoom(owner){if(!ME)return;const mine=owner===SAVE.id;let list=SAVE.ro
   stand(ME);
   layoutRoom(list,col,owner,mine?SAVE.roomLvl:(PEOPLE.get(owner).roomData.lv|0));ME.area='room';ME.room=owner;ME.x=ROOM.x0+1.6;ME.z=0;ME.yaw=Math.PI/2;ME.path=[];CAM.cy=null;WORLD.room.visible=true;
   tvSwitch();toast(mine?'Your room! Buy furniture in the Shop, then place it from your Inventory':'You\'re visiting '+(PEOPLE.get(owner)||{}).name+'\'s room');sfx('door');sendPos(true);refreshRoomBtn()}
-function goLounge(){if(!ME)return;if(MASTER.view){MASTER.view=null;$('mView').hidden=true;$('hopLike').hidden=true;layoutLounge(myLounge())}stand(ME);if(DECO.on)decoEnd();ME.area='lounge';ME.room=null;ME.x=LOUNGE.x1-1.8;ME.z=5.6;ME.yaw=-Math.PI/2;ME.path=[];CAM.cy=null;tvSwitch();sfx('door');sendPos(true);refreshRoomBtn()}
+function goLounge(){if(!ME)return;if(MASTER.view){MASTER.view=null;$('mView').hidden=true;$('hopLike').hidden=true;layoutLounge(myLounge())}stand(ME);if(DECO.on)decoEnd();const fromVip=String(ME.room||'').startsWith('vip:');ME.area='lounge';ME.room=null;ME.x=LOUNGE.x1-1.8;ME.z=fromVip?11:5.6;ME.yaw=-Math.PI/2;ME.path=[];CAM.cy=null;tvSwitch();sfx('door');sendPos(true);refreshRoomBtn()}
 function refreshRoomBtn(){roomBar();$('roomBtn').setAttribute('aria-label',ME&&ME.area==='room'?'Back to the lounge':'Go to my room');$('roomBtn').innerHTML=ME&&ME.area==='room'?
   '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><path d="M4 18c3-8 8-12 16-12M14 2l6 4-4 6"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9H3z"/><path d="M10 20v-6h4v6"/></svg>'}
 /* room invites: open to the whole crew, or invite only. The owner can send visitors back to the lounge */
@@ -1465,7 +1471,7 @@ function onAdm(d,self){if(!self&&!adminOf(d.from)&&!(d.from==='hub'&&d.a==='kick
   else if(d.a==='lounge'&&mine&&!self){if(ME.area!=='lounge'){goLounge();toast('The admin called everyone to the lounge')}}
   else if(d.a==='clear'){$('log').innerHTML='';logLine('','The admin cleared the chat','',true)}
   else if(d.a==='kick'&&d.to===SAVE.id&&!self){toast('You were removed from this crew by its admin',5000);SAVE.ch='';save();netStop();updBots()}}
-function admSync(q){if(!q||!q.adm)return;ADM_STATE={mute:Array.isArray(q.mut)?q.mut:[],ban:Array.isArray(q.ban)?q.ban:[],tvl:!!q.tvl};
+function admSync(q){if(!q||!q.adm)return;ADM_STATE={mute:Array.isArray(q.mut)?q.mut:[],ban:Array.isArray(q.ban)?q.ban:[],tvl:!!q.tvl,vip:Array.isArray(q.vip)?q.vip:[]};
   if(ADM_STATE.ban.includes(SAVE.id)&&SAVE.ch){toast('You were removed from this crew by its admin',5000);SAVE.ch='';save();netStop();updBots()}}
 const amMuted=()=>!isAdmin()&&ADM_STATE.mute.includes(SAVE.id);
 const tvLocked=()=>!isAdmin()&&(isAdmin()?ADMIN.tvLock:ADM_STATE.tvl);SAVE.roomLock=!!SAVE.roomLock;
@@ -1474,6 +1480,7 @@ const friends=()=>[...PEOPLE.values()].filter(p=>p.kind==='friend');
 const visitors=()=>friends().filter(p=>p.area==='room'&&p.room===SAVE.id);
 function roomBar(){const b=$('roomBar'),inRoom=!!ME&&ME.area==='room';b.hidden=!inRoom||DECO.on;document.body.classList.toggle('inroom',inRoom);if(!inRoom)return;
   if(ME.room===SAVE.id){const v=visitors().length;$('rbText').textContent='🏠 My Room'+(SAVE.roomLock?' · 🔒':'')+(v?' · '+v+' visitor'+(v>1?'s':''):'');$('rbBtn').textContent='Invite'}
+  else if(String(ME.room).startsWith('vip:')){$('rbText').textContent='🍸 VIP Lounge · 18+';$('rbBtn').textContent='Leave'}
   else{const o=PEOPLE.get(ME.room);$('rbText').textContent='🏠 '+(o?o.name:'A friend')+'\'s Room';$('rbBtn').textContent='Leave'}}
 $('rbBtn').onclick=()=>{sfx('tap');if(ME.room===SAVE.id)openPanel('room');else goLounge()};
 function inviteTo(id){if(!SAVE.ch||NET.state!=='on'){toast('Start a crew from the V menu first');return}
@@ -1538,7 +1545,7 @@ function stopMusic(){musicOn=false;if(musicNode){try{musicNode.gain.setTargetAtT
 function logLine(name,text,col,sys){const d=document.createElement('div');if(sys){d.className='sys';d.textContent=text}else{const b=document.createElement('b');b.style.color=col;b.textContent=name+': ';d.append(b,document.createTextNode(text))}
   if($('chat').classList.contains('gone')&&!(typeof sys!=='undefined'&&sys))$('chatDot').hidden=false;   /* new message while chat is hidden */
   const L=$('log');const atB=L.scrollHeight-L.scrollTop-L.clientHeight<30;L.append(d);while(L.children.length>60)L.firstChild.remove();if(atB)L.scrollTop=L.scrollHeight}
-$('chatForm').onsubmit=e=>{e.preventDefault();const v=$('chatIn').value.trim().slice(0,80);if(!v||!ME)return;if(amMuted()){toast('The admin muted you, so your messages don\'t send');return}$('chatIn').value='';say(ME,v);logLine(SAVE.name,v,ME.col);send({k:'chat',id:ME.id,t:v});sfx('chat');featChat();$('chatIn').blur()};
+$('chatForm').onsubmit=e=>{e.preventDefault();const v=$('chatIn').value.trim().slice(0,80);if(!v||!ME)return;if(amMuted()){toast('The admin muted you, so your messages don\'t send');return}$('chatIn').value='';const cv=inVip()?v:cleanChat(v);say(ME,cv);logLine((inVip()?'🍸 ':'')+SAVE.name,cv,ME.col);send({k:'chat',id:ME.id,t:cv,vip:inVip()?ME.room:undefined});sfx('chat');featChat();$('chatIn').blur()};
 function setChatShown(on){$('chat').classList.toggle('gone',!on);$('chatTog').setAttribute('aria-pressed',on);if(on)$('chatDot').hidden=true;SAVE.set.chatOff=!on;save();if(window.placeJoy)placeJoy()}
 $('chatTog').onclick=()=>{setChatShown($('chat').classList.contains('gone'));sfx('tap')};
 if(SAVE.set.chatOff){$('chat').classList.add('gone');$('chatTog').setAttribute('aria-pressed','false')}
@@ -1816,7 +1823,7 @@ function renderPanel(){const T=$('pTitle'),B=$('pBody');const k=panelKind;
       <div class="row2"><div><div class="lil" style="font-size:17px">Lock the Vibe TV</div><div class="muted">Only you can change the lounge TV</div></div><button class="tog ${ADMIN.tvLock?'on':''}" id="aTv" type="button" aria-pressed="${ADMIN.tvLock}">${ADMIN.tvLock?'ON':'OFF'}</button></div>
       <div class="btnrow" style="grid-template-columns:1fr 1fr 1fr;margin-top:10px"><button class="big blue" id="aAllCoins" type="button">+$100 to all</button><button class="big dark" id="aAllLounge" type="button">Everyone to lounge</button><button class="big dark" id="aClear" type="button">Clear chat</button></div>
       <div class="lbl" style="margin-top:14px">Players (${fr.length})</div>${fr.length?fr.map(p=>`<div style="padding:8px 0;border-bottom:1px solid var(--line)"><div class="lil" style="font-size:17px;color:${p.col}">${esc(p.name)}${ADMIN.mute.has(p.id)?' <span class="muted">· muted</span>':''}</div>
-        <div class="adm"><button class="tog on" data-ag="${esc(p.id)}" type="button">+$100</button><button class="tog" data-am="${esc(p.id)}" type="button">${ADMIN.mute.has(p.id)?'Unmute':'Mute'}</button><button class="tog" data-al="${esc(p.id)}" type="button">To lounge</button><button class="tog" data-ak="${esc(p.id)}" type="button" style="background:#c81e2c">Remove</button></div></div>`).join(''):'<p class="muted">Nobody else is on right now.</p>'}
+        <div class="adm"><button class="tog on" data-ag="${esc(p.id)}" type="button">+$100</button><button class="tog" data-am="${esc(p.id)}" type="button">${ADMIN.mute.has(p.id)?'Unmute':'Mute'}</button><button class="tog ${SAVE.vipOk.includes(p.id)?'on':''}" data-a18="${esc(p.id)}" type="button">${SAVE.vipOk.includes(p.id)?'🔞 18+ ✓':'🔞 Approve 18+'}</button><button class="tog" data-al="${esc(p.id)}" type="button">To lounge</button><button class="tog" data-ak="${esc(p.id)}" type="button" style="background:#c81e2c">Remove</button></div></div>`).join(''):'<p class="muted">Nobody else is on right now.</p>'}
       ${ADMIN.ban.size?`<div class="lbl" style="margin-top:14px">Removed (${ADMIN.ban.size})</div><button class="tog" id="aUnban" type="button">Let them back in</button>`:''}`;
     $('aSend').onclick=()=>{const t=$('aTxt').value.trim();if(!t)return;adm('ann','all',{text:t});$('aTxt').value=''};
     $('aTv').onclick=()=>{ADMIN.tvLock=!ADMIN.tvLock;sendPos(true);toast(ADMIN.tvLock?'Vibe TV locked':'Vibe TV unlocked');renderPanel()};
@@ -1824,11 +1831,12 @@ function renderPanel(){const T=$('pTitle'),B=$('pBody');const k=panelKind;
     B.querySelectorAll('[data-ag]').forEach(b=>b.onclick=()=>{adm('coins',b.dataset.ag,{n:100});toast('Sent $100')});
     B.querySelectorAll('[data-am]').forEach(b=>b.onclick=()=>{const id=b.dataset.am;ADMIN.mute.has(id)?ADMIN.mute.delete(id):ADMIN.mute.add(id);sendPos(true);renderPanel()});
     B.querySelectorAll('[data-al]').forEach(b=>b.onclick=()=>{adm('lounge',b.dataset.al);toast('Sent them to the lounge')});
+    B.querySelectorAll('[data-a18]').forEach(b=>b.onclick=()=>{const id=b.dataset.a18,P=PEOPLE.get(id),i=SAVE.vipOk.indexOf(id);if(i>=0){SAVE.vipOk.splice(i,1);toast((P?P.name:'They')+' can\'t get into VIP now')}else{SAVE.vipOk.push(id);toast('🍸 '+(P?P.name:'They')+' can get into the VIP lounge (18+)')}save();sendPos(true);renderPanel()});
     B.querySelectorAll('[data-ak]').forEach(b=>b.onclick=()=>{const id=b.dataset.ak,P=PEOPLE.get(id);askBuy('Remove '+(P?P.name:'this player')+' from the crew?',0,null,()=>{ADMIN.ban.add(id);adm('kick',id);sendPos(true);setTimeout(()=>{leave(id);renderPanel()},400)},'Remove');$('cfS').textContent='They can only come back if you let them back in.'});
     const ub=$('aUnban');if(ub)ub.onclick=()=>{ADMIN.ban.clear();sendPos(true);renderPanel()}}
   else if(k==='laptop'){T.textContent='Laptop';$('panel').style.setProperty('--pc','#2fb8ff');B.innerHTML=`<p class="muted">Pick a game. Every point earns cash.</p><div class="drinks">${Object.entries(GAMES).map(([k2,G])=>`<button class="big dark" data-game="${k2}" type="button" style="color:${G.c}">${G.n}<span class="muted" style="font-size:13px">Best ${SAVE.best[k2]||0}</span></button>`).join('')}</div>`;
     B.querySelectorAll('[data-game]').forEach(b=>b.onclick=()=>{closePanel();openArcade(b.dataset.game)})}
-  else if(k==='fridge'){T.textContent='Mini fridge';$('panel').style.setProperty('--pc','#ff8fc4');B.innerHTML=`<p class="muted">Pick a drink. You can sip it, sit with it, and pass it to a friend who doesn't have one.</p><div class="drinks">${Object.entries(DRINKS).map(([k2,d])=>`<button class="big dark" data-dr="${k2}" type="button"><span>${d.e}</span>${d.n}</button>`).join('')}</div>`;
+  else if(k==='fridge'){T.textContent='Mini fridge';$('panel').style.setProperty('--pc','#ff8fc4');B.innerHTML=`<p class="muted">Pick a drink. You can sip it, sit with it, and pass it to a friend who doesn't have one.</p><div class="drinks">${Object.entries(DRINKS).filter(([,d])=>!d.vip).map(([k2,d])=>`<button class="big dark" data-dr="${k2}" type="button"><span>${d.e}</span>${d.n}</button>`).join('')}</div>`;
     B.querySelectorAll('[data-dr]').forEach(b=>b.onclick=()=>takeDrink(b.dataset.dr))}
   else if(k==='settings'){T.textContent='Settings';$('panel').style.setProperty('--pc','#9b5cff');const s=SAVE.set;
     const tog=(key,label,sub)=>`<div class="row2"><div><div class="lil" style="font-size:17px">${label}</div>${sub?`<div class="muted">${sub}</div>`:''}</div><button class="tog ${s[key]?'on':''}" data-set="${key}" type="button" aria-pressed="${!!s[key]}">${s[key]?'ON':'OFF'}</button></div>`;
@@ -1984,7 +1992,7 @@ function onData(d){if(!d||typeof d!=='object')return;NET.lastRx=Date.now();
     if(ME&&ME.area==='room'&&ME.room===q.id&&q.rd&&roomOwner===q.id&&(JSON.stringify(q.rd.l)!==JSON.stringify(P.shownRoom)||(q.rd.lv|0)!==ROOM.lvl)){P.shownRoom=q.rd.l;layoutRoom(q.rd.l,q.rd.c,q.id,q.rd.lv|0)}
     if(ME&&ME.area==='room'&&ME.room===q.id&&!q.rd&&q.area!=='room'){goLounge();toast(P.name+' left their room, so you\'re back in the lounge')}
     else if(ME&&ME.area==='room'&&ME.room===q.id&&q.rd&&!canEnter(P)){goLounge();toast(P.name+' made their room invite only')}}
-  else if(d.k==='chat'){const P=PEOPLE.get(d.id);if(!P||ADM_STATE.mute.includes(d.id)||(isAdmin()&&ADMIN.mute.has(d.id)))return;const t=String(d.t||'').slice(0,80);say(P,t);logLine(P.name,t,P.col);sfx('chat')}
+  else if(d.k==='chat'){const P=PEOPLE.get(d.id);if(!P||ADM_STATE.mute.includes(d.id)||(isAdmin()&&ADMIN.mute.has(d.id)))return;if(d.vip&&!(ME&&ME.room===d.vip))return;const t=d.vip?String(d.t||'').slice(0,80):cleanChat(String(d.t||'').slice(0,80));say(P,t);logLine((d.vip?'🍸 ':'')+P.name,t,P.col);sfx('chat')}
   else if(d.k==='emo'){const P=PEOPLE.get(d.id);if(P&&P.net){P.netEmo=d.e;P.netEmoT=d.e.startsWith('dance')?9:3}}
   else if(d.k==='tv'||d.k==='tvs'){if(d.k==='tv'&&d.s&&(d.s.place||'lounge')==='lounge'&&(ADM_STATE.tvl||(isAdmin()&&ADMIN.tvLock))&&!adminOf(d.id)&&d.id!==SAVE.id)return;tvAdopt(d.s,d.k==='tvs')}   /* a locked lounge TV only takes changes from the admin */
   else if(d.k==='sip'){const P=PEOPLE.get(d.id);if(P)P.sipT=1.1}
@@ -1999,6 +2007,7 @@ function onData(d){if(!d||typeof d!=='object')return;NET.lastRx=Date.now();
 function stepFriend(P,dt){const q=P.net;if(!q)return;P.area=q.area;P.room=q.room;const seat=q.seat>=0?SEATS[q.seat]:null;
   P.netSeat=seat;if((q.dr||null)!==(P.drink?P.drink.t:null))setDrink(P,q.dr&&DRINKS[q.dr]?q.dr:null);
   if(seat&&(q.anim==='sit'||q.anim==='lie')){P.x+=(seat.x-P.x)*Math.min(1,dt*8);P.z+=(seat.z-P.z)*Math.min(1,dt*8);P.yaw=seat.yaw;P.anim=q.anim}
+  else if(q.anim&&String(q.anim).startsWith('p_')){const k2=Math.min(1,dt*10);P.x+=(q.x-P.x)*k2;P.z+=(q.z-P.z)*k2;P.yaw=turnTo(P.yaw,q.yaw,dt*10);if(P.anim!==q.anim){P.anim=q.anim;P.at=0}}   /* stage moves: follow exactly, no walking */
   else{const dx=q.x-P.x,dz=q.z-P.z,d=Math.hypot(dx,dz);if(d>6){P.x=q.x;P.z=q.z}else if(d>.03){const sp=Math.min(d,6*dt);P.x+=dx/d*sp;P.z+=dz/d*sp;P.yaw=turnTo(P.yaw,Math.atan2(dx,dz),dt*12);P.anim='walk'}
     else{P.yaw=turnTo(P.yaw,q.yaw,dt*8);if(P.netEmoT>0){P.netEmoT-=dt;if(P.anim!==P.netEmo){P.anim=P.netEmo;P.at=0}}else P.anim=q.anim==='walk'?'idle':(q.anim||'idle')}}
   P.sayT=Math.max(0,P.sayT-dt);if(P.talkT>0&&P.talkT<90)P.talkT=Math.max(0,P.talkT-dt)}
@@ -2255,7 +2264,7 @@ const FRS={st:{},t:0,loading:false};
 async function friendsLoad(force){if(FRS.loading||!CLOUD.db||!CLOUD.anyUid)return;if(!force&&Date.now()-FRS.t<30000)return;FRS.loading=true;const ids=Object.keys(SAVE.friends);
   await Promise.all(ids.map(async id=>{const f=SAVE.friends[id];if(!f.u){FRS.st[id]=null;return}try{const d=await CLOUD.db.collection('online').doc(f.u).get();FRS.st[id]=d.exists?d.data():null}catch(_){FRS.st[id]=null}}));FRS.t=Date.now();FRS.loading=false;xRender()}
 function featPresence(P,q){setSmoke(P,q.smk||null);const lv=q.lv|0;if(P.tagLv!==lv||P.tagName!==P.name){P.tagLv=lv;P.tagName=P.name;P.tag.innerHTML=esc(P.name)+(lv?'<i>LV '+lv+'</i>':'')}const f=SAVE.friends[q.id];if(f&&q.uid&&(f.u!==q.uid||f.n!==P.name)){f.u=q.uid;f.n=P.name;save()}}
-function featMe(){return{lv:level(),bd:SAVE.badges.slice(-24),uid:CLOUD.anyUid||undefined,smk:ME&&ME.smk?{k:ME.smk.k,lv:+ME.smk.lv.toFixed(2),l:ME.lightT>0}:null}}
+function featMe(){return{lv:level(),bd:SAVE.badges.slice(-24),uid:CLOUD.anyUid||undefined,vip:isAdmin()?SAVE.vipOk.slice(0,200):undefined,smk:ME&&ME.smk?{k:ME.smk.k,lv:+ME.smk.lv.toFixed(2),l:ME.lightT>0}:null}}
 
 /* ---------- profiles ---------- */
 let PROF=null;
@@ -2309,7 +2318,7 @@ function explorePanel(T,B){T.textContent='Explore';$('panel').style.setProperty(
   const xg=$('xGift');if(xg)xg.onclick=()=>{const E=curEvent();if(!E||SAVE.evGift===evKey(E))return;SAVE.evGift=evKey(E);save();addCoins(150,E.n+' gift');addXP(50);fxBurst(new THREE.Color(E.c).getHex());renderPanel()};
   const xs=$('xEvShop');if(xs)xs.onclick=()=>{shopTab='drop';openPanel('shop')}}
 function crewHopRow(){return`<div class="row2"><div><div class="lil" style="font-size:17px">🌍 Show in Lounge Hop</div><div class="muted">Other crews can visit your lounge design and like it. They can't see your code.${SAVE.hop&&SAVE.hopLikes?' 💖 '+SAVE.hopLikes+' likes':''}</div></div><button class="tog ${SAVE.hop?'on':''}" id="cHop" type="button" aria-pressed="${!!SAVE.hop}">${SAVE.hop?'ON':'OFF'}</button></div>`}
-function crewExtra(){const b=$('cHop');if(b)b.onclick=()=>{SAVE.hop=!SAVE.hop;save();if(SAVE.hop){if(!SAVE.lounge)toast('Design your lounge first, then it shows up in Lounge Hop');publishHop()}else unpublishHop();sfx('tap');renderPanel()}}
+function crewExtra(){vipCrewBtn();const b=$('cHop');if(b)b.onclick=()=>{SAVE.hop=!SAVE.hop;save();if(SAVE.hop){if(!SAVE.lounge)toast('Design your lounge first, then it shows up in Lounge Hop');publishHop()}else unpublishHop();sfx('tap');renderPanel()}}
 
 /* ---------- Dance-off: four lanes, hit the arrows on the beat ---------- */
 const DNC={on:false,notes:[],t0:0,score:0,combo:0,best:0,hits:0,judge:'',jt:0,dur:0,lastEmo:-9,res:null,bpm:124};
@@ -2428,9 +2437,9 @@ function masterPowers(B){const on=GLOBAL.x2>Date.now(),evf=GLOBAL.ev||'auto',E=c
   B.querySelectorAll('[data-mev]').forEach(b=>b.onclick=()=>put({ev:b.dataset.mev},'Event set: '+b.textContent))}
 
 /* ---------- panels and network messages added by this section ---------- */
-const XPANEL={profile:profilePanel,explore:explorePanel};
+const XPANEL={profile:profilePanel,explore:explorePanel,pole:(T,B)=>polePanel(T,B),vipbar:(T,B)=>vipBarPanel(T,B)};
 const XNET={rain:d=>{const P=PEOPLE.get(d.id);if(P&&P!==ME){P.rainT=.6;throwBills(P,Math.max(1,Math.min(40,d.n|0)))}},light:d=>{const P=PEOPLE.get(d.id);if(P&&P!==ME){setSmoke(P,{k:(P.net&&P.net.smk&&P.net.smk.k)||'reg'});P.smk.lit=false;P.lightT=2.2}},puff:d=>{const P=PEOPLE.get(d.id);if(P&&P!==ME)puff(P,false)},fr:onFriendMsg,triv:onTriv,pet:d=>{if(d.id&&d.id!==SAVE.id)petTrick(d.id,false)},dob:d=>{const P=PEOPLE.get(d.id);if(P)logLine('','💃 '+P.name+' scored '+(d.s|0).toLocaleString()+' in the Dance-off!','',true)}};
-function featFrame(dt,t){stepSmoke(dt);stepRain();stepBills(Math.min(.05,dt),t);if(DNC.pending&&!DNC.on){if(Date.now()-DNC.pending>20000||!ME.path.length&&!onDanceFloor())DNC.pending=0;else if(onDanceFloor()&&Math.abs(ME.x-danceFloor().x)<danceFloor().hw-.8&&Math.abs(ME.z-danceFloor().z)<danceFloor().hd-.6){DNC.pending=0;ME.path=[];ME.then=null;ME.anim='idle';danceStart()}}stepPets(dt,t);evFrame(dt,t);fxFrame(dt);danceFrame(dt);trivFrame();
+function featFrame(dt,t){stepVip(Math.min(.1,dt));stepSmoke(dt);stepRain();stepBills(Math.min(.05,dt),t);if(DNC.pending&&!DNC.on){if(Date.now()-DNC.pending>20000||!ME.path.length&&!onDanceFloor())DNC.pending=0;else if(onDanceFloor()&&Math.abs(ME.x-danceFloor().x)<danceFloor().hw-.8&&Math.abs(ME.z-danceFloor().z)<danceFloor().hd-.6){DNC.pending=0;ME.path=[];ME.then=null;ME.anim='idle';danceStart()}}stepPets(dt,t);evFrame(dt,t);fxFrame(dt);danceFrame(dt);trivFrame();
   const db=$('danceBtn'),show=!DNC.on&&!DECO.on&&!!ME&&ME.anim!=='walk'&&onDanceFloor();if(db.hidden===show)db.hidden=!show}
 
 /* ---------- wiring ---------- */
@@ -2522,6 +2531,71 @@ function stepRain(){const now=performance.now(),dt=Math.min(.25,(now-(stepRain.t
 (()=>{const b=$('rainBtn');b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}rainStart()});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,rainStop));
   b.addEventListener('contextmenu',e=>e.preventDefault());addEventListener('keydown',e=>{if(e.key==='m'&&!e.repeat&&e.target.tagName!=='INPUT')rainStart()});addEventListener('keyup',e=>{if(e.key==='m')rainStop()})})();
 
+/* ---------- VIP lounge (18+): only players the crew admin approves can get in; its chat stays inside ---------- */
+if(!Array.isArray(SAVE.vipOk))SAVE.vipOk=[];
+[['vipstage','VIP pole stage'],['vipbar','VIP bar'],['barstool','Bar stool'],['vipbooth','Velvet booth'],['viptable','Champagne table'],['viprope','Velvet rope'],['vipsign','VIP neon sign']].forEach(([v,name])=>{const it={id:'furn:'+v,slot:'furn',v,name,price:0,vip:true};ITEMS.push(it);IT[it.id]=it});
+Object.assign(FURN_CAT,{vipstage:'decor',vipbar:'table',barstool:'seat',vipbooth:'seat',viptable:'table',viprope:'decor',vipsign:'light'});
+Object.assign(SEATDEF,{vipbooth:{at:[-.95,0,.95],y:.74,f:.12},barstool:{at:[0],y:1.0,f:0}});
+const CHROME=()=>new THREE.MeshLambertMaterial({color:0xd8dce6,emissive:0x3a3a48});const GOLD=()=>new THREE.MeshLambertMaterial({color:0xe8b931,emissive:0x4a3300});const VELVET=c=>mat(c||0x7a1030);
+Object.assign(XFURN,{
+  vipstage(g){g.userData.flat=true;cyl(1.6,1.7,.12,mat(0x15131c),0,.06,0,g,32);cyl(1.45,1.45,.02,mat(0x2a1030),0,.13,0,g,32);const ring=new THREE.Mesh(new THREE.TorusGeometry(1.64,.04,6,48),glow(0xff3ea5));ring.rotation.x=Math.PI/2;ring.position.y=.12;g.add(ring);
+    cyl(.055,.055,6.3,CHROME(),0,3.2,0,g,12);cyl(.16,.2,.08,CHROME(),0,.16,0,g,16);cyl(.18,.14,.1,CHROME(),0,6.3,0,g,16);const h=halo(0xff6fd8,4,.28);h.position.y=5.6;g.add(h);const h2=halo(0xb08cff,3.4,.25);h2.position.y=.4;g.add(h2);return[3.4,3.4]},
+  vipbar(g){box(3.8,1.12,.8,mat(0x241016),0,.56,0,g);box(4,.08,1,GOLD(),0,1.16,0,g);box(3.8,.05,.05,glow(0xb05cff),0,.08,.42,g);box(3.8,.05,.05,glow(0xff3ea5),0,1.05,.42,g);
+    box(3.8,2.3,.3,mat(0x160a10),0,1.75,-.75,g);[1.3,2.05].forEach(y=>box(3.6,.05,.32,glow(0xffb05c),0,y,-.62,g));
+    const cols=[0x2f8a3a,0xc81e2c,0xe8b931,0x2fb8ff,0x9b5cff,0xf4f4f8,0x6b3d1e];for(let i=0;i<14;i++){const x=-1.6+(i%7)*.53,y=(i<7?1.33:2.08),c=cols[(i*3)%cols.length];const bo=new THREE.Mesh(new THREE.CylinderGeometry(.07,.08,.34,8),new THREE.MeshLambertMaterial({color:c,emissive:new THREE.Color(c).multiplyScalar(.35)}));bo.position.set(x,y+.2,-.62);g.add(bo);cyl(.025,.03,.12,mat(0x15131c),x,y+.43,-.62,g,6)}
+    g.userData.top=1.2;return[4,1.6]},
+  barstool(g){cyl(.3,.34,.06,CHROME(),0,.03,0,g,14);cyl(.04,.04,.9,CHROME(),0,.48,0,g,8);cyl(.34,.3,.16,VELVET(),0,.98,0,g,16);const r=new THREE.Mesh(new THREE.TorusGeometry(.22,.02,6,20),CHROME());r.rotation.x=Math.PI/2;r.position.y=.4;g.add(r);return[.8,.8]},
+  vipbooth(g){sbox(3,.5,1.05,VELVET(),0,.42,.05,g);sbox(3.1,1.5,.36,VELVET(0x5a0a22),0,1.0,-.5,g);[-1.6,1.6].forEach(x=>sbox(.3,.9,1.1,VELVET(0x5a0a22),x,.55,0,g));
+    for(let r=0;r<2;r++)for(let i=0;i<6;i++)sph(.035,GOLD(),-1.25+i*.5,.95+r*.4,-.31,g,6);box(3.1,.04,.04,GOLD(),0,1.76,-.5,g);return[3.4,1.3]},
+  viptable(g){cyl(.55,.55,.05,new THREE.MeshLambertMaterial({color:0x15131c,emissive:0x0a0610}),0,.76,0,g,24);const tr=new THREE.Mesh(new THREE.TorusGeometry(.55,.02,6,30),GOLD());tr.rotation.x=Math.PI/2;tr.position.y=.78;g.add(tr);cyl(.05,.05,.74,GOLD(),0,.38,0,g,8);cyl(.3,.32,.04,GOLD(),0,.02,0,g,16);
+    cyl(.14,.11,.26,CHROME(),.15,.92,0,g,14);cyl(.05,.06,.3,mat(0x1a4a22),.15,1.05,0,g,10);cyl(.02,.035,.12,GOLD(),.15,1.25,0,g,8);
+    [[-.22,.12],[-.12,-.2]].forEach(([x,z])=>{cyl(.04,.015,.12,mat(0xf4f4f8,{transparent:true,opacity:.55}),x,.9,z,g,8);cyl(.006,.006,.1,mat(0xf4f4f8),x,.82,z,g,4)});g.userData.top=.8;return[1.2,1.2]},
+  viprope(g){[-1,1].forEach(x=>{cyl(.05,.05,1,GOLD(),x,.5,0,g,8);sph(.08,GOLD(),x,1.04,0,g,8);cyl(.16,.18,.05,GOLD(),x,.03,0,g,12)});tube([[-1,.95,0],[-.5,.75,0],[0,.68,0],[.5,.75,0],[1,.95,0]],.045,0xa0102a,g);return[2.2,.3]},
+  vipsign(g){[-1.1,1.1].forEach(x=>cyl(.04,.04,3.4,mat(0x15131c),x,1.7,0,g,6));const sg=new THREE.Mesh(new THREE.PlaneGeometry(2.6,1.2),new THREE.MeshBasicMaterial({transparent:true,map:ctex(512,240,(x,w,h)=>{x.fillStyle='rgba(12,6,18,.92)';x.fillRect(0,0,w,h);x.shadowColor='#ffd23f';x.shadowBlur=26;x.strokeStyle='#ffd23f';x.lineWidth=7;x.strokeRect(12,12,w-24,h-24);
+      fCrown(x,w/2,62,34,'#ffd23f');x.shadowColor='#ff3ea5';x.fillStyle='#ff6fb8';x.font='bold 120px Impact,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('VIP',w/2,150);x.font='bold 30px Impact,sans-serif';x.fillStyle='#ffd23f';x.fillText('18+ LOUNGE',w/2,212)})}));
+    sg.position.set(0,3.1,.03);g.add(sg);const b=sg.clone();b.rotation.y=Math.PI;b.position.z=-.03;g.add(b);const h=halo(0xff3ea5,4,.3);h.position.set(0,3.1,.3);g.add(h);return[2.6,.4]}});
+const VIPLAYOUT=[{v:'vipstage',x:5.5,z:0,r:0},{v:'viprope',x:2.8,z:-2.3,r:1},{v:'viprope',x:2.8,z:2.3,r:1},{v:'vipsign',x:9.9,z:0,r:3},
+  {v:'vipbar',x:-3,z:-7.9,r:0},{v:'barstool',x:-4.4,z:-6.5,r:0},{v:'barstool',x:-3,z:-6.5,r:0},{v:'barstool',x:-1.6,z:-6.5,r:0},
+  {v:'vipbooth',x:-4.5,z:7.9,r:2},{v:'vipbooth',x:1.2,z:7.9,r:2},{v:'viptable',x:-4.5,z:6.1,r:0},{v:'viptable',x:1.2,z:6.1,r:0},
+  {v:'monstera',x:-10,z:-7.8,r:0},{v:'monstera',x:-10,z:7.8,r:0},{v:'speaker',x:9.9,z:-7.6,r:3},{v:'speaker',x:9.9,z:7.6,r:3},{v:'lava',x:7.6,z:-7.9,r:0},{v:'lava',x:7.6,z:7.9,r:0}];
+const VIPCOL={wall:2,floor:9};
+const inVip=()=>!!ME&&ME.area==='room'&&String(ME.room||'').startsWith('vip:');
+const vipId=()=>'vip:'+SAVE.ch;
+function vipOK(){return !!SAVE.ch&&(isAdmin()||isMaster()||(ADM_STATE.vip||[]).includes(SAVE.id))}
+function goVip(){if(!ME)return;if(!SAVE.ch){sfx('err');toast('The VIP lounge is for crews. Start one from the V menu');return}if(!vipOK()){sfx('err');toast('🔞 The VIP lounge is 18+. Ask your crew admin to approve you',3200);return}
+  if(MASTER.view)masterExit();if(DECO.on)decoEnd();if(DNC.on)danceClose();stand(ME);layoutRoom(VIPLAYOUT,VIPCOL,vipId(),1);ME.area='room';ME.room=vipId();ME.x=ROOM.x0+1.6;ME.z=0;ME.yaw=Math.PI/2;ME.path=[];CAM.cy=null;WORLD.room.visible=true;
+  tvSwitch();sfx('door');sendPos(true);refreshRoomBtn();toast('🍸 Welcome to the VIP lounge. What happens in VIP stays in VIP',3000);logLine('','🍸 You\'re in the VIP lounge. Chat here only goes to people in VIP.','',true)}
+function vipDoor(){const W=LW&&LW.WR;if(!W)return;const{x1}=LOUNGE,dg=new THREE.Group();dg.position.set(x1-.05,0,11);dg.rotation.y=-Math.PI/2;W.add(dg);box(2.4,3.8,.2,mat(0x12060c),0,1.9,0,dg);box(2.0,3.4,.05,VELVET(0x5a0a22),0,1.75,.12,dg);
+  for(let i=0;i<4;i++)for(let j=0;j<3;j++)sph(.04,GOLD(),-.6+j*.6,.7+i*.8,.16,dg,6);tube([[-1.25,0,0],[-1.25,3.9,0],[1.25,3.9,0],[1.25,0,0]],.06,0xffd23f,dg);
+  const sign=new THREE.Mesh(new THREE.PlaneGeometry(2.4,.6),new THREE.MeshBasicMaterial({map:ctex(256,64,(x,w,h)=>{x.fillStyle='#12060c';x.fillRect(0,0,w,h);x.shadowColor='#ffd23f';x.shadowBlur=12;x.fillStyle='#ffd23f';x.font='bold 40px Impact,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('VIP · 18+',w/2,h/2+2)})}));sign.position.set(0,4.45,.1);dg.add(sign);
+  [-1.6,1.6].forEach(x=>{const p=new THREE.Group();p.position.set(x,0,.7);dg.add(p);cyl(.05,.05,1,GOLD(),0,.5,0,p,8);sph(.08,GOLD(),0,1.04,0,p,8)});tube([[-1.6,.95,.7],[-.8,.72,.85],[0,.66,.9],[.8,.72,.85],[1.6,.95,.7]],.045,0xa0102a,dg);
+  const h=halo(0xffd23f,3.5,.28);h.position.set(0,2,.5);dg.add(h);act(dg,{type:'door',to:'vip'})}
+vipDoor();
+
+/* chat outside VIP is filtered; VIP chat isn't, and only people in VIP get it */
+const BADW=/\b(f+u+c+k+\w*|f+[*@]c?k\w*|sh+i+t+\w*|b+i+t+c+h+\w*|a+s+s+h+o+l+e+s?|asses?|dick(head)?s?|puss(y|ies)|cunts?|cocks?|slut\w*|whor\w*|bastards?|motherf\w*|n+i+g+g+\w*|fag\w*|retard\w*|wh?ore)\b/gi;
+const cleanChat=t=>String(t).replace(BADW,w=>w[0]+'*'.repeat(Math.max(2,w.length-1)));
+
+/* stage moves on the VIP pole */
+const POLE_MOVES=[['p_spin','🌀','Pole spin','Swing around the pole',1.9,.82],['p_climb','🧗','Climb & slide','Climb up, slide down',.6,.42],['p_hang','🙃','Upside down','Hang by your legs',.55,.3],['p_twerk','🍑','Twerk','Back it up on the stage',0,.95],['p_roll','🌊','Body roll','Smooth wave by the pole',0,.9]];
+function polePanel(T,B){T.textContent='🍸 Stage moves';$('panel').style.setProperty('--pc','#ff3ea5');
+  B.innerHTML=`<p class="muted">Pick a move. You keep doing it until you walk away. Everyone in VIP sees it.</p><div class="drinks">${POLE_MOVES.map(([id,e,n,d])=>`<button class="big dark" data-pm="${id}" type="button"><span>${e}</span>${n}<span class="muted" style="font-size:12px">${d}</span></button>`).join('')}</div>`;
+  B.querySelectorAll('[data-pm]').forEach(b=>b.onclick=()=>poleGo(b.dataset.pm))}
+function poleGo(m){closePanel();const o=ROOMOBJ.find(o=>o.it.v==='vipstage');const M=POLE_MOVES.find(q=>q[0]===m);if(!o||!M)return;const c={x:o.g.position.x,z:o.g.position.z};
+  const start=()=>{ME.poleC=c;ME.poleM=M;ME.poleA=Math.atan2(ME.x-c.x,ME.z-c.z);ME.path=[];ME.then=null;ME.emT=0;ME.anim=m;ME.at=0;sendPos(true);sfx('emote')};
+  if(Math.hypot(ME.x-c.x,ME.z-c.z)<1.4){start();return}walkTo(ME,c.x-1.1,c.z,start);sendPos(true)}
+function vipBarPanel(T,B){T.textContent='🍸 VIP bar';$('panel').style.setProperty('--pc','#ffd23f');B.innerHTML=`<p class="muted">Drinks are on the house in VIP.</p><div class="drinks">${Object.entries(DRINKS).map(([k2,d])=>`<button class="big dark" data-dr="${k2}" type="button"><span>${d.e}</span>${d.n}</button>`).join('')}</div>`;B.querySelectorAll('[data-dr]').forEach(b=>b.onclick=()=>takeDrink(b.dataset.dr))}
+Object.assign(DRINKS,{champagne:{n:'Champagne',e:'🍾',vip:true},cocktail:{n:'Cocktail',e:'🍸',vip:true}});
+const XDRINK={champagne(g){const gl=mat(0xf4f4f8,{transparent:true,opacity:.5});cyl(.012,.012,.12,gl,0,-.07,0,g,6);cyl(.045,.045,.01,gl,0,-.13,0,g,10);cyl(.045,.03,.2,gl,0,.08,0,g,10);cyl(.04,.027,.15,mat(0xf0d070,{transparent:true,opacity:.85}),0,.06,0,g,10)},
+  cocktail(g){const gl=mat(0xf4f4f8,{transparent:true,opacity:.5});cyl(.012,.012,.14,gl,0,-.06,0,g,6);cyl(.05,.05,.01,gl,0,-.13,0,g,10);const c=new THREE.Mesh(new THREE.ConeGeometry(.1,.11,14,1,true),new THREE.MeshLambertMaterial({color:0xff4fae,transparent:true,opacity:.8,side:THREE.DoubleSide}));c.rotation.x=Math.PI;c.position.y=.06;g.add(c);sph(.022,mat(0xd8262f),.06,.12,0,g,6)}};
+let vipWas=null;
+function stepVip(dt){for(const A of PEOPLE.values()){const want=A.anim==='p_hang'?Math.PI*.94:0;if(A.hip.rotation.z!==want){A.hip.rotation.z+=(want-A.hip.rotation.z)*Math.min(1,dt*6);if(Math.abs(A.hip.rotation.z-want)<.002)A.hip.rotation.z=want}}
+  if(!ME)return;if(String(ME.anim).startsWith('p_')&&!inVip()){ME.anim='idle';ME.poleC=null}if(ME.poleC&&String(ME.anim).startsWith('p_')){const c=ME.poleC,M=ME.poleM;ME.poleA+=dt*M[4];ME.x=c.x+Math.sin(ME.poleA)*M[5];ME.z=c.z+Math.cos(ME.poleA)*M[5];
+    ME.yaw=M[0]==='p_twerk'?ME.poleA+Math.PI:M[0]==='p_roll'?ME.poleA:ME.poleA+Math.PI/2;sendPos()}else ME.poleC=null;
+  const ok=vipOK();if(vipWas===false&&ok&&!isAdmin()){toast('🍸 Your crew admin approved you for the VIP lounge (18+)',3500);sfx('buy')}vipWas=ok;if(inVip()&&!ok){goLounge();toast('You\'re not on the VIP list anymore')}}
+function vipCrewBtn(){const lv=$('cLeave');if(!lv||!SAVE.ch||$('cVip'))return;const b=document.createElement('button');b.className='big';b.id='cVip';b.type='button';b.style.cssText='background:linear-gradient(180deg,#7a1030,#3a0618);box-shadow:0 4px 0 #1a0208;margin-bottom:6px';
+  b.textContent=vipOK()?'🍸 Go to the VIP lounge (18+)':'🔞 VIP lounge: ask your admin for access';b.onclick=()=>{closePanel();goVip()};lv.parentNode.insertBefore(b,lv)}
+
 function enter(){$('hello').hidden=true;setTimeout(()=>{checkBadges();pushOnline(true);lvUI()},5000);setTimeout(smokeUI,800);setTimeout(()=>{publishRoom();publishLounge()},3000);document.body.classList.remove('inmenu');if(ME)return;ME=addPerson(SAVE.id,SAVE.name,SAVE.look,'me');{const sp=[[-1,4],[2.5,3.8],[-4,3.2],[4,1.2],[-3,-2],[2,-3]];const k=sp[Math.floor(Math.random()*sp.length)];ME.x=k[0]+(Math.random()-.5);ME.z=k[1]+(Math.random()-.5)}ME.yaw=Math.PI;CAM.yaw=.25;
   $('coinN').textContent=SAVE.coins.toLocaleString();refreshDot();updBots();
   logLine('','Welcome to the lounge, '+SAVE.name+'! Tap the floor to walk, tap a couch to sit, tap an arcade to play.','',true);
@@ -2557,13 +2631,13 @@ hello();   /* the main menu shows every time the game opens */
 requestAnimationFrame(loop);
 
 /* auto-update: the published copy is stamped with a build id; version.json on the site names the newest one */
-const BUILD='20261228012945';
+const BUILD='20261228015535';
 (function(){if(BUILD.startsWith('__')||location.protocol==='file:')return;let newest=null;
   const check=()=>fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v&&j.v!==BUILD){newest=j.v;$('upd').hidden=false}}).catch(()=>{});
   $('upd').onclick=()=>{const q=new URLSearchParams(location.search);q.set('v',newest||Date.now());location.replace(location.pathname+'?'+q.toString())};
   setTimeout(check,8000);setInterval(check,60000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check()})})();
 setTimeout(cloudInit,300);setInterval(()=>{publishRoom();publishLounge()},30000);setInterval(()=>{if(!DECO.on&&!MASTER.view)refreshLounge()},1500);$('mView').onclick=masterExit;   /* follow crew changes and the admin's design */
-window.__VL={RAIN,BILLS,rainStart,rainStop,throwBills,lightUp,puff,putOut,buyCigs,setSmoke,SMK,nowS,danceGo,danceClose,IT,ITEMS,renderPanel,walkTo,XFURN,trivSend,GLOBAL,DROP,dropToday,priceOf,level,addXP,checkBadges,BADGES,PETOBJ,PETS,makePet,petTrick,curEvent,evDecor,EVENTS,HOP,hopView,hopLoad,publishHop,FR_IN,FR_SENT,friendReq,openProfile,TRIV,trivStart,DNC,danceStart,danceHit,danceEnd,onDanceFloor,masterSend,loadGlobal,checkInbox,applyInbox,pushOnline,friendsLoad,FRS,get exTab(){return exTab},set exTab(v){exTab=v},get shopTab(){return shopTab},set shopTab(v){shopTab=v},get invTab(){return invTab},set invTab(v){invTab=v},MASTER,isMaster,masterView,masterExit,publishLounge,publishRoom,sendPos,PEOPLE,LOBJ,loungeDecoStart,layoutLounge,myLounge,LOUNGE_DEFAULT,get LAYOUT(){return LAYOUT},SEATS,updBots,save,CLOUD,cloudPush,findPath,navFor,FITS,buyFit,FTOP,FBOT,ADMIN,adm,isAdmin,surfaceAt,arcadeTap,JOY,setDrink,sip,passTo,takeDrink,FRIDGE,GAMES,TVPLACES,tvPlace,ROOM,ROOMSIZES,askBuy,PRESETS,BOTS,tvPos,tvSync,inviteTo,sendOut,ROOMS,addPerson,sitOn,layoutRoom,mk:makeAvatar,TVS,tvSet,ytId,get YTP(){return YTP},get ME(){return ME},PEOPLE,SAVE,SEATS,OBST,NET,openPanel,closePanel,openArcade,arcadeTap,get AG(){return AG},goRoom,goLounge,decoStart,ROOMOBJ,tap,CAM,emote,buy,addCoins,camera,renderer};
+window.__VL={goVip,vipOK,inVip,poleGo,POLE_MOVES,cleanChat,VIPLAYOUT,get ADM_STATE(){return ADM_STATE},RAIN,BILLS,rainStart,rainStop,throwBills,lightUp,puff,putOut,buyCigs,setSmoke,SMK,nowS,danceGo,danceClose,IT,ITEMS,renderPanel,walkTo,XFURN,trivSend,GLOBAL,DROP,dropToday,priceOf,level,addXP,checkBadges,BADGES,PETOBJ,PETS,makePet,petTrick,curEvent,evDecor,EVENTS,HOP,hopView,hopLoad,publishHop,FR_IN,FR_SENT,friendReq,openProfile,TRIV,trivStart,DNC,danceStart,danceHit,danceEnd,onDanceFloor,masterSend,loadGlobal,checkInbox,applyInbox,pushOnline,friendsLoad,FRS,get exTab(){return exTab},set exTab(v){exTab=v},get shopTab(){return shopTab},set shopTab(v){shopTab=v},get invTab(){return invTab},set invTab(v){invTab=v},MASTER,isMaster,masterView,masterExit,publishLounge,publishRoom,sendPos,PEOPLE,LOBJ,loungeDecoStart,layoutLounge,myLounge,LOUNGE_DEFAULT,get LAYOUT(){return LAYOUT},SEATS,updBots,save,CLOUD,cloudPush,findPath,navFor,FITS,buyFit,FTOP,FBOT,ADMIN,adm,isAdmin,surfaceAt,arcadeTap,JOY,setDrink,sip,passTo,takeDrink,FRIDGE,GAMES,TVPLACES,tvPlace,ROOM,ROOMSIZES,askBuy,PRESETS,BOTS,tvPos,tvSync,inviteTo,sendOut,ROOMS,addPerson,sitOn,layoutRoom,mk:makeAvatar,TVS,tvSet,ytId,get YTP(){return YTP},get ME(){return ME},PEOPLE,SAVE,SEATS,OBST,NET,openPanel,closePanel,openArcade,arcadeTap,get AG(){return AG},goRoom,goLounge,decoStart,ROOMOBJ,tap,CAM,emote,buy,addCoins,camera,renderer};
 }
 </script>
 </body>
