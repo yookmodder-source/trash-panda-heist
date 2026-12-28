@@ -1614,7 +1614,7 @@ function ytId(u){u=String(u||'').trim();if(/^[\w-]{11}$/.test(u))return{id:u,t:0
     let id=null;if(h==='youtu.be')id=x.pathname.slice(1,12);else if(h.endsWith('youtube.com')||h.endsWith('youtube-nocookie.com')){id=x.searchParams.get('v');if(!id&&(m=x.pathname.match(/\/(shorts|embed|live|v)\/([\w-]{11})/)))id=m[2]}
     if(!id||!/^[\w-]{11}$/.test(id))return null;const t=x.searchParams.get('t')||x.searchParams.get('start')||'0';let sec=0;if(/^\d+$/.test(t))sec=+t;else{const mm=t.match(/(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?/);if(mm)sec=(+mm[1]||0)*3600+(+mm[2]||0)*60+(+mm[3]||0)}return{id,t:sec}}catch(_){return null}}
 function loadYT(){if(ytReady)return ytReady;ytReady=new Promise(res=>{if(window.YT&&YT.Player){res();return}const prev=window.onYouTubeIframeAPIReady;window.onYouTubeIframeAPIReady=()=>{prev&&prev();res()};
-  const sc=document.createElement('script');sc.src='https://www.youtube.com/iframe_api';sc.onerror=()=>{toast('YouTube didn\'t load. Check your connection');ytReady=null};document.head.append(sc)});return ytReady}
+  const sc=document.createElement('script');sc.src='https://www.youtube.com/iframe_api';sc.onerror=()=>{if(!window.__ytQuiet)toast('YouTube didn\'t load. Check your connection');ytReady=null};document.head.append(sc)});return ytReady}
 /* Sync model: TVS.pos is where the video is at time TVS.at (ms). Before TVS.at everyone waits, paused at pos (a short
    countdown so every phone has loaded); after it, the video plays and each phone keeps itself on that shared clock. */
 const tvPos=()=>TVS.paused?TVS.pos:TVS.pos+Math.max(0,Date.now()-TVS.at)/1000;
@@ -2696,7 +2696,7 @@ function djTap(fo){if(!inVip())return;if(DJ.by&&DJ.by!==SAVE.id&&Date.now()-DJ.r
 function djEnd(quiet){if(!DJ.on)return;DJ.on=false;DJ.q=[];DJ.cur=null;djBroadcast();djApply();if(ME&&ME.anim==='dj'){ME.anim='idle';sendPos(true)}if(!quiet)toast('You left the decks. Thanks for spinning 🎧')}
 function djAdd(link){const v=ytId(link);if(!v){toast('That doesn\'t look like a YouTube link');sfx('err');return false}DJ.q.push({vid:v.id,t:v.t||0});DJ.lastAct=Date.now();sfx('tap');if(!DJ.cur)djNext();else{toast('Added to the queue ('+DJ.q.length+' up next)');djBroadcast()}return true}
 function djNext(why){DJ.paused=false;const n=DJ.q.shift();if(why)toast(why,2600);DJ.cur=n?{vid:n.vid}:null;DJ.pos=n?n.t:0;DJ.at=Date.now()+1200;DJ.startT=Date.now();DJ.started=false;DJ.errN=0;DJ.endFired=false;DJ.loadT=0;DJ.title='';djBroadcast();djApply();if(panelKind==='dj')renderPanel()}
-function djNowPos(){let pos=DJ.pos,at=DJ.at;if(DJ.cur&&DJ.ytReady){try{const t=DJ.ytp.getCurrentTime();if(t>0||DJ.started){pos=t;at=Date.now();DJ.pos=pos;DJ.at=at}}catch(_){}}return[pos,at]}
+function djNowPos(){let pos=DJ.pos,at=DJ.at;if(DJ.cur&&DJ.ytReady&&DJ.loaded===DJ.cur.vid&&Date.now()>DJ.at){try{const t=DJ.ytp.getCurrentTime();if(t>0||DJ.started){pos=t;at=Date.now();DJ.pos=pos;DJ.at=at}}catch(_){}}return[pos,at]}
 function djBroadcast(sync){if(!ME)return;const[pos,at]=djNowPos();
   send({k:'dj',by:SAVE.id,name:SAVE.name,room:ME.room,on:DJ.on,vid:DJ.on&&DJ.cur?DJ.cur.vid:null,pos,at,now:Date.now(),n:DJ.q.length,paused:!!DJ.paused,vol:DJ.vol,sync:sync?1:0})}
 function djVolApply(){if(!DJ.ytReady)return;const mine=SAVE.set.djVol==null?100:SAVE.set.djVol;try{DJ.ytp.setVolume(Math.round((DJ.on?DJ.vol:DJ.vol)*mine/100))}catch(_){}}
@@ -2709,11 +2709,17 @@ function onDjMsg(d){if(!ME||!d||d.by===SAVE.id||d.room!==ME.room)return;if(DJ.on
   if(!same||d.sync||wasPaused!==newPaused)djApply();if(volCh)djVolApply();if(panelKind==='dj'&&(!same||wasPaused!==newPaused))renderPanel()}
 const djWant=()=>DJ.paused?DJ.pos:DJ.pos+(Date.now()-DJ.at)/1000;
 function djOpts(){return{width:200,height:200,host:'https://www.youtube.com',playerVars:{autoplay:1,playsinline:1,controls:0,rel:0,disablekb:1,fs:0,iv_load_policy:3},
-    events:{onReady:()=>{DJ.ytReady=true;djVolApply();djApply()},onStateChange:e=>{DJ.state=e.data;if(e.data===1)DJ.started=true;if(e.data===1&&DJ.ytp.getVideoData){DJ.title=(DJ.ytp.getVideoData().title||'').slice(0,60);if(panelKind==='dj')renderPanel()}duck();if(e.data===0&&DJ.on&&!DJ.endFired){DJ.endFired=true;djNext()}},
+    events:{onReady:()=>{DJ.ytReady=true;djVolApply();djApply();if(DJ.wantCue&&!DJ.primed&&!DJ.cur){try{DJ.ytp.cueVideoById({videoId:SILENT_VID,startSeconds:600})}catch(_){}}},onStateChange:e=>{DJ.state=e.data;if(e.data===1)DJ.started=true;if(e.data===1&&DJ.ytp.getVideoData){DJ.title=(DJ.ytp.getVideoData().title||'').slice(0,60);if(panelKind==='dj')renderPanel()}duck();if(e.data===0&&DJ.on&&!DJ.endFired){DJ.endFired=true;djNext()}},
       onError:e=>{const c=e&&e.data;if(DJ.on){if((c===100||c===101||c===150||c===2)&&!DJ.started){DJ.lastSkip={vid:DJ.cur&&DJ.cur.vid,why:c===2?'the link didn\'t work':'its owner or a music label doesn\'t let it play in other apps'};djNext(c===2?'⏭ That link didn\'t work, so it was skipped':'⏭ That song can\'t play in other apps (blocked by its owner or a music label). Try another link')}
         else if((DJ.errN=(DJ.errN|0)+1)<3){DJ.loaded='';setTimeout(djApply,1500)}else djNext('⏭ Skipped a song that kept breaking')}else DJ.loaded=''}}}}
 function makeDjPlayer(){if(DJ.ytp||!(window.YT&&YT.Player))return;DJ.ytp='loading';DJ.ytp=new YT.Player('djp',djOpts())}
 function djWarm(){loadYT().then(makeDjPlayer)}
+/* tapping PLAY on the main menu starts the hidden player for a moment on a silent video,
+   so phones let the DJ's music play with sound later without another tap */
+const SILENT_VID='jr1UMFC9DV0';   /* "An Hour of Silence" (Veritasium), started 10 minutes in */
+function djPreload(){DJ.wantCue=true;window.__ytQuiet=true;setTimeout(()=>{window.__ytQuiet=false},15000);loadYT().then(()=>{if(!DJ.ytp)makeDjPlayer();else if(DJ.ytReady&&!DJ.cur)try{DJ.ytp.cueVideoById({videoId:SILENT_VID,startSeconds:600})}catch(_){}}).catch(()=>{})}
+function djPrime(){if(DJ.primed||!DJ.ytReady||DJ.cur)return;DJ.primed=true;DJ.priming=true;try{DJ.ytp.setVolume(0);DJ.ytp.unMute();DJ.ytp.playVideo()}catch(_){}
+  setTimeout(()=>{DJ.priming=false;try{if(!DJ.cur){DJ.ytp.pauseVideo()}djVolApply()}catch(_){}},1200)}
 /* runs right away when YouTube is ready, so a tap's permission to play sound isn't lost */
 function djApply(){if(window.YT&&YT.Player)djApplyNow();else loadYT().then(djApplyNow)}
 function djApplyNow(){const vid=inVip()&&DJ.cur?DJ.cur.vid:null;if(!vid){DJ.loaded='';if(DJ.ytReady)try{DJ.ytp.stopVideo()}catch(_){}DJ.state=-1;duck();return}
@@ -2795,13 +2801,13 @@ function hello(){$('hello').hidden=false;document.body.classList.add('inmenu');$
       $('mStart').onclick=()=>{const c=String(Math.floor(Math.random()*1e6)).padStart(6,'0');SAVE.adminOf=c;SAVE.ch=c;save();crewBox();$('hCrew').textContent='Your crew '+c+' is ready. You\'re its admin 👑';sfx('tap')}}};
   $('mCrew').onclick=()=>{audio();const B=$('mCrewBox');B.hidden=!B.hidden;if(!B.hidden)crewBox();sfx('tap')};
   updBots();cloudUI();
-  $('hGo').onclick=()=>{audio();if(back){enter();return}const n=$('hName').value.trim().slice(0,14);if(!n){toast('Type your name');$('hName').focus();return}SAVE.name=n;SAVE.look=Object.assign({},DEF_LOOK,PRESETS[pick]);grantLook(SAVE.look);save();enter()}}
+  $('hGo').onclick=()=>{audio();djPrime();if(back){enter();return}const n=$('hName').value.trim().slice(0,14);if(!n){toast('Type your name');$('hName').focus();return}SAVE.name=n;SAVE.look=Object.assign({},DEF_LOOK,PRESETS[pick]);grantLook(SAVE.look);save();enter()}}
 $('loadMsg').hidden=true;
-hello();   /* the main menu shows every time the game opens */
+hello();setTimeout(()=>{try{djPreload()}catch(_){}},800);   /* the main menu shows every time the game opens */
 requestAnimationFrame(loop);
 
 /* auto-update: the published copy is stamped with a build id; version.json on the site names the newest one */
-const BUILD='20261228033603';
+const BUILD='20261228034808';
 (function(){if(BUILD.startsWith('__')||location.protocol==='file:')return;let newest=null;
   const check=()=>fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v&&j.v!==BUILD){newest=j.v;$('upd').hidden=false}}).catch(()=>{});
   $('upd').onclick=()=>{const q=new URLSearchParams(location.search);q.set('v',newest||Date.now());location.replace(location.pathname+'?'+q.toString())};
