@@ -291,6 +291,8 @@ html,body{-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
   <button class="ebtn" id="sipBtn" type="button" hidden style="background:linear-gradient(180deg,#ffd23f,#e0a800);box-shadow:0 3px 0 #7a5a00;color:#2a1a00">Sip</button>
   <button class="ebtn" id="passBtn" type="button" hidden style="background:linear-gradient(180deg,#6dff6a,#2fbf2c);box-shadow:0 3px 0 #156b13;color:#0b2a0a">Pass</button>
   <button class="ebtn" id="danceBtn" type="button" hidden style="background:linear-gradient(180deg,#ff6fb8,#d81e7a);box-shadow:0 3px 0 #6b0b3a">💃 Dance-off</button>
+  <button class="ebtn" id="smkBtn" type="button" hidden style="background:linear-gradient(180deg,#8a8f99,#4a4e58);box-shadow:0 3px 0 #22252c">🚬 Light up</button>
+  <button class="ebtn" id="smkOut" type="button" hidden style="background:linear-gradient(180deg,#5a4e58,#2a2430);box-shadow:0 3px 0 #120e16;min-width:0">Put out</button>
   <button class="ebtn" id="lieBtn" type="button" hidden style="background:linear-gradient(180deg,#48c4ff,#1689d6);box-shadow:0 3px 0 #0b4c7d">Lie down</button>
 </div>
 <div class="ui" id="joy" aria-label="Joystick: drag to walk" role="application"><div id="knob"></div></div>
@@ -1075,6 +1077,7 @@ const a=A.anim,s=A.at;const L=A.legL,R=A.legR,AL=A.armL,AR=A.armR;
   else{const b=Math.sin(t*1.8+A.x);alx=b*.04;arx=-b*.04;ty=b*.01;alz=.05;arz=-.05}
   if(A.seat&&a!=='sit'){lx=rx=-1.45;hipY=sitH(A)}
   if(A.drink&&!['wave','cheer','dance1','dance2','dance3'].includes(a)){if(A.sipT>0){arx=-2.35;arz=-.25;hx=-.28}else{arx=a==='lie'?-2.0:-1.05;arz=-.12}}   /* hold the drink in front, bring it up to sip */
+  if(A.smk&&!['wave','cheer','dance1','dance2','dance3'].includes(a)){if(A.puffT>.15||A.lightT>0){alx=-2.45;alz=.28;hx=-.2}else{alx=a==='lie'?-1.9:-.7;alz=.2}}if(A.lightT>0&&!A.drink&&!['wave','cheer','dance1','dance2','dance3'].includes(a)){arx=-2.25;arz=-.38}   /* cigarette: hand to your mouth for a puff, lighter in the other hand */
   const k=Math.min(1,dt*14),lerp=(o,p,v)=>{o[p]+=(v-o[p])*k};
   lerp(A.hip.position,'y',hipY);lerp(A.hip.rotation,'x',lieRot);if(A.skirt){const want=Math.min(0,(L.rotation.x+R.rotation.x)/2)*.9;A.skirt.rotation.x+=(want-A.skirt.rotation.x)*k}lerp(L.rotation,'x',lx);lerp(R.rotation,'x',rx);lerp(AL.rotation,'x',alx);lerp(AR.rotation,'x',arx);lerp(AL.rotation,'z',alz);lerp(AR.rotation,'z',arz);
   if(A.talkT>0)hx+=Math.sin(s*14)*.06+Math.sin(s*5)*.04;
@@ -1731,7 +1734,7 @@ function renderPanel(){const T=$('pTitle'),B=$('pBody');const k=panelKind;
       <div class="lbl" style="margin-top:16px">Other ways to earn</div><div class="muted">• Play the arcade machines: every point earns coins<br>• Hang out: +15 coins every 3 minutes<br>• Best Stack: ${SAVE.best.stack} · Best Catch: ${SAVE.best.catch}</div>`;
     const c=$('claim');if(c)c.onclick=()=>{if(!dailyReady())return;const i=dailyIndex();SAVE.daily={last:today(),streak:i+1};addCoins(DAILY[i],'Day '+(i+1)+' reward');addXP(25);sfx('buy');refreshDot();renderPanel()}}
   else if(k==='shop'){T.textContent='Shop';$('panel').style.setProperty('--pc','#2fb8ff');
-    const tabs=[['drop','Drop 🔥'],['fits','Fits ✨'],['style','Style'],['pets','Pets 🐾'],['furn','Furniture']];if(shopTab==='drop'||shopTab==='pets'){shopX(B,tabs);return}if(shopTab==='fits'){B.innerHTML=`<div class="tabs">${tabs.map(([t,n])=>`<button class="tab ${shopTab===t?'on':''}" data-tab="${t}" type="button">${n}</button>`).join('')}</div><p class="muted">The Vibe Lounge Fashion Collection. Each fit is a hat, top, pants, kicks and a crown chain.</p><div class="grid">${FITS.map((f,i)=>{const p=fitPrice(f);return`<button class="card ${p&&SAVE.coins<p?'lock':''}" data-fit="${i}" type="button"><img alt="" data-fl="${i}"><span class="nm">${esc(f.n)}</span>${p?coinH(p):'<span class="own">OWNED · WEAR</span>'}</button>`}).join('')}</div>`;
+    const tabs=[['drop','Drop 🔥'],['fits','Fits ✨'],['style','Style'],['pets','Pets 🐾'],['hang','Hangout 🚬'],['furn','Furniture']];if(shopTab==='drop'||shopTab==='pets'||shopTab==='hang'){shopX(B,tabs);return}if(shopTab==='fits'){B.innerHTML=`<div class="tabs">${tabs.map(([t,n])=>`<button class="tab ${shopTab===t?'on':''}" data-tab="${t}" type="button">${n}</button>`).join('')}</div><p class="muted">The Vibe Lounge Fashion Collection. Each fit is a hat, top, pants, kicks and a crown chain.</p><div class="grid">${FITS.map((f,i)=>{const p=fitPrice(f);return`<button class="card ${p&&SAVE.coins<p?'lock':''}" data-fit="${i}" type="button"><img alt="" data-fl="${i}"><span class="nm">${esc(f.n)}</span>${p?coinH(p):'<span class="own">OWNED · WEAR</span>'}</button>`}).join('')}</div>`;
       B.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{shopTab=b.dataset.tab;sfx('tap');renderPanel()});B.querySelectorAll('[data-fit]').forEach(b=>b.onclick=()=>buyFit(+b.dataset.fit));B.querySelectorAll('img[data-fl]').forEach(im=>{im.src=thumbLook(Object.assign({},SAVE.look,FITS[+im.dataset.fl].l))});return}
     const cats=shopTab==='furn'?FURN_CATS:STYLE_CATS,catOf=i=>shopTab==='furn'?(FURN_CAT[i.v]||'decor'):i.slot;if(!cats.some(c=>c[0]===shopCat))shopCat='all';
     const sorter=(a,b)=>shopSort==='pricedesc'?b.price-a.price:shopSort==='new'?ITEMS.indexOf(b)-ITEMS.indexOf(a):a.price-b.price;
@@ -2110,9 +2113,10 @@ function shopX(B,tabs){const card=i=>{const own=i.slot==='furn'?furnCount(i.v):o
     if(E)h+=`<div class="shead">${E.e} ${esc(E.n)} · event only${sub(evNow(E)?'ends in '+untilTxt(evNow(E).e):'on now')}</div><div class="grid">${ITEMS.filter(i=>i.ev===E.id).map(card).join('')}</div>`;
     else{const N=nextEvent();if(N)h+=`<p class="muted">Next event: ${N.e} ${esc(N.n)} in ${untilTxt(N.start)}, with event-only clothes and decorations.</p>`}
     h+=`<div class="shead">⭐ Level rewards${sub('you\'re level '+level())}</div><div class="grid">${LVITEMS().filter(i=>i.slot!=='pet'&&i.slot!=='petacc').map(card).join('')}</div>`}
+  else if(shopTab==='hang')h+=hangShop();
   else h+=`<p class="muted">Pets follow you everywhere and your crew sees them too. Tap your pet for a trick!</p><div class="shead">Pets</div><div class="grid">${ITEMS.filter(i=>i.slot==='pet'&&i.v!=='none').map(card).join('')}</div>
     <div class="shead">Pet accessories</div><div class="grid">${ITEMS.filter(i=>i.slot==='petacc'&&i.v!=='none').map(card).join('')}</div><p class="muted">Change your pet's color and name in Inventory → Pets.</p>`;
-  B.innerHTML=h;B.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{shopTab=b.dataset.tab;shopCat='all';sfx('tap');renderPanel()});B.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>buy(b.dataset.buy));thumbsIn(B)}
+  B.innerHTML=h;B.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{shopTab=b.dataset.tab;shopCat='all';sfx('tap');renderPanel()});B.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>buy(b.dataset.buy));B.querySelectorAll('[data-cig]').forEach(b=>b.onclick=()=>buyCigs(b.dataset.cig));thumbsIn(B)}
 
 /* ---------- pets ---------- */
 function makePet(kind,ci,acc){const g=new THREE.Group(),body=new THREE.Group();g.add(body);const P=PETS[kind]||PETS.cat;const c=PETCOL[ci==null||ci===''?P.col:ci]!=null?PETCOL[ci==null||ci===''?P.col:ci]:PETCOL[P.col];
@@ -2249,8 +2253,8 @@ function pushOnline(force){if(!CLOUD.db||!CLOUD.anyUid||!ME||document.visibility
 const FRS={st:{},t:0,loading:false};
 async function friendsLoad(force){if(FRS.loading||!CLOUD.db||!CLOUD.anyUid)return;if(!force&&Date.now()-FRS.t<30000)return;FRS.loading=true;const ids=Object.keys(SAVE.friends);
   await Promise.all(ids.map(async id=>{const f=SAVE.friends[id];if(!f.u){FRS.st[id]=null;return}try{const d=await CLOUD.db.collection('online').doc(f.u).get();FRS.st[id]=d.exists?d.data():null}catch(_){FRS.st[id]=null}}));FRS.t=Date.now();FRS.loading=false;xRender()}
-function featPresence(P,q){const lv=q.lv|0;if(P.tagLv!==lv||P.tagName!==P.name){P.tagLv=lv;P.tagName=P.name;P.tag.innerHTML=esc(P.name)+(lv?'<i>LV '+lv+'</i>':'')}const f=SAVE.friends[q.id];if(f&&q.uid&&(f.u!==q.uid||f.n!==P.name)){f.u=q.uid;f.n=P.name;save()}}
-function featMe(){return{lv:level(),bd:SAVE.badges.slice(-24),uid:CLOUD.anyUid||undefined}}
+function featPresence(P,q){setSmoke(P,q.smk||null);const lv=q.lv|0;if(P.tagLv!==lv||P.tagName!==P.name){P.tagLv=lv;P.tagName=P.name;P.tag.innerHTML=esc(P.name)+(lv?'<i>LV '+lv+'</i>':'')}const f=SAVE.friends[q.id];if(f&&q.uid&&(f.u!==q.uid||f.n!==P.name)){f.u=q.uid;f.n=P.name;save()}}
+function featMe(){return{lv:level(),bd:SAVE.badges.slice(-24),uid:CLOUD.anyUid||undefined,smk:ME&&ME.smk?{k:ME.smk.k,lv:+ME.smk.lv.toFixed(2),l:ME.lightT>0}:null}}
 
 /* ---------- profiles ---------- */
 let PROF=null;
@@ -2424,8 +2428,8 @@ function masterPowers(B){const on=GLOBAL.x2>Date.now(),evf=GLOBAL.ev||'auto',E=c
 
 /* ---------- panels and network messages added by this section ---------- */
 const XPANEL={profile:profilePanel,explore:explorePanel};
-const XNET={fr:onFriendMsg,triv:onTriv,pet:d=>{if(d.id&&d.id!==SAVE.id)petTrick(d.id,false)},dob:d=>{const P=PEOPLE.get(d.id);if(P)logLine('','💃 '+P.name+' scored '+(d.s|0).toLocaleString()+' in the Dance-off!','',true)}};
-function featFrame(dt,t){if(DNC.pending&&!DNC.on){if(Date.now()-DNC.pending>20000||!ME.path.length&&!onDanceFloor())DNC.pending=0;else if(onDanceFloor()&&Math.abs(ME.x-danceFloor().x)<danceFloor().hw-.8&&Math.abs(ME.z-danceFloor().z)<danceFloor().hd-.6){DNC.pending=0;ME.path=[];ME.then=null;ME.anim='idle';danceStart()}}stepPets(dt,t);evFrame(dt,t);fxFrame(dt);danceFrame(dt);trivFrame();
+const XNET={light:d=>{const P=PEOPLE.get(d.id);if(P&&P!==ME){setSmoke(P,{k:(P.net&&P.net.smk&&P.net.smk.k)||'reg'});P.smk.lit=false;P.lightT=2.2}},puff:d=>{const P=PEOPLE.get(d.id);if(P&&P!==ME)puff(P,false)},fr:onFriendMsg,triv:onTriv,pet:d=>{if(d.id&&d.id!==SAVE.id)petTrick(d.id,false)},dob:d=>{const P=PEOPLE.get(d.id);if(P)logLine('','💃 '+P.name+' scored '+(d.s|0).toLocaleString()+' in the Dance-off!','',true)}};
+function featFrame(dt,t){stepSmoke(dt);if(DNC.pending&&!DNC.on){if(Date.now()-DNC.pending>20000||!ME.path.length&&!onDanceFloor())DNC.pending=0;else if(onDanceFloor()&&Math.abs(ME.x-danceFloor().x)<danceFloor().hw-.8&&Math.abs(ME.z-danceFloor().z)<danceFloor().hd-.6){DNC.pending=0;ME.path=[];ME.then=null;ME.anim='idle';danceStart()}}stepPets(dt,t);evFrame(dt,t);fxFrame(dt);danceFrame(dt);trivFrame();
   const db=$('danceBtn'),show=!DNC.on&&!DECO.on&&!!ME&&ME.anim!=='walk'&&onDanceFloor();if(db.hidden===show)db.hidden=!show}
 
 /* ---------- wiring ---------- */
@@ -2439,7 +2443,54 @@ function featFrame(dt,t){if(DNC.pending&&!DNC.on){if(Date.now()-DNC.pending>2000
   setInterval(()=>{if(ME)checkBadges()},15000);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&ME){loadGlobal();checkInbox();pushOnline(true)}})})();
 
-function enter(){$('hello').hidden=true;setTimeout(()=>{checkBadges();pushOnline(true);lvUI()},5000);setTimeout(()=>{publishRoom();publishLounge()},3000);document.body.classList.remove('inmenu');if(ME)return;ME=addPerson(SAVE.id,SAVE.name,SAVE.look,'me');{const sp=[[-1,4],[2.5,3.8],[-4,3.2],[4,1.2],[-3,-2],[2,-3]];const k=sp[Math.floor(Math.random()*sp.length)];ME.x=k[0]+(Math.random()-.5);ME.z=k[1]+(Math.random()-.5)}ME.yaw=Math.PI;CAM.yaw=.25;
+/* ---------- cigarettes: buy packs in Shop → Hangout, light up, take puffs; each one burns down and the pack runs out ---------- */
+const CIGS={reg:{n:'Pack of cigarettes',price:60,filter:0xd98a3a,box:'#c81e2c',band:'#f4f4f8'},men:{n:'Menthol pack',price:70,filter:0xcfe8d8,box:'#1f8a5a',band:'#d8fff0'}};
+SAVE.cigs=SAVE.cigs|0;if(!CIGS[SAVE.cigKind])SAVE.cigKind='reg';
+const PACKIMG={};
+function packImg(k){if(PACKIMG[k])return PACKIMG[k];const C=CIGS[k],c=document.createElement('canvas');c.width=c.height=160;const x=c.getContext('2d');
+  x.save();x.translate(80,84);x.rotate(-.12);x.fillStyle='rgba(0,0,0,.35)';x.fillRect(-36,-46,80,104);x.fillStyle=C.box;x.fillRect(-40,-52,80,104);x.fillStyle=C.band;x.fillRect(-40,-52,80,30);x.fillStyle='rgba(255,255,255,.18)';x.fillRect(-40,-52,12,104);
+  [-22,-6,10,26].forEach((cx,i)=>{x.fillStyle='#f4f4f8';x.fillRect(cx-6,-78+i%2*6,12,30);x.fillStyle='#'+C.filter.toString(16).padStart(6,'0');x.fillRect(cx-6,-78+i%2*6,12,12)});x.fillStyle=C.band;x.fillRect(-40,-52,80,6);
+  x.fillStyle=C.box;x.font='900 15px "Lilita One",sans-serif';x.textAlign='center';x.fillText('VIBE',0,-32);x.fillStyle='#f4f4f8';x.font='900 13px sans-serif';x.fillText(k==='men'?'MENTHOL':'CLASSIC',0,6);x.fillText('20',0,26);x.restore();return PACKIMG[k]=c.toDataURL()}
+function buyCigs(k,sure){const C=CIGS[k],pr=C.price;if(SAVE.coins<pr){sfx('err');toast('You need '+(pr-SAVE.coins)+' more coins');return}
+  if(!sure){askBuy('Buy a '+C.n.toLowerCase()+'?',pr,packImg(k),()=>buyCigs(k,true));$('cfS').innerHTML+='<br>20 cigarettes · you have '+SAVE.cigs+' left';return}
+  addCoins(-pr);SAVE.cigs+=20;SAVE.cigKind=k;save();sfx('buy');toast('Got a '+C.n.toLowerCase()+' 🚬 Tap Light up to smoke one');smokeUI();renderPanel()}
+function hangShop(){return`<p class="muted">Light up with the 🚬 button next to the emotes. Each cigarette burns down as you smoke, and a pack has 20. Your crew sees the smoke too.</p>
+  <div class="grid">${Object.entries(CIGS).map(([k,C])=>`<button class="card ${SAVE.coins<C.price?'lock':''}" data-cig="${k}" type="button"><img alt="" src="${packImg(k)}"><span class="nm">${esc(C.n)} (20)</span>${coinH(C.price)}</button>`).join('')}</div>
+  <p class="muted" style="margin-top:8px">You have <b style="color:#fff">${SAVE.cigs}</b> cigarette${SAVE.cigs===1?'':'s'} left.</p>`}
+function cigMesh(k){const g=new THREE.Group(),C=CIGS[k]||CIGS.reg,body=new THREE.Group();g.add(body);
+  const paper=cyl(.035,.035,.42,mat(0xf4f4f8),0,.21,0,body,8);const filt=cyl(.037,.037,.13,mat(C.filter),0,.065,0,g,8);
+  const ash=cyl(.034,.036,.03,mat(0x6a6670),0,.435,0,body,8);const ember=new THREE.Mesh(new THREE.SphereGeometry(.04,8,6),new THREE.MeshBasicMaterial({color:0xff5a1a}));ember.position.y=.45;body.add(ember);
+  const eh=halo(0xff6a20,.35,.6);eh.position.y=.45;body.add(eh);g.userData={body,paper,ash,ember,eh,filt};return g}
+function flameMesh(){const g=new THREE.Group();box(.09,.16,.05,mat(0x2fb8ff),0,0,0,g);box(.07,.04,.05,mat(0xc8ccd6),0,.1,0,g);const f=new THREE.Mesh(new THREE.ConeGeometry(.035,.12,8),new THREE.MeshBasicMaterial({color:0xffc23a}));f.position.y=.19;g.add(f);const h=halo(0xffb020,.45,.7);h.position.y=.19;g.add(h);g.userData.flame=[f,h];return g}
+function setSmoke(A,s){const want=s?(s.k||'reg'):null;if((A.smk?A.smk.k:null)!==want){if(A.cigG){A.armL.remove(A.cigG);A.cigG=null}A.smk=null;if(want){A.smk={k:want,lv:1,lit:true};const g=cigMesh(want);g.scale.setScalar(1.15);g.position.set(.04,-1.02,.16);A.armL.add(g);A.cigG=g}}
+  if(A.smk&&s){if(typeof s.lv==='number')A.smk.lv=Math.max(.12,Math.min(1,s.lv));if(s.lit===false)A.smk.lit=false;else if(A!==ME)A.smk.lit=!s.l}}
+const SMK=[];let smkTex=null;
+function puffSprite(){if(!smkTex)smkTex=ctex(64,64,x=>{const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(235,235,245,.9)');g.addColorStop(.5,'rgba(220,220,235,.45)');g.addColorStop(1,'rgba(220,220,235,0)');x.fillStyle=g;x.fillRect(0,0,64,64)});
+  let s=SMK.find(q=>!q.on);if(!s){if(SMK.length>140)return null;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:smkTex,transparent:true,depthWrite:false,opacity:0}));scene.add(sp);s={sp,on:false};SMK.push(s)}return s}
+function emitSmoke(p,v,size,life,op){const s=puffSprite();if(!s)return;s.on=true;s.sp.visible=true;s.sp.position.copy(p);s.v=v;s.t=0;s.life=life;s.s0=size;s.op=op;s.sp.scale.setScalar(size)}
+const tv3=new THREE.Vector3(),tv4=new THREE.Vector3();
+function mouthOf(A){A.head.getWorldPosition(tv4);tv4.x+=Math.sin(A.yaw)*.42;tv4.z+=Math.cos(A.yaw)*.42;tv4.y+=.12;return tv4}
+function exhale(A){if(!A.g.visible)return;const m=mouthOf(A).clone(),fx=Math.sin(A.yaw),fz=Math.cos(A.yaw);for(let i=0;i<16;i++)setTimeout(()=>{if(!A.g.visible)return;emitSmoke(m,new THREE.Vector3(fx*(.9+Math.random()*.6)+(Math.random()-.5)*.35,.25+Math.random()*.35,fz*(.9+Math.random()*.6)+(Math.random()-.5)*.35),.25+Math.random()*.15,2.2+Math.random(),.55)},i*45)}
+function lightUp(){if(!ME||SAVE.cigs<=0){toast('Out of cigarettes. Get a pack in Shop → Hangout');sfx('err');return}if(ME.smk||ME.lightT>0)return;if(['dance1','dance2','dance3'].includes(ME.anim)){ME.emT=0;ME.anim='idle'}
+  SAVE.cigs--;save();ME.lightT=2.2;ME.lightK=SAVE.cigKind;setSmoke(ME,{k:SAVE.cigKind});ME.smk.lit=false;send({k:'light',id:SAVE.id});sendPos(true);smokeUI()}
+function puff(A,net){if(!A.smk||!A.smk.lit||A.puffT>0||A.lightT>0)return;if(['dance1','dance2','dance3','wave','cheer'].includes(A.anim)){if(A!==ME)return;ME.emT=0;ME.anim='idle'}A.puffT=1.7;A.exT=1.0;
+  if(A===ME){A.smk.lv=Math.max(.12,A.smk.lv-.11);if(net)send({k:'puff',id:SAVE.id});sendPos(true);tone(180,.5,.012,'sine',.1)}}
+function putOut(msg){if(!ME||!ME.smk)return;setSmoke(ME,null);ME.puffT=0;ME.lightT=0;sendPos(true);smokeUI();if(msg)toast(msg)}
+function smokeUI(){const b=$('smkBtn'),o=$('smkOut');if(!b||!ME)return;const on=!!ME.smk,lit=on&&ME.smk.lit;b.hidden=!on&&SAVE.cigs<=0;o.hidden=!on;b.textContent=on?(lit?'💨 Puff':'🔥 …'):'🚬 Light up';b.disabled=on&&!lit}
+function stepSmoke(){const now=performance.now(),dt=Math.min(.25,(now-(stepSmoke.t||now))/1000);stepSmoke.t=now;for(const A of PEOPLE.values()){if(A.puffT>0){A.puffT-=dt;if(A.exT>0){A.exT-=dt;if(A.exT<=0)exhale(A)}}
+    if(A.lightT>0){A.lightT-=dt;if(!A.flameG){A.flameG=flameMesh();A.flameG.position.set(-.02,-1.05,.12);A.armR.add(A.flameG);A.flameG.visible=false}
+      const k=2.2-A.lightT;A.flameG.visible=k>.55&&k<1.7&&!A.drink;if(A.flameG.visible)A.flameG.userData.flame.forEach(f=>f.scale.setScalar(.85+Math.random()*.35));
+      if(A===ME&&k>.55&&!A.clicked){A.clicked=1;tone(2400,.03,.04,'square');tone(900,.12,.02,'sawtooth',.03)}
+      if(k>1.45&&A.smk&&!A.smk.lit){A.smk.lit=true;if(A===ME){sendPos(true);smokeUI()}}
+      if(A.lightT<=0){A.lightT=0;A.clicked=0;if(A.flameG){A.armR.remove(A.flameG);A.flameG=null}if(A===ME){smokeUI();setTimeout(()=>puff(ME,true),150)}}}
+    if(A.cigG&&A.smk){const U=A.cigG.userData,lv=A.smk.lv,lit=A.smk.lit;A.cigG.rotation.x=-A.armL.rotation.x-(A.hip.rotation.x||0)-(A.torso.rotation.x||0)+Math.PI/2;A.cigG.rotation.z=-A.armL.rotation.z;
+      U.body.scale.y=lv;U.ember.visible=U.eh.visible=lit;U.ash.visible=lit;const hot=A.puffT>.75&&A.puffT<1.6;U.ember.material.color.setHex(hot?0xffd060:0xff5a1a);U.ember.scale.setScalar(hot?1.4:1);U.eh.material.opacity=hot?.95:.45+Math.sin(performance.now()/300)*.1;
+      if(A===ME&&lit&&ME.lightT<=0){A.smk.lv-=dt*.0035;if(A.smk.lv<=.13){const n=SAVE.cigs;putOut(n?'Finished that one. '+n+' left in your pack':'That was your last one. Get another pack in Shop → Hangout');continue}}
+      if(lit&&A.g.visible&&Math.random()<dt*4){U.ember.getWorldPosition(tv3);emitSmoke(tv3,new THREE.Vector3((Math.random()-.5)*.08,.35+Math.random()*.2,(Math.random()-.5)*.08),.12,1.8,.35)}}}
+  for(const s of SMK){if(!s.on)continue;s.t+=dt;const k=s.t/s.life;if(k>=1){s.on=false;s.sp.visible=false;continue}s.sp.position.addScaledVector(s.v,dt);s.v.multiplyScalar(1-dt*1.2);s.v.y+=dt*.12;s.sp.scale.setScalar(s.s0*(1+k*3.5));s.sp.material.opacity=s.op*(1-k)*Math.min(1,s.t*6)}}
+(()=>{$('smkBtn').onclick=()=>{audio();if(ME&&ME.smk)puff(ME,true);else lightUp()};$('smkOut').onclick=()=>putOut('You put it out');setTimeout(smokeUI,500)})();
+
+function enter(){$('hello').hidden=true;setTimeout(()=>{checkBadges();pushOnline(true);lvUI()},5000);setTimeout(smokeUI,800);setTimeout(()=>{publishRoom();publishLounge()},3000);document.body.classList.remove('inmenu');if(ME)return;ME=addPerson(SAVE.id,SAVE.name,SAVE.look,'me');{const sp=[[-1,4],[2.5,3.8],[-4,3.2],[4,1.2],[-3,-2],[2,-3]];const k=sp[Math.floor(Math.random()*sp.length)];ME.x=k[0]+(Math.random()-.5);ME.z=k[1]+(Math.random()-.5)}ME.yaw=Math.PI;CAM.yaw=.25;
   $('coinN').textContent=SAVE.coins.toLocaleString();refreshDot();updBots();
   logLine('','Welcome to the lounge, '+SAVE.name+'! Tap the floor to walk, tap a couch to sit, tap an arcade to play.','',true);
   const crew=(QS.get('crew')||'').replace(/\D/g,'');if(crew.length===6&&crew!==SAVE.ch){SAVE.ch=crew;save();history.replaceState(null,'',location.pathname+(SLOT?'?slot='+SLOT:''))}
@@ -2474,13 +2525,13 @@ hello();   /* the main menu shows every time the game opens */
 requestAnimationFrame(loop);
 
 /* auto-update: the published copy is stamped with a build id; version.json on the site names the newest one */
-const BUILD='20261228003255';
+const BUILD='20261228010416';
 (function(){if(BUILD.startsWith('__')||location.protocol==='file:')return;let newest=null;
   const check=()=>fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v&&j.v!==BUILD){newest=j.v;$('upd').hidden=false}}).catch(()=>{});
   $('upd').onclick=()=>{const q=new URLSearchParams(location.search);q.set('v',newest||Date.now());location.replace(location.pathname+'?'+q.toString())};
   setTimeout(check,8000);setInterval(check,60000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check()})})();
 setTimeout(cloudInit,300);setInterval(()=>{publishRoom();publishLounge()},30000);setInterval(()=>{if(!DECO.on&&!MASTER.view)refreshLounge()},1500);$('mView').onclick=masterExit;   /* follow crew changes and the admin's design */
-window.__VL={nowS,danceGo,danceClose,IT,ITEMS,renderPanel,walkTo,XFURN,trivSend,GLOBAL,DROP,dropToday,priceOf,level,addXP,checkBadges,BADGES,PETOBJ,PETS,makePet,petTrick,curEvent,evDecor,EVENTS,HOP,hopView,hopLoad,publishHop,FR_IN,FR_SENT,friendReq,openProfile,TRIV,trivStart,DNC,danceStart,danceHit,danceEnd,onDanceFloor,masterSend,loadGlobal,checkInbox,applyInbox,pushOnline,friendsLoad,FRS,get exTab(){return exTab},set exTab(v){exTab=v},get shopTab(){return shopTab},set shopTab(v){shopTab=v},get invTab(){return invTab},set invTab(v){invTab=v},MASTER,isMaster,masterView,masterExit,publishLounge,publishRoom,sendPos,PEOPLE,LOBJ,loungeDecoStart,layoutLounge,myLounge,LOUNGE_DEFAULT,get LAYOUT(){return LAYOUT},SEATS,updBots,save,CLOUD,cloudPush,findPath,navFor,FITS,buyFit,FTOP,FBOT,ADMIN,adm,isAdmin,surfaceAt,arcadeTap,JOY,setDrink,sip,passTo,takeDrink,FRIDGE,GAMES,TVPLACES,tvPlace,ROOM,ROOMSIZES,askBuy,PRESETS,BOTS,tvPos,tvSync,inviteTo,sendOut,ROOMS,addPerson,sitOn,layoutRoom,mk:makeAvatar,TVS,tvSet,ytId,get YTP(){return YTP},get ME(){return ME},PEOPLE,SAVE,SEATS,OBST,NET,openPanel,closePanel,openArcade,arcadeTap,get AG(){return AG},goRoom,goLounge,decoStart,ROOMOBJ,tap,CAM,emote,buy,addCoins,camera,renderer};
+window.__VL={lightUp,puff,putOut,buyCigs,setSmoke,SMK,nowS,danceGo,danceClose,IT,ITEMS,renderPanel,walkTo,XFURN,trivSend,GLOBAL,DROP,dropToday,priceOf,level,addXP,checkBadges,BADGES,PETOBJ,PETS,makePet,petTrick,curEvent,evDecor,EVENTS,HOP,hopView,hopLoad,publishHop,FR_IN,FR_SENT,friendReq,openProfile,TRIV,trivStart,DNC,danceStart,danceHit,danceEnd,onDanceFloor,masterSend,loadGlobal,checkInbox,applyInbox,pushOnline,friendsLoad,FRS,get exTab(){return exTab},set exTab(v){exTab=v},get shopTab(){return shopTab},set shopTab(v){shopTab=v},get invTab(){return invTab},set invTab(v){invTab=v},MASTER,isMaster,masterView,masterExit,publishLounge,publishRoom,sendPos,PEOPLE,LOBJ,loungeDecoStart,layoutLounge,myLounge,LOUNGE_DEFAULT,get LAYOUT(){return LAYOUT},SEATS,updBots,save,CLOUD,cloudPush,findPath,navFor,FITS,buyFit,FTOP,FBOT,ADMIN,adm,isAdmin,surfaceAt,arcadeTap,JOY,setDrink,sip,passTo,takeDrink,FRIDGE,GAMES,TVPLACES,tvPlace,ROOM,ROOMSIZES,askBuy,PRESETS,BOTS,tvPos,tvSync,inviteTo,sendOut,ROOMS,addPerson,sitOn,layoutRoom,mk:makeAvatar,TVS,tvSet,ytId,get YTP(){return YTP},get ME(){return ME},PEOPLE,SAVE,SEATS,OBST,NET,openPanel,closePanel,openArcade,arcadeTap,get AG(){return AG},goRoom,goLounge,decoStart,ROOMOBJ,tap,CAM,emote,buy,addCoins,camera,renderer};
 }
 </script>
 </body>
