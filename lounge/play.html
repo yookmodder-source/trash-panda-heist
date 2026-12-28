@@ -1077,7 +1077,7 @@ const a=A.anim,s=A.at;const L=A.legL,R=A.legR,AL=A.armL,AR=A.armR;
   else{const b=Math.sin(t*1.8+A.x);alx=b*.04;arx=-b*.04;ty=b*.01;alz=.05;arz=-.05}
   if(A.seat&&a!=='sit'){lx=rx=-1.45;hipY=sitH(A)}
   if(A.drink&&!['wave','cheer','dance1','dance2','dance3'].includes(a)){if(A.sipT>0){arx=-2.35;arz=-.25;hx=-.28}else{arx=a==='lie'?-2.0:-1.05;arz=-.12}}   /* hold the drink in front, bring it up to sip */
-  if(A.smk&&!['wave','cheer','dance1','dance2','dance3'].includes(a)){if(A.puffT>.15||A.lightT>0){alx=-2.45;alz=.28;hx=-.2}else{alx=a==='lie'?-1.9:-.7;alz=.2}}if(A.lightT>0&&!A.drink&&!['wave','cheer','dance1','dance2','dance3'].includes(a)){arx=-2.25;arz=-.38}   /* cigarette: hand to your mouth for a puff, lighter in the other hand */
+  if(A.smk&&!['wave','cheer','dance1','dance2','dance3'].includes(a)){if(A.puffT>.15||A.lightT>0){alx=-2.0;alz=.8;hx=0}else{alx=a==='lie'?-1.9:-.7;alz=.2}}if(A.lightT>0&&!A.drink&&!['wave','cheer','dance1','dance2','dance3'].includes(a)){arx=-1.8;arz=-.62}   /* cigarette: hand to your mouth for a puff, lighter in the other hand */
   const k=Math.min(1,dt*14),lerp=(o,p,v)=>{o[p]+=(v-o[p])*k};
   lerp(A.hip.position,'y',hipY);lerp(A.hip.rotation,'x',lieRot);if(A.skirt){const want=Math.min(0,(L.rotation.x+R.rotation.x)/2)*.9;A.skirt.rotation.x+=(want-A.skirt.rotation.x)*k}lerp(L.rotation,'x',lx);lerp(R.rotation,'x',rx);lerp(AL.rotation,'x',alx);lerp(AR.rotation,'x',arx);lerp(AL.rotation,'z',alz);lerp(AR.rotation,'z',arz);
   if(A.talkT>0)hx+=Math.sin(s*14)*.06+Math.sin(s*5)*.04;
@@ -2469,7 +2469,7 @@ function puffSprite(){if(!smkTex)smkTex=ctex(64,64,x=>{const g=x.createRadialGra
   let s=SMK.find(q=>!q.on);if(!s){if(SMK.length>140)return null;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:smkTex,transparent:true,depthWrite:false,opacity:0}));scene.add(sp);s={sp,on:false};SMK.push(s)}return s}
 function emitSmoke(p,v,size,life,op){const s=puffSprite();if(!s)return;s.on=true;s.sp.visible=true;s.sp.position.copy(p);s.v=v;s.t=0;s.life=life;s.s0=size;s.op=op;s.sp.scale.setScalar(size)}
 const tv3=new THREE.Vector3(),tv4=new THREE.Vector3();
-function mouthOf(A){A.head.getWorldPosition(tv4);tv4.x+=Math.sin(A.yaw)*.42;tv4.z+=Math.cos(A.yaw)*.42;tv4.y+=.12;return tv4}
+function mouthOf(A){tv4.set(0,.3,.55);return A.head.localToWorld(tv4)}
 function exhale(A){if(!A.g.visible)return;const m=mouthOf(A).clone(),fx=Math.sin(A.yaw),fz=Math.cos(A.yaw);for(let i=0;i<16;i++)setTimeout(()=>{if(!A.g.visible)return;emitSmoke(m,new THREE.Vector3(fx*(.9+Math.random()*.6)+(Math.random()-.5)*.35,.25+Math.random()*.35,fz*(.9+Math.random()*.6)+(Math.random()-.5)*.35),.25+Math.random()*.15,2.2+Math.random(),.55)},i*45)}
 function lightUp(){if(!ME||SAVE.cigs<=0){toast('Out of cigarettes. Get a pack in Shop → Hangout');sfx('err');return}if(ME.smk||ME.lightT>0)return;if(['dance1','dance2','dance3'].includes(ME.anim)){ME.emT=0;ME.anim='idle'}
   SAVE.cigs--;save();ME.lightT=2.2;ME.lightK=SAVE.cigKind;setSmoke(ME,{k:SAVE.cigKind});ME.smk.lit=false;send({k:'light',id:SAVE.id});sendPos(true);smokeUI()}
@@ -2525,7 +2525,7 @@ hello();   /* the main menu shows every time the game opens */
 requestAnimationFrame(loop);
 
 /* auto-update: the published copy is stamped with a build id; version.json on the site names the newest one */
-const BUILD='20261228010416';
+const BUILD='20261228011132';
 (function(){if(BUILD.startsWith('__')||location.protocol==='file:')return;let newest=null;
   const check=()=>fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v&&j.v!==BUILD){newest=j.v;$('upd').hidden=false}}).catch(()=>{});
   $('upd').onclick=()=>{const q=new URLSearchParams(location.search);q.set('v',newest||Date.now());location.replace(location.pathname+'?'+q.toString())};
