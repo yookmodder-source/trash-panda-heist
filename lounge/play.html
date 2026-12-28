@@ -1561,7 +1561,7 @@ $('emoTog').onclick=()=>{const o=$('emotes').classList.toggle('open');$('emoTog'
    ========================================================================================= */
 const TX={on:false,want:false,rec:null,stream:null,chunks:[],t0:0,mime:''},VOICES=new Map();
 function pickMime(){if(!window.MediaRecorder)return null;for(const m of['audio/mp4','audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus'])try{if(MediaRecorder.isTypeSupported(m))return m}catch(_){}return''}
-function duck(){if(musicNode&&AC)musicNode.gain.setTargetAtTime(TX.on||RX.on?.008:(!$('arcade').hidden||!$('dance').hidden||(DJ.state===1&&inVip())||(TVS.vid&&!TVS.paused&&ME))?.012:.05,AC.currentTime,.1)}
+function duck(){const D=window.__DJ,djOn=!!D&&!!ME&&ME.area==='room'&&String(ME.room||'').startsWith('vip:')&&(D.on||(D.by&&Date.now()-D.rx<20000));if(musicNode&&AC)musicNode.gain.setTargetAtTime(djOn?0:TX.on||RX.on?.008:(!$('arcade').hidden||!$('dance').hidden||(TVS.vid&&!TVS.paused&&ME))?.012:.05,AC.currentTime,.1)}
 function recUI(on,text){$('rec').hidden=!on;if(text)$('recT').textContent=text;$('ptt').classList.toggle('dn',on)}
 async function txStart(){if(TX.on||!ME)return;if(amMuted()){toast('The admin muted you');return}audio();const mime=pickMime();if(mime===null||!navigator.mediaDevices){toast('This browser can\'t record voice');return}
   TX.on=true;TX.want=true;recUI(true,'Connecting the mic…');
@@ -2677,7 +2677,7 @@ function clubFrame(dt,t){const vip=inVip();for(const a of AMB){const w=a.base*(v
 const featTail={};
 /* ---------- DJ booth (VIP club): queue YouTube songs, only the sound plays, everyone in the club hears it, the DJ gets paid ---------- */
 const DJ={on:false,q:[],cur:null,pos:0,at:0,by:null,byName:'',rx:0,ytp:null,loaded:'',state:-1,startT:0,lastAct:0,payT:0,afkWarn:false,title:''};
-const DJPAY=20,DJCROWD=5;   /* dollars a minute while music plays, plus a bonus for each person in the club */
+const DJPAY=20,DJCROWD=5;window.__DJ=DJ;   /* dollars a minute while music plays, plus a bonus for each person in the club */
 function djBooth(){return ROOMOBJ.find(o=>o.it.v==='vipdj')}
 function djSpot(fo){const r=(fo.it.r||0)*Math.PI/2;return{x:fo.g.position.x-Math.sin(r)*1.25,z:fo.g.position.z-Math.cos(r)*1.25,yaw:r}}
 function djTap(fo){if(!inVip())return;if(DJ.by&&DJ.by!==SAVE.id&&Date.now()-DJ.rx<20000){openPanel('dj');return}if(DJ.on){DJ.lastAct=Date.now();openPanel('dj');return}
@@ -2685,7 +2685,7 @@ function djTap(fo){if(!inVip())return;if(DJ.by&&DJ.by!==SAVE.id&&Date.now()-DJ.r
   if(Math.hypot(ME.x-sp.x,ME.z-sp.z)<1)go();else{walkTo(ME,sp.x,sp.z,go);sendPos(true);toast('Heading to the decks 🎧')}}
 function djEnd(quiet){if(!DJ.on)return;DJ.on=false;DJ.q=[];DJ.cur=null;djBroadcast();djApply();if(ME&&ME.anim==='dj'){ME.anim='idle';sendPos(true)}if(!quiet)toast('You left the decks. Thanks for spinning 🎧')}
 function djAdd(link){const v=ytId(link);if(!v){toast('That doesn\'t look like a YouTube link');sfx('err');return false}DJ.q.push({vid:v.id,t:v.t||0});DJ.lastAct=Date.now();sfx('tap');if(!DJ.cur)djNext();else{toast('Added to the queue ('+DJ.q.length+' up next)');djBroadcast()}return true}
-function djNext(why){const n=DJ.q.shift();if(why)toast(why,2600);DJ.cur=n?{vid:n.vid}:null;DJ.pos=n?n.t:0;DJ.at=Date.now()+1200;DJ.startT=Date.now();DJ.started=false;DJ.errN=0;DJ.title='';djBroadcast();djApply();if(panelKind==='dj')renderPanel()}
+function djNext(why){const n=DJ.q.shift();if(why)toast(why,2600);DJ.cur=n?{vid:n.vid}:null;DJ.pos=n?n.t:0;DJ.at=Date.now()+1200;DJ.startT=Date.now();DJ.started=false;DJ.errN=0;DJ.endFired=false;DJ.title='';djBroadcast();djApply();if(panelKind==='dj')renderPanel()}
 function djBroadcast(){if(!ME)return;let pos=DJ.pos,at=DJ.at;if(DJ.cur&&DJ.ytp&&DJ.ytp.getCurrentTime&&DJ.state===1){pos=DJ.ytp.getCurrentTime();at=Date.now();DJ.pos=pos;DJ.at=at}
   send({k:'dj',by:SAVE.id,name:SAVE.name,room:ME.room,on:DJ.on,vid:DJ.on&&DJ.cur?DJ.cur.vid:null,pos,at,now:Date.now(),n:DJ.q.length})}
 function onDjMsg(d){if(!ME||!d||d.by===SAVE.id||d.room!==ME.room)return;if(DJ.on){if(d.on){toast(String(d.name||'Someone').slice(0,14)+' took over the decks');djEnd(true)}else return}
@@ -2694,7 +2694,7 @@ const djWant=()=>DJ.pos+(Date.now()-DJ.at)/1000;
 function djApply(){const vid=inVip()&&DJ.cur?DJ.cur.vid:null;if(!vid){DJ.loaded='';if(DJ.ytp&&DJ.ytp.stopVideo)try{DJ.ytp.stopVideo()}catch(_){}DJ.state=-1;duck();return}
   loadYT().then(()=>{if(!DJ.ytp){DJ.ytp='loading';DJ.ytp=new YT.Player('djp',{width:200,height:200,host:'https://www.youtube.com',playerVars:{autoplay:1,playsinline:1,controls:0,rel:0,disablekb:1,fs:0,iv_load_policy:3},
       events:{onReady:()=>{DJ.ytReady=true;try{DJ.ytp.setVolume(85)}catch(_){}djApply()},onStateChange:e=>{DJ.state=e.data;if(e.data===1)DJ.started=true;if(e.data===1&&DJ.ytp.getVideoData){DJ.title=(DJ.ytp.getVideoData().title||'').slice(0,60);if(panelKind==='dj')renderPanel()}duck();if(e.data===0&&DJ.on)djNext()},
-        onError:e=>{const c=e&&e.data;if(DJ.on){if((c===100||c===101||c===150||c===2)&&!DJ.started)djNext('⏭ Skipped a song that won\'t play here');else if((DJ.errN=(DJ.errN|0)+1)<3){DJ.loaded='';setTimeout(djApply,1500)}else djNext('⏭ Skipped a song that kept breaking')}else DJ.loaded=''}}});return}
+        onError:e=>{const c=e&&e.data;if(DJ.on){if((c===100||c===101||c===150||c===2)&&!DJ.started)djNext(c===2?'⏭ That link didn\'t work, so it was skipped':'⏭ That song\'s owner doesn\'t let it play in other apps, so it was skipped. Try another link');else if((DJ.errN=(DJ.errN|0)+1)<3){DJ.loaded='';setTimeout(djApply,1500)}else djNext('⏭ Skipped a song that kept breaking')}else DJ.loaded=''}}});return}
     if(!DJ.ytReady)return;const w=Math.max(0,djWant());if(DJ.loaded!==vid){DJ.loaded=vid;DJ.state=-1;try{DJ.ytp.loadVideoById({videoId:vid,startSeconds:w})}catch(_){}return}
     try{const c=DJ.ytp.getCurrentTime(),now=Date.now();if(DJ.state===1&&djWant()>0&&Math.abs(c-djWant())>5&&now-(DJ.seekT||0)>15000){DJ.seekT=now;DJ.ytp.seekTo(djWant(),true)}if(DJ.state===2||DJ.state===5||DJ.state===-1&&DJ.started)DJ.ytp.playVideo()}catch(_){}})}
 function djPanel(T,B){T.textContent='🎧 DJ booth';$('panel').style.setProperty('--pc','#2fd3ff');const mine=DJ.on,other=!mine&&DJ.by&&Date.now()-DJ.rx<20000;
@@ -2703,7 +2703,7 @@ function djPanel(T,B){T.textContent='🎧 DJ booth';$('panel').style.setProperty
   const crowd=[...PEOPLE.values()].filter(A=>A!==ME&&A.area==='room'&&A.room===ME.room).length,rate=DJPAY+DJCROWD*Math.min(6,crowd);
   B.innerHTML=`<p class="muted">Paste a YouTube link. Only the sound plays, for everyone in the club. Songs play one after another, and ones that won't play get skipped.</p>
     <div style="display:flex;gap:8px"><input class="tin" id="djIn" placeholder="YouTube link" aria-label="YouTube link" autocomplete="off" style="flex:1;min-width:0"><button class="tog on" id="djAdd" type="button">Add</button></div>
-    <div class="lbl" style="margin-top:12px">Now playing</div><div class="row2"><div class="lil" style="font-size:16px">${DJ.cur?'🎵 '+esc(DJ.title||'Loading…'):'<span class="muted">Nothing yet. Add a song!</span>'}</div>${DJ.cur?'<button class="tog" id="djSkip" type="button">⏭ Skip</button>':''}</div>
+    <div class="lbl" style="margin-top:12px">Now playing</div><div class="row2"><div class="lil" style="font-size:16px">${DJ.cur?'🎵 '+esc(DJ.title||'youtu.be/'+DJ.cur.vid):'<span class="muted">Nothing yet. Add a song!</span>'}</div>${DJ.cur?'<button class="tog" id="djSkip" type="button">⏭ Skip</button>':''}</div>
     <div class="lbl" style="margin-top:10px">Up next (${DJ.q.length})</div>${DJ.q.length?DJ.q.map((s,i)=>`<div class="row2"><div class="muted">${i+1}. youtu.be/${esc(s.vid)}</div><button class="tog" data-djx="${i}" type="button" aria-label="Remove">✕</button></div>`).join(''):'<p class="muted">Queue more songs and they play back to back.</p>'}
     <div class="party" style="margin-top:10px">💵 <b>DJ pay:</b> $${rate} a minute while music plays ($${DJPAY} + $${DJCROWD} for each person in the club, up to 6). You've made $${(DJ.paid|0).toLocaleString()} this shift.</div>
     <button class="big dark" id="djStop" type="button">Leave the decks</button>`;
@@ -2713,17 +2713,20 @@ let djPhones=null;
 function phonesMesh(){const g=new THREE.Group(),K=mat(0x0c0c10),R=mat(0x22222a);const band=new THREE.Mesh(new THREE.TorusGeometry(.72,.09,8,24,Math.PI),K);band.position.y=.46;g.add(band);const pad0=new THREE.Mesh(new THREE.TorusGeometry(.7,.05,6,24,Math.PI),R);pad0.position.y=.44;pad0.scale.z=1.6;g.add(pad0);
   [-1,1].forEach(s=>{const c=new THREE.Group();c.position.set(s*.72,.4,0);g.add(c);const cup=new THREE.Mesh(new THREE.CylinderGeometry(.32,.32,.26,18),K);cup.rotation.z=Math.PI/2;c.add(cup);const pad=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.06,16),R);pad.rotation.z=Math.PI/2;pad.position.x=-s*.11;c.add(pad);
     const ring=new THREE.Mesh(new THREE.TorusGeometry(.24,.03,6,20),glow(s<0?0x2fd3ff:0xff3ea5));ring.rotation.y=Math.PI/2;ring.position.x=s*.135;c.add(ring)});return g}
-function stepDj(){const now=Date.now();
+function stepDj(){const now=Date.now();if(now-(DJ.dT||0)>1500){DJ.dT=now;duck()}
   for(const A of PEOPLE.values()){const on=A.anim==='dj';if(on&&!A.djHead){A.djHead=phonesMesh();A.head.add(A.djHead)}else if(!on&&A.djHead){A.head.remove(A.djHead);A.djHead=null}}
   if(!ME)return;if(DJ.on&&(ME.anim!=='dj'||!inVip()))djEnd();
   if(!DJ.on&&DJ.by&&now-DJ.rx>16000){DJ.by=null;DJ.cur=null;djApply()}
   if(!inVip()&&DJ.loaded)djApply();
   if(DJ.on){if(now-DJ.lastAct<15*60000)DJ.afkWarn=false;if(now-(DJ.bT||0)>5000){DJ.bT=now;djBroadcast()}
-    if(DJ.cur&&!DJ.started&&DJ.state!==1&&now-DJ.startT>20000){DJ.startT=now;djNext('⏭ That song wouldn\'t start, so it was skipped')}
-    if(now-DJ.payT>=60000){DJ.payT=now;const playing=DJ.state===1&&document.visibilityState==='visible';const afk=now-DJ.lastAct>15*60000;
+    djPoll(now);
+    if(now-DJ.payT>=60000){DJ.payT=now;const playing=!!DJ.cur&&document.visibilityState==='visible';const afk=now-DJ.lastAct>15*60000;
       if(playing&&!afk){const crowd=[...PEOPLE.values()].filter(A=>A!==ME&&A.area==='room'&&A.room===ME.room).length,pay=DJPAY+DJCROWD*Math.min(6,crowd);DJ.paid=(DJ.paid|0)+pay;addCoins(pay,'DJ shift 🎧');addXP(4);if(panelKind==='dj')renderPanel()}
       else if(afk&&!DJ.afkWarn){DJ.afkWarn=true;toast('🎧 Still DJing? Tap the decks or add a song to keep getting paid',4000)}}}
-  else if(DJ.cur&&DJ.ytReady&&now-(DJ.cT||0)>5000){DJ.cT=now;djApply()}}
+  else if(DJ.cur&&DJ.ytReady){djPoll(now);if(now-(DJ.cT||0)>5000){DJ.cT=now;djApply()}}}
+function djPoll(now){if(!DJ.ytp||!DJ.ytReady||!DJ.cur||now-(DJ.pT||0)<1000)return;DJ.pT=now;try{const st=DJ.ytp.getPlayerState(),t=DJ.ytp.getCurrentTime(),d=DJ.ytp.getDuration();if(typeof st==='number')DJ.state=st;if(t>.5)DJ.started=true;
+  if(!DJ.title&&DJ.started&&DJ.ytp.getVideoData){DJ.title=(DJ.ytp.getVideoData().title||'').slice(0,60);if(DJ.title&&panelKind==='dj')renderPanel()}
+  if(DJ.on&&DJ.started&&!DJ.endFired&&(st===0||(d>5&&t>=d-.8))){DJ.endFired=true;djNext()}}catch(_){}}
 
 /* tips: making it rain near someone on a VIP pole sends them the money */
 function tipTargets(){if(!inVip())return[];return[...PEOPLE.values()].filter(A=>A!==ME&&A.area==='room'&&A.room===ME.room&&String(A.anim).startsWith('p_')&&Math.hypot(A.x-ME.x,A.z-ME.z)<9).sort((a,b)=>Math.hypot(a.x-ME.x,a.z-ME.z)-Math.hypot(b.x-ME.x,b.z-ME.z)).slice(0,3).map(A=>A.id)}
@@ -2765,7 +2768,7 @@ hello();   /* the main menu shows every time the game opens */
 requestAnimationFrame(loop);
 
 /* auto-update: the published copy is stamped with a build id; version.json on the site names the newest one */
-const BUILD='20261228024637';
+const BUILD='20261228025300';
 (function(){if(BUILD.startsWith('__')||location.protocol==='file:')return;let newest=null;
   const check=()=>fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v&&j.v!==BUILD){newest=j.v;$('upd').hidden=false}}).catch(()=>{});
   $('upd').onclick=()=>{const q=new URLSearchParams(location.search);q.set('v',newest||Date.now());location.replace(location.pathname+'?'+q.toString())};
