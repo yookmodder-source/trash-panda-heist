@@ -4203,7 +4203,7 @@ i.on{display:inline-block;width:8px;height:8px;border-radius:50%;background:#34c
 .ph-cam-bot .th{width:46px;height:46px;border-radius:10px;border:2px solid #fff;background:#222;overflow:hidden;padding:0;font-size:20px;cursor:pointer}.ph-cam-bot .th img{width:100%;height:100%;object-fit:cover}
 #phBan{position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translate(-50%,-140%);z-index:75;width:min(380px,94vw);display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:22px;background:rgba(28,24,40,.92);backdrop-filter:blur(16px);color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.5);transition:transform .3s cubic-bezier(.2,.9,.3,1.2);cursor:pointer;font-family:Nunito,sans-serif}
 #phBan.on{transform:translate(-50%,0)}#phBan .ic{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex:none}#phBan .tx{flex:1;min-width:0;display:flex;flex-direction:column}#phBan .tx b{font-size:14px}#phBan .tx span{font-size:13px;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#phBan small{opacity:.5;font-size:11px;align-self:flex-start}
-#phoneBtn .dot{display:flex;align-items:center;justify-content:center;min-width:16px;height:16px;font:800 10px Nunito,sans-serif;color:#fff;background:#ff3b30}
+#phoneBtn .dot:not([hidden]){display:flex;align-items:center;justify-content:center;min-width:16px;height:16px;font:800 10px Nunito,sans-serif;color:#fff;background:#ff3b30}
 @media (max-height:600px){.ph-dev{height:calc(100vh - 12px);border-radius:36px;padding:7px}.ph-scr{border-radius:30px}.ph-clock b{font-size:44px}.ph-clock{margin:4px 0 8px}.ph-wid{margin-bottom:10px}}
 `;document.head.appendChild(st);setTimeout(phBadge,1000)})();
 
@@ -4242,7 +4242,7 @@ hello();setTimeout(()=>{try{djPreload()}catch(_){}},800);   /* the main menu sho
 requestAnimationFrame(loop);
 
 /* auto-update: the published copy is stamped with a build id; version.json on the site names the newest one */
-const BUILD='20261228225159';
+const BUILD='20261228230445';
 (function(){if(BUILD.startsWith('__')||location.protocol==='file:')return;let newest=null;
   const check=()=>fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v&&j.v!==BUILD){newest=j.v;$('upd').hidden=false}}).catch(()=>{});
   $('upd').onclick=()=>{const q=new URLSearchParams(location.search);q.set('v',newest||Date.now());location.replace(location.pathname+'?'+q.toString())};
