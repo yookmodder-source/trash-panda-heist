@@ -2721,8 +2721,9 @@ function djApplyNow(){const vid=inVip()&&DJ.cur?DJ.cur.vid:null;if(!vid){DJ.load
   if(DJ.loaded!==vid){DJ.loaded=vid;DJ.state=-1;DJ.loadT=Date.now();DJ.forceSync=false;try{DJ.ytp.loadVideoById({videoId:vid,startSeconds:w});djVolApply();if(DJ.paused)setTimeout(()=>{try{DJ.ytp.pauseVideo()}catch(_){}},600);else DJ.ytp.playVideo()}catch(_){}return}
   try{const c=DJ.ytp.getCurrentTime(),now=Date.now();if(DJ.forceSync){DJ.forceSync=false;DJ.seekT=now;DJ.ytp.seekTo(Math.max(0,djWant()),true)}else if(DJ.started&&djWant()>0&&Math.abs(c-djWant())>5&&now-(DJ.seekT||0)>15000){DJ.seekT=now;DJ.ytp.seekTo(djWant(),true)}
     const st=DJ.ytp.getPlayerState?DJ.ytp.getPlayerState():DJ.state;if(DJ.paused){if(st!==2)DJ.ytp.pauseVideo()}else if(st!==1&&st!==3)DJ.ytp.playVideo()}catch(_){}}
+document.addEventListener('pointerdown',()=>{try{if(djNeedsTap()){DJ.forceSync=true;djTapPlay();setTimeout(djApply,400)}}catch(_){}},true);
 function djShowPlayer(on){const w=$('djwrap');w.classList.toggle('show',on);w.setAttribute('aria-hidden',on?'false':'true');if(on){closePanel();toast('Tap Skip Ad on the YouTube player when it shows up',3500)}}
-function djTapPlay(){$('djTapPlay').hidden=true;audio();if(!DJ.ytReady||!DJ.cur)return;try{if(DJ.loaded!==DJ.cur.vid){DJ.loaded=DJ.cur.vid;DJ.ytp.loadVideoById({videoId:DJ.cur.vid,startSeconds:Math.max(0,djWant())})}else if(!DJ.on&&djWant()>0)DJ.ytp.seekTo(djWant(),true);DJ.ytp.unMute&&DJ.ytp.unMute();DJ.ytp.playVideo();DJ.loadT=Date.now()}catch(_){}}
+function djTapPlay(){$('djTapPlay').hidden=true;audio();if(!DJ.ytReady||!DJ.cur)return;try{if(DJ.loaded!==DJ.cur.vid){DJ.loaded=DJ.cur.vid;DJ.ytp.loadVideoById({videoId:DJ.cur.vid,startSeconds:Math.max(0,djWant())})}else if(!DJ.on&&djWant()>0){DJ.seekT=Date.now();DJ.ytp.seekTo(djWant(),true)}DJ.ytp.unMute&&DJ.ytp.unMute();DJ.ytp.playVideo();DJ.loadT=Date.now()}catch(_){}}
 function djPanel(T,B){T.textContent='🎧 DJ booth';$('panel').style.setProperty('--pc','#2fd3ff');const mine=DJ.on,other=!mine&&DJ.by&&Date.now()-DJ.rx<20000;
   if(other){const mv=SAVE.set.djVol==null?100:SAVE.set.djVol;B.innerHTML=`<p class="muted">🎧 <b style="color:#fff">${esc(DJ.byName)}</b> is on the decks right now${DJ.paused?' · ⏸ paused':''}${DJ.qn?' · '+DJ.qn+' songs up next':''}.</p><div class="lbl">🔊 Your volume</div><input type="range" id="djMine" min="0" max="100" value="${mv}" aria-label="Your music volume" style="width:100%"><button class="big blue" id="djResync" type="button">🔄 Sync me to the DJ</button><button class="big dark" id="djAd" type="button" style="font-size:16px">📺 Hearing an ad? Show the player to tap Skip Ad</button><p class="muted">When they leave the booth, you can take over.</p>`;
     $('djMine').oninput=e=>{SAVE.set.djVol=+e.target.value;djVolApply()};$('djMine').onchange=()=>save();$('djAd').onclick=()=>djShowPlayer(true);$('djResync').onclick=()=>{DJ.forceSync=true;djTapPlay();setTimeout(djApply,300);toast('🔄 Synced to the DJ')};return}
@@ -2754,7 +2755,8 @@ function stepDj(){const now=Date.now();djTapUI(now);if(now-(DJ.dT||0)>1500){DJ.d
       if(playing&&!afk){const crowd=[...PEOPLE.values()].filter(A=>A!==ME&&A.area==='room'&&A.room===ME.room).length,pay=DJPAY+DJCROWD*Math.min(6,crowd);DJ.paid=(DJ.paid|0)+pay;addCoins(pay,'DJ shift 🎧');addXP(4);if(panelKind==='dj')renderPanel()}
       else if(afk&&!DJ.afkWarn){DJ.afkWarn=true;toast('🎧 Still DJing? Tap the decks or add a song to keep getting paid',4000)}}}
   else if(DJ.cur&&DJ.ytReady){djPoll(now);if(now-(DJ.cT||0)>5000){DJ.cT=now;djApply()}}}
-function djTapUI(now){const b=$('djTapPlay');const need=inVip()&&!!DJ.cur&&DJ.ytReady&&!DJ.started&&!!DJ.loadT&&now-DJ.loadT>4500;if(b.hidden===need)b.hidden=!need}
+function djNeedsTap(){if(!inVip()||!DJ.cur||!DJ.ytReady||DJ.on||DJ.paused)return false;let muted=false;try{muted=!!(DJ.ytp.isMuted&&DJ.ytp.isMuted())}catch(_){}return muted||(!DJ.started&&!!DJ.loadT&&Date.now()-DJ.loadT>4000)}
+function djTapUI(now){const b=$('djTapPlay');const need=djNeedsTap();if(need&&now-(DJ.umT||0)>3000){DJ.umT=now;try{DJ.ytp.unMute&&DJ.ytp.unMute()}catch(_){}}if(b.hidden===need)b.hidden=!need}
 function djPoll(now){if(!DJ.ytp||!DJ.ytReady||!DJ.cur||now-(DJ.pT||0)<1000)return;DJ.pT=now;try{const st=DJ.ytp.getPlayerState(),t=DJ.ytp.getCurrentTime(),d=DJ.ytp.getDuration();if(typeof st==='number')DJ.state=st;if(t>.5)DJ.started=true;
   if(!DJ.title&&DJ.started&&DJ.ytp.getVideoData){DJ.title=(DJ.ytp.getVideoData().title||'').slice(0,60);if(DJ.title&&panelKind==='dj')renderPanel()}
   if(DJ.on&&DJ.started&&!DJ.endFired&&(st===0||(d>75&&t>=d-1.2&&t>60))){DJ.endFired=true;djNext()}}catch(_){}}
@@ -2799,7 +2801,7 @@ hello();   /* the main menu shows every time the game opens */
 requestAnimationFrame(loop);
 
 /* auto-update: the published copy is stamped with a build id; version.json on the site names the newest one */
-const BUILD='20261228032313';
+const BUILD='20261228033603';
 (function(){if(BUILD.startsWith('__')||location.protocol==='file:')return;let newest=null;
   const check=()=>fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v&&j.v!==BUILD){newest=j.v;$('upd').hidden=false}}).catch(()=>{});
   $('upd').onclick=()=>{const q=new URLSearchParams(location.search);q.set('v',newest||Date.now());location.replace(location.pathname+'?'+q.toString())};
