@@ -5116,7 +5116,7 @@ SAVE.crTab=SAVE.crTab|0;if(SAVE.crTab>0){SAVE.coins+=SAVE.crTab;SAVE.crTab=0}
 const crTotal=()=>Object.values(CR.bets).reduce((a,c)=>a+(c||0),0);
 const crTable=()=>ROOMOBJ.find(o=>o.it.v==='craps')||null;
 const crNear=()=>{const o=inCas()&&crTable();return!!o&&Math.hypot(ME.x-o.g.position.x,ME.z-o.g.position.z)<5.6};
-function crKeep(){SAVE.crTab=crTotal();save();crChips()}
+function crKeep(){SAVE.crTab=crTotal();save();crChips();sendPos(true)}
 const CRZ={dcome:[.012,.05,.085,.34],p4:[.09,.05,.187,.34],p5:[.19,.05,.287,.34],p6:[.29,.05,.387,.34],p8:[.39,.05,.487,.34],p9:[.49,.05,.587,.34],p10:[.59,.05,.687,.34],come:[.012,.36,.687,.5],field:[.012,.52,.687,.68],dont:[.06,.7,.687,.8],pass:[.012,.82,.687,.95],odds:[.7,.82,.985,.95],
   h4:[.7,.05,.84,.22],h10:[.845,.05,.985,.22],h6:[.7,.235,.84,.405],h8:[.845,.235,.985,.405],any7:[.7,.42,.985,.5],two:[.7,.515,.793,.665],three:[.796,.515,.889,.665],twelve:[.892,.515,.985,.665],yo:[.7,.68,.84,.8],anyc:[.845,.68,.985,.8]};
 crapsFeltTex=function(){return ctex(1536,724,(x,w,h)=>{const g=x.createRadialGradient(w/2,h/2,60,w/2,h/2,w*.6);g.addColorStop(0,'#12804a');g.addColorStop(1,'#0a5530');x.fillStyle=g;x.fillRect(0,0,w,h);x.textAlign='center';x.textBaseline='middle';
@@ -5130,7 +5130,6 @@ crapsFeltTex=function(){return ctex(1536,724,(x,w,h)=>{const g=x.createRadialGra
     else if(k==='dont')F('DON\'T PASS BAR',cx,cy,40);else if(k==='pass')F('PASS LINE',cx,cy,56);else if(k==='odds')F('ODDS · UP TO 3X',cx,cy,36,'#ffd23f');
     else if(k==='any7')F('ANY SEVEN · 4 : 1',cx,cy,32,'#ffd23f');else if(k==='yo'){F('YO 11',cx,cy-14,34);F('15 : 1',cx,cy+22,24,'#ffd23f')}else if(k==='anyc'){F('ANY CRAPS',cx,cy-14,28);F('7 : 1',cx,cy+22,24,'#ffd23f')}
     else{const d={two:[1,1,'30 : 1'],three:[1,2,'15 : 1'],twelve:[6,6,'30 : 1']}[k];pip(d[0],cx-26,cy-16,42);pip(d[1],cx+26,cy-16,42);F(d[2],cx,cy+32,24,'#ffd23f')}}})};
-const crXY=(k,j=0)=>{const z=CRZ[/^[cd]\d/.test(k)?'p'+k.slice(1):k];if(!z)return null;const top=/^[cd]\d/.test(k),u=(z[0]+z[2])/2+(top?(k[0]==='c'?-.025:.025):0)+j*.022,v=top?z[1]+.05:z[3]-Math.min(.06,(z[3]-z[1])*.35);return[(u-.5)*5.3,(v-.5)*2.5]};
 XFURN.craps=function(g){const wood=mat(0x4a2210),dk=mat(0x2a1008),gold=GOLD();box(5.6,.8,2.8,wood,0,.4,0,g);[-2.3,0,2.3].forEach(x=>box(.5,.5,2.86,dk,x,.4,0,g));
   const felt=new THREE.Mesh(new THREE.PlaneGeometry(5.3,2.5),new THREE.MeshLambertMaterial({map:crapsFeltTex()}));felt.rotation.x=-Math.PI/2;felt.position.set(0,.82,0);g.add(felt);
   [1.35,-1.35].forEach(z=>{box(5.6,.36,.14,dk,0,1,z,g);box(5.6,.04,.18,gold,0,1.19,z,g);[0xd8262f,0x1f5fe0,0x23b85a,0x15131c,0x7a3cff,0xff7a1a].forEach((c,i)=>{const r=cyl(.07,.07,.34,mat(c),-2.1+i*.84,1.25,z,g,12);r.rotation.z=Math.PI/2})});[-2.75,2.75].forEach(x=>{box(.14,.36,2.8,dk,x,1,0,g);box(.18,.04,2.8,gold,x,1.19,0,g)});
@@ -5144,10 +5143,26 @@ crPuck=function(o,p){const C=o&&o.g.userData.craps;if(!C)return;const t=ctex(64,
   const z=p?CRZ['p'+p]:CRZ.dcome,X=((z[0]+z[2])/2-.5)*5.3,Z=(z[1]+.055-.5)*2.5;C.puck.position.set(X,.88,Z);C.pbase.position.set(X,.85,Z);
   const x=C.cv.getContext('2d');x.fillStyle='#0a0612';x.fillRect(0,0,384,256);x.strokeStyle='#e8b931';x.lineWidth=6;x.strokeRect(4,4,376,248);x.textAlign='center';x.textBaseline='middle';x.fillStyle=p?'#4dff7c':'#ff8a3a';x.font='900 62px "Lilita One",Arial,sans-serif';x.fillText(p?'POINT '+p:'COME OUT',192,62);x.fillStyle='rgba(255,255,255,.75)';x.font='800 24px Nunito,Arial,sans-serif';x.fillText('LAST ROLLS',192,118);
   CR.hist.slice(0,10).forEach((n,i)=>{const X2=52+(i%5)*70,Y2=160+((i/5)|0)*56;x.fillStyle=n===7?'#d8262f':n===11||n<4||n===12?'#c9971a':'#24603c';x.beginPath();x.arc(X2,Y2,24,0,7);x.fill();x.fillStyle='#fff';x.font='900 27px "Lilita One",Arial,sans-serif';x.fillText(String(n),X2,Y2+2)});C.tex.needsUpdate=true};
-/* chip stacks: yours and your friends' bets sit on the felt */
-function crChips(){const o=crTable(),C=o&&o.g.userData.craps;if(!C||!C.chips||!ME)return;const own=[[0,CR.bets]];let j=1;for(const P of PEOPLE.values())if(P.kind==='friend'&&P.room===ME.room&&P.net&&P.net.cb&&typeof P.net.cb==='object')own.push([j++,P.net.cb]);const key=JSON.stringify(own);if(C.ck===key)return;C.ck=key;
-  for(let i=C.chips.children.length-1;i>=0;i--){const m=C.chips.children[i];C.chips.remove(m);m.geometry.dispose()}
-  for(const[k2,B]of own)for(const[k,v]of Object.entries(B)){const p=v>0&&crXY(k,k2);if(!p)continue;const n=Math.min(7,Math.max(1,Math.round(Math.log2(v/5+1)))),c=v>=500?0x7a3cff:v>=100?0x15131c:v>=25?0x23b85a:0xd8262f;for(let i=0;i<n;i++)cyl(.085,.085,.032,mat(i%2?0xf4f4f8:c),p[0],.84+i*.034,p[1],C.chips,14)}}
+/* chips on the felt: one stack per bet for everybody, the amount printed on top, the color set by how much it is, a rim in the owner's color (gold is you) */
+const CHT=[[500,'#c9971a','#fff3c4','#fff'],[250,'#7a3cff','#f4f4f8','#fff'],[100,'#1b1922','#f4f4f8','#fff'],[50,'#1f5fe0','#f4f4f8','#fff'],[25,'#1fa650','#f4f4f8','#fff'],[0,'#f4f4f8','#1f5fe0','#15131c']];
+const chTier=v=>CHT.find(t=>v>=t[0]),chNum=v=>v>=10000?Math.round(v/1000)+'k':v>=1000?(v/1000).toFixed(v%1000?1:0)+'k':String(v);
+const CHG={top:null,rim:null,side:{},tm:new Map(),sm:{},rm:{}};
+function chTop(v){const l=chNum(v),t=chTier(v),k=l+t[1];let m=CHG.tm.get(k);if(!m){if(CHG.tm.size>90){for(const o of CHG.tm.values()){o.map.dispose();o.dispose()}CHG.tm.clear()}m=new THREE.MeshBasicMaterial({map:ctex(128,128,(x,w)=>{x.fillStyle=t[1];x.fillRect(0,0,w,w);x.fillStyle=t[2];for(let i=0;i<8;i++){x.save();x.translate(64,64);x.rotate(i*Math.PI/4);x.fillRect(-8,-64,16,15);x.restore()}x.fillStyle=t[1];x.beginPath();x.arc(64,64,49,0,7);x.fill();x.strokeStyle=t[2];x.lineWidth=3;x.stroke();
+    x.fillStyle=t[3];x.textAlign='center';x.textBaseline='middle';x.font='900 '+(l.length<2?74:l.length<3?66:l.length<4?50:40)+'px "Lilita One","Arial Black",Arial,sans-serif';x.fillText(l,64,68)})});CHG.tm.set(k,m)}return m}
+function chSide(t){return CHG.sm[t[0]]||(CHG.sm[t[0]]=(()=>{const x=ctex(128,16,(x,w,h)=>{x.fillStyle=t[1];x.fillRect(0,0,w,h);x.fillStyle=t[2];for(let i=0;i<8;i++)x.fillRect(i*16+5,0,6,h);x.fillStyle='rgba(0,0,0,.45)';x.fillRect(0,0,w,2)});x.wrapT=THREE.RepeatWrapping;return new THREE.MeshLambertMaterial({map:x})})())}
+function chGeo(n){if(CHG.side[n])return CHG.side[n];const h=.036*n,g=new THREE.CylinderGeometry(.15,.15,h,20,1,true),u=g.attributes.uv;for(let i=0;i<u.count;i++)u.setY(i,u.getY(i)*n);g.translate(0,h/2,0);g.userData.shared=true;return CHG.side[n]=g}
+function chStack(v,rim,mine){const g=new THREE.Group(),t=chTier(v),n=v>=500?4:v>=100?3:v>=25?2:1;if(!CHG.top){CHG.top=new THREE.CircleGeometry(.15,24);CHG.top.rotateX(-Math.PI/2);CHG.rim=new THREE.RingGeometry(.15,.185,24);CHG.rim.rotateX(-Math.PI/2)}
+  g.add(new THREE.Mesh(chGeo(n),chSide(t)));const top=new THREE.Mesh(CHG.top,chTop(v));top.position.y=.036*n+.002;g.add(top);const rm=CHG.rm[rim]||(CHG.rm[rim]=new THREE.MeshBasicMaterial({color:rim}));const r=new THREE.Mesh(CHG.rim,rm);r.position.y=.004;g.add(r);if(mine){const r2=new THREE.Mesh(CHG.rim,rm);r2.position.y=.036*n+.001;g.add(r2)}return g}
+/* where a bet's chips go: a tidy grid inside that bet's own box */
+function chRect(k){const nb=/^[cd]\d/.test(k),z=CRZ[nb?'p'+k.slice(1):k];if(!z)return null;let[u0,v0,u1,v1]=z;const h=v1-v0;if(nb){v1=v0+h*.42;v0+=h*.05}else if(/^p\d/.test(k))v0+=h*.27;else if(/^(pass|dont|field|come)$/.test(k))u0=u1-.245;return[(u0-.5)*5.3,(v0-.5)*2.5,(u1-.5)*5.3,(v1-.5)*2.5]}
+function chSpot(R,n,j){const W=R[2]-R[0],H=R[3]-R[1],cm=Math.max(1,Math.floor(W/.35)),rm=Math.max(1,Math.floor(H/.35));let cols,rows;if(n<=cm*rm){rows=Math.ceil(n/cm);cols=Math.ceil(n/rows)}else{cols=Math.max(1,Math.min(n,Math.round(Math.sqrt(n*W/H))));rows=Math.ceil(n/cols)}
+  const sx=cols>1?Math.max(.12,Math.min(.38,(W-.3)/(cols-1))):0,sz=rows>1?Math.max(.12,Math.min(.38,(H-.3)/(rows-1))):0,c=j%cols,r=(j/cols)|0;return[(R[0]+R[2])/2+(c-(cols-1)/2)*sx,(R[1]+R[3])/2+(r-(rows-1)/2)*sz]}
+const CRKEYS=new Set([...Object.keys(CRZ),...CRN.flatMap(n=>['c'+n,'d'+n])]);
+function crClean(b){const o={};if(b&&typeof b==='object')for(const k of Object.keys(b).slice(0,40)){const v=Math.min(20000,Math.floor(+b[k]||0));if(CRKEYS.has(k)&&v>0)o[k]=v}return o}
+function crChips(){const o=crTable(),C=o&&o.g.userData.craps;if(!C||!C.chips||!ME)return;const own=[[ME.id,CR.bets]];for(const P of PEOPLE.values())if(P.kind==='friend'&&P.area==='room'&&P.room===ME.room&&P.net&&P.net.cb)own.push([P.id,crClean(P.net.cb)]);for(const N of CG.list.values())if(N.g==='cr')own.push([N.id,N.bets]);
+  const key=JSON.stringify(own);if(C.ck===key)return;C.ck=key;C.chips.children.slice().forEach(m=>C.chips.remove(m));
+  const Z={};for(const[id,B]of own)for(const[k,v]of Object.entries(B))if(v>0)(Z[k]=Z[k]||[]).push([id,v]);
+  for(const[k,L]of Object.entries(Z)){const R=chRect(k);if(!R)continue;L.forEach(([id,v],j)=>{const[x,z]=chSpot(R,L.length,j),P=PEOPLE.get(id),mine=id===ME.id,g=chStack(v,mine?'#ffd23f':P?P.col:'#ffffff',mine);g.position.set(x,.828,z);g.rotation.y=CAM.cy||0;g.userData.ch=[k,v,mine?'me':P?P.name:id];C.chips.add(g)})}}
 
 /* ---- rolling: shake, throw, bounce off the back wall, tumble and settle on the real numbers ---- */
 const CRT={rel:780,fly:1550,end:2450};const crV=new THREE.Vector3(),crQ=new THREE.Quaternion(),crQ2=new THREE.Quaternion();
@@ -5162,7 +5177,7 @@ crapsFrame=function(){const now=performance.now();for(const o of ROOMOBJ){const 
   if(q>=1)C.roll=null}};
 function crDo(d,by,l){if(CR.rolling){CR.q.push([d,by,l]);return}const o=CR.o=crTable();if(!o)return;CR.rolling=true;CR.last=performance.now();CR.shooter=by;const A=ME&&by===ME.id?ME:PEOPLE.get(by),nm=A===ME?'You\'re':A?A.name+' is':'Dice are';CR.msg='🎲 '+nm+' rolling…';crThrow(o,d,by);
   if(panelKind==='craps'&&!$('sheet').hidden)renderPanel();crHud();setTimeout(()=>crSettle(d,l),CRT.end)}
-function crSettle(d,l){const[a,b]=d,s=a+b,R=crResolve(CR.bets,CR.point,a,b),had=crTotal(),call=crCall(a,b,CR.point,R.pt);CR.rolling=false;CR.last=performance.now();CR.d=d;CR.hist=[s,...CR.hist].slice(0,10);CR.point=R.pt;CR.bets=R.bets;if(!ME||!inCas()){if(R.back)addCoins(R.back);SAVE.crTab=crTotal();save();crLeave();return}
+function crSettle(d,l){cgSettle(CR.point,d);const[a,b]=d,s=a+b,R=crResolve(CR.bets,CR.point,a,b),had=crTotal(),call=crCall(a,b,CR.point,R.pt);CR.rolling=false;CR.last=performance.now();CR.d=d;CR.hist=[s,...CR.hist].slice(0,10);CR.point=R.pt;CR.bets=R.bets;if(!ME||!inCas()){if(R.back)addCoins(R.back);SAVE.crTab=crTotal();save();crLeave();return}
   const o=crTable(),St=PEOPLE.get('dl'+(o?o.i:''));if(St)say(St,call);if(o&&crNear())popAdd({c:'call',h:s+(a===b&&s!==2&&s!==12?'<small>THE HARD WAY</small>':''),x:o.g.position.x+.9,y:2,z:o.g.position.z,ms:2200});
   let t='🎲 '+s+' · '+call+(/[!.]$/.test(call)?'':'.');if(had){if(R.back>0)casWin(R.back,'at craps',R.won>=1500);const w=R.msgs.filter(m=>m[1]>0),x=R.msgs.filter(m=>m[1]<0);if(w.length)t+=' Won: '+w.map(m=>m[0]+' $'+m[1].toLocaleString()).join(', ')+'.';if(x.length)t+=' Lost: '+x.map(m=>m[0]).join(', ')+'.';if(R.msgs.length)casPop(R.net);if(R.net<0&&!w.length)tone(220,.3,.04,'sawtooth')}CR.msg=t;
   if(Array.isArray(l))for(const e of l.slice(0,30))popNet(e[0],e[1]);crPuck(o,CR.point);crKeep();if(panelKind==='craps'&&!$('sheet').hidden)renderPanel();crHud();if(CR.q.length)setTimeout(()=>{const n=CR.q.shift();if(n)crDo(...n)},900)}
@@ -5241,7 +5256,7 @@ function cgBuild(){if(!inCas())return;let made=0;for(const N of CG.list.values()
   for(const A of[...PEOPLE.values()])if(A.patron&&A.cgOut&&performance.now()-A.cgT>32000)removePerson(A.id)}
 function cgGo(A,sp){if(sp.s)walkTo(A,sp.s.ax,sp.s.az,()=>{sitOn(A,sp.s)});else walkTo(A,sp.x,sp.z,()=>{A.yaw=sp.yaw})}
 function cgClear(){for(const A of[...PEOPLE.values()])if(A.patron)removePerson(A.id);CG.list.clear();CG.q.length=0}
-const cgPack=()=>({k:'cas',a:'np',room:ME.room,pt:CR.rolling?undefined:CR.point,h:CR.hist,l:[...CG.list.values()].map(N=>[N.id,N.s,N.k,N.bank])});
+const cgPack=()=>({k:'cas',a:'np',room:ME.room,pt:CR.rolling?undefined:CR.point,h:CR.hist,l:[...CG.list.values()].map(N=>[N.id,N.s,N.k,N.bank,N.g==='cr'?N.bets:undefined])});
 function cgSync(){CG.sent=performance.now();send(cgPack())}
 const CGWANT=()=>SAVE.set.quality==='low'?10:16;
 function cgAdd(here){const c={};for(const N of CG.list.values())c[N.g]=(c[N.g]||0)+1;const w=[['cr',4],['sl',7],['bj',4],['rl',2],['bar',2],['sit',2]].map(([g,m])=>[g,Math.max(0,m-(c[g]||0))/m]).filter(q=>q[1]>0).sort((a,b)=>b[1]-a[1]+(Math.random()-.5)*.3);
@@ -5250,7 +5265,7 @@ function cgMake(id,s,k,bank){const sp=cgSpot(k),now=performance.now();return{id,
 function cgThink(now){const L=CG.list;if(L.size<CGWANT()&&now>CG.arr){CG.arr=now+3500+Math.random()*6500;if(cgAdd(false))cgSync()}
   for(const N of[...L.values()]){const A=PEOPLE.get(N.id),sp=cgSpot(N.k);if(!A||!sp)continue;const there=sp.s?A.seat===sp.s:!A.path.length&&Math.hypot(A.x-sp.x,A.z-sp.z)<.8;
     if(!there){if(!A.path.length&&sp.s&&sp.s.who&&sp.s.who!==A.id){const f=cgFree(N.g);if(f.length){N.k=cgKey(cgAny(f));cgSync()}}continue}
-    const broke=N.bank<N.bet&&N.g!=='bar'&&N.g!=='sit',rich=N.bank>N.start*3.2;if(broke||rich||now>N.until){if(!broke&&!rich&&Math.random()<.4){const g=cgAny(['sl','bj','rl','cr','bar'].filter(g=>g!==N.g)),f=cgFree(g);if(f.length){N.g=g;N.k=cgKey(cgAny(f));N.until=now+40000+Math.random()*90000;N.next=now+9000;cgSync();continue}}
+    if(N.g==='cr'&&!CR.rolling&&now>(N.bt||0))cgBet(N,now);const broke=N.bank<N.bet&&N.g!=='bar'&&N.g!=='sit',rich=N.bank>N.start*3.2;if(broke||rich||now>N.until){if(!broke&&!rich&&Math.random()<.4){const g=cgAny(['sl','bj','rl','cr','bar'].filter(g=>g!==N.g)),f=cgFree(g);if(f.length){N.g=g;N.bets={};N.bt=0;N.k=cgKey(cgAny(f));N.until=now+40000+Math.random()*90000;N.next=now+9000;cgSync();continue}}
       cgBye(N,broke?0:rich?1:2);continue}
     if(now<N.next)continue;
     if(N.g==='sl'){N.next=now+5500+Math.random()*6000;const o=sp.o;if(!o||o.g.userData.slot.roll)continue;const r=[slPick(),slPick(),slPick()],n=N.bet*(slPay(r)-1);send({k:'cas',a:'sl',room:ME.room,i:o.i,r,w:n>0?n:0,id:N.id,n});cgSlot(o,r,n,N.id)}
@@ -5264,21 +5279,24 @@ function cgThink(now){const L=CG.list;if(L.size<CGWANT()&&now>CG.arr){CG.arr=now
 function cgBye(N,why){const t=cgAny([CGBYE,CGRICH,CGOUT][why]);const A=PEOPLE.get(N.id);if(A)A.cgSay=t;CG.list.delete(N.id);send({k:'cas',a:'by',room:ME.room,id:N.id,t:why});CG.arr=Math.max(CG.arr,performance.now()+2500);cgSync()}
 function cgSlot(o,r,n,id){o.g.userData.slot.r=r;slotRoll(o,1900);const room=ME.room;setTimeout(()=>{if(!ME||ME.room!==room)return;if(n>0)o.g.userData.slot.flash=n>=500?4:1.6;popNet(id,n)},2050)}
 /* every regular at the craps table bets by the same rules you do */
-function cgCraps(d){const out=[],p=CR.point;for(const N of CG.list.values()){if(N.g!=='cr')continue;const A=PEOPLE.get(N.id),sp=cgSpot(N.k);if(!A||!sp||Math.hypot(A.x-sp.x,A.z-sp.z)>1)continue;const B=N.bets,has=()=>Object.values(B).reduce((a,c)=>a+(c||0),0),put=(k,v)=>{if(has()+v<=N.bank)B[k]=(B[k]||0)+v},r=Math.random();
-    if(!p&&!B.pass&&!B.dont)put(r<.8?'pass':'dont',N.bet);if(p){if(!B.p6&&r<.3)put('p6',N.bet);if(!B.p8&&r>.75)put('p8',N.bet)}if(Math.random()<.22)put('field',N.bet);if(Math.random()<.12){const k='h'+cgAny([4,6,8,10]);if(!B[k])put(k,Math.max(5,N.bet/5|0))}if(Math.random()<.06)put('yo',Math.max(5,N.bet/5|0));
-    const R=crResolve(B,p,d[0],d[1]);N.bets=R.bets;if(R.net)out.push([N.id,R.net])}return out}
+function cgBet(N,now){const p=CR.point,B=N.bets,has=()=>Object.values(B).reduce((a,c)=>a+(c||0),0),put=(k,v)=>{if(!B[k]&&has()+v<=N.bank)B[k]=v},lil=N.bet>=100?25:N.bet>=50?10:5,k0=JSON.stringify(B);
+  if(!p&&!B.pass&&!B.dont)put(Math.random()<.8?'pass':'dont',N.bet);if(p){if(Math.random()<.4)put(cgAny(['p6','p8','p6','p8','p5','p9','p4','p10'].filter(k=>k!=='p'+p)),N.bet);if(B.pass&&Math.random()<.3)put('odds',B.pass)}if(Math.random()<.25)put('field',N.bet);if(Math.random()<.25)put('h'+cgAny([4,6,8,10]),lil);if(Math.random()<.12)put(cgAny(['yo','any7','anyc','two','twelve']),lil);
+  N.bt=Infinity;if(JSON.stringify(B)===k0)return;if(crNear())tone(1100+Math.random()*300,.03,.02,'triangle');send({k:'cas',a:'bt',room:ME.room,id:N.id,b:B})}
+function cgCraps(d){const out=[];for(const N of CG.list.values()){if(N.g!=='cr')continue;const R=crResolve(N.bets,CR.point,d[0],d[1]);if(R.net)out.push([N.id,R.net])}return out}
+function cgSettle(p,d){const now=performance.now();for(const N of CG.list.values())if(N.g==='cr'){N.bets=crResolve(N.bets,p,d[0],d[1]).bets;N.bt=now+1200+Math.random()*3800}}
 function cgMsg(d){const now=performance.now();
-  if(d.a==='np'&&Array.isArray(d.l)&&!cgLead()){const first=!CG.got;CG.got=true;const keep=new Set();for(const e of d.l.slice(0,24)){if(!Array.isArray(e)||typeof e[0]!=='string'||!e[0].startsWith('cg')||!cgSpot(String(e[2])))continue;keep.add(e[0]);let N=CG.list.get(e[0]);if(!N){N=cgMake(e[0],e[1]>>>0,String(e[2]),Math.max(0,e[3]|0));N.here=first;CG.list.set(N.id,N)}if(N.k!==e[2]){N.k=String(e[2]);N.g=cgSpot(N.k).g}N.bank=Math.max(0,e[3]|0);cgTag(N)}
+  if(d.a==='np'&&Array.isArray(d.l)&&!cgLead()){const first=!CG.got;CG.got=true;const keep=new Set();for(const e of d.l.slice(0,24)){if(!Array.isArray(e)||typeof e[0]!=='string'||!e[0].startsWith('cg')||!cgSpot(String(e[2])))continue;keep.add(e[0]);let N=CG.list.get(e[0]);if(!N){N=cgMake(e[0],e[1]>>>0,String(e[2]),Math.max(0,e[3]|0));N.here=first;CG.list.set(N.id,N)}if(N.k!==e[2]){N.k=String(e[2]);N.g=cgSpot(N.k).g;N.bets={}}if(N.g==='cr'&&!CR.rolling)N.bets=crClean(e[4]);N.bank=Math.max(0,e[3]|0);cgTag(N)}
     for(const id of[...CG.list.keys()])if(!keep.has(id))CG.list.delete(id);if(!CR.rolling&&!CR.q.length&&(d.pt===0||CRN.includes(d.pt))&&(d.pt!==CR.point||first)){CR.point=d.pt;if(Array.isArray(d.h))CR.hist=d.h.map(n=>n|0).filter(n=>n>1&&n<13).slice(0,10);crPuck(crTable(),CR.point)}}
+  else if(d.a==='bt'){const N=CG.list.get(d.id);if(N&&N.g==='cr'&&!CR.rolling&&!cgLead())N.bets=crClean(d.b)}
   else if(d.a==='npq'){if(cgLead())cgSync()}
   else if(d.a==='by'){const A=PEOPLE.get(d.id);if(A&&A.patron)A.cgSay=cgAny([CGBYE,CGRICH,CGOUT][d.t|0]||CGOUT)}
   else if(d.a==='pp'&&Array.isArray(d.l))for(const e of d.l.slice(0,30)){if(Array.isArray(e)&&ME&&e[0]!==ME.id)popNet(e[0],Math.max(-1e6,Math.min(1e7,+e[1]||0)))}
   else if(d.a==='crq'){if(cgLead()){CR.act=now;if(CR.rolling){CG.want=d.id}else crLeadRoll(d.id)}}}
 /* anyone sitting at roulette is paid on every spin, whoever pressed the button */
 {const _rs=rlSpinStart;rlSpinStart=function(n){_rs(n);if(!inCas())return;const room=ME.room;CG.rl=performance.now()+20000;if(!cgLead())return;setTimeout(()=>{if(!ME||ME.room!==room||!cgLead())return;const l=[];for(const N of CG.list.values()){if(N.g!=='rl'||!PEOPLE.get(N.id)||!PEOPLE.get(N.id).seat)continue;const k=cgAny(['red','black','odd','even','d1','d2','d3','n'+Math.floor(Math.random()*37)]);l.push([N.id,rlHit(k,n)?N.bet*(rlMult(k)-1):-N.bet])}if(l.length){send({k:'cas',a:'pp',room,l});l.forEach(e=>popNet(e[0],e[1]))}},5400)};
-  const _om=onCasMsg;onCasMsg=function(d){if(!inCas()||d.room!==ME.room)return;if(d.a==='cr'){if(Array.isArray(d.d)&&d.d.length===2&&d.d.every(v=>v>=1&&v<=6&&v===(v|0)))crDo(d.d,d.by,d.l);return}if(d.a==='sl'&&d.id){const o=ROOMOBJ.find(o=>o.i===d.i&&o.it.v==='slot');if(o&&Array.isArray(d.r)&&d.r.length===3&&d.r.every(k=>SYM.includes(k)))cgSlot(o,d.r,Math.max(-1e6,Math.min(1e7,+d.n||0)),String(d.id));return}if(['np','npq','pp','crq','by'].includes(d.a)){cgMsg(d);return}_om(d)};XNET.cas=d=>onCasMsg(d);
+  const _om=onCasMsg;onCasMsg=function(d){if(!inCas()||d.room!==ME.room)return;if(d.a==='cr'){if(Array.isArray(d.d)&&d.d.length===2&&d.d.every(v=>v>=1&&v<=6&&v===(v|0)))crDo(d.d,d.by,d.l);return}if(d.a==='sl'&&d.id){const o=ROOMOBJ.find(o=>o.i===d.i&&o.it.v==='slot');if(o&&Array.isArray(d.r)&&d.r.length===3&&d.r.every(k=>SYM.includes(k)))cgSlot(o,d.r,Math.max(-1e6,Math.min(1e7,+d.n||0)),String(d.id));return}if(['np','npq','pp','crq','by','bt'].includes(d.a)){cgMsg(d);return}_om(d)};XNET.cas=d=>onCasMsg(d);
   const _sc=stepCasino;stepCasino=function(dt,t){const want=inCas()?ME.room:null;if(CG.room!==want){cgClear();crLeave();CG.room=want;CG.got=false;if(want){CG.since=Date.now();CG.spots=cgSpots();CG.wait=performance.now()+(cgFriends().some(P=>P.net&&P.net.ct)?2500:0);CG.arr=performance.now()+9000;CG.rl=performance.now()+8000;CR.last=performance.now()-3000;CR.act=0;CR.hist=[];CR.msg='Place your bets';crPuck(crTable(),0);sendPos(true);send({k:'cas',a:'npq',room:want})}}
-    _sc(dt,t);if(!want)return;casCut();const now=performance.now();if(now-(CG.tk||0)>150){CG.tk=now;cgBuild();if(now>CG.wait&&cgLead()){if(!CG.list.size&&!CG.got){CG.got=true;for(let i=0;i<60&&CG.list.size<CGWANT()-2;i++)cgAdd(true);cgSync()}cgThink(now);if(CG.want&&!CR.rolling){const id=CG.want;CG.want=null;crLeadRoll(id)}}crHud();crChips()}
+    _sc(dt,t);if(!want)return;casCut();{const o=crTable(),C=o&&o.g.userData.craps;if(C&&C.chips)for(const g of C.chips.children)g.rotation.y=CAM.cy||0}const now=performance.now();if(now-(CG.tk||0)>150){CG.tk=now;cgBuild();if(now>CG.wait&&cgLead()){if(!CG.list.size&&!CG.got){CG.got=true;for(let i=0;i<60&&CG.list.size<CGWANT()-2;i++)cgAdd(true);cgSync()}cgThink(now);if(CG.want&&!CR.rolling){const id=CG.want;CG.want=null;crLeadRoll(id)}}crHud();crChips()}
     if(CR.view&&((ME.anim==='walk'&&!ME.thr)||!crNear()))CR.view=false};
   const _fm=featMe;featMe=function(){const o=_fm();if(inCas()){o.ct=CG.since;if(!$('sheet').hidden&&(panelKind==='craps'||panelKind==='rl'))o.gm=panelKind;const b={};let n=0;for(const[k,v]of Object.entries(CR.bets))if(v>0){b[k]=v;n++}if(n)o.cb=b}return o};
   const _cp=closePanel;closePanel=function(){const w=panelKind==='craps'&&crTotal()>0;_cp();if(inCas()){if(w&&crNear())CR.view=true;crHud()}};const _op=openPanel;openPanel=function(k){_op(k);if(inCas()){crHud();sendPos(true)}};
@@ -5286,7 +5304,7 @@ function cgMsg(d){const now=performance.now();
     if(!inCas()){const u=$('crHud');if(u&&!u.hidden)u.hidden=true}stepPops()};
   cv.addEventListener('pointermove',()=>{if(CR.view&&dragMoved>14)CR.view=false})}
 addEventListener('pagehide',()=>{SAVE.crTab=crTotal();save()});
-setTimeout(()=>{if(window.__VL)Object.assign(__VL,{CG,POPS,crResolve,crTotal,crBet,crDo,crLeadRoll,crTable,cgLead,cgLook,popNet,casPop,CRZ})},0);
+setTimeout(()=>{if(window.__VL)Object.assign(__VL,{CG,POPS,crResolve,crTotal,crBet,crDo,crLeadRoll,crTable,cgLead,cgLook,popNet,casPop,CRZ,crChips})},0);
 
 function enter(){$('hello').hidden=true;if(!SAVE.ccDone&&!window.__noCC)setTimeout(()=>{if(!SAVE.ccDone&&!CC.open&&$('sheet').hidden)ccOpen(true)},2000);setTimeout(()=>{checkBadges();pushOnline(true);lvUI();atmInterest()},5000);setTimeout(smokeUI,800);setTimeout(()=>{publishRoom();publishLounge()},3000);document.body.classList.remove('inmenu');if(ME)return;ME=addPerson(SAVE.id,SAVE.name,SAVE.look,'me');{const sp=[[-1,4],[2.5,3.8],[-4,3.2],[4,1.2],[-3,-2],[2,-3]];const k=sp[Math.floor(Math.random()*sp.length)];ME.x=k[0]+(Math.random()-.5);ME.z=k[1]+(Math.random()-.5)}ME.yaw=Math.PI;CAM.yaw=.25;
   $('coinN').textContent=SAVE.coins.toLocaleString();refreshDot();updBots();
@@ -5323,7 +5341,7 @@ hello();setTimeout(()=>{try{djPreload()}catch(_){}},800);   /* the main menu sho
 requestAnimationFrame(loop);
 
 /* auto-update: the published copy is stamped with a build id; version.json on the site names the newest one */
-const BUILD='20261229021543';
+const BUILD='20261229024347';
 (function(){if(BUILD.startsWith('__')||location.protocol==='file:')return;let newest=null;
   const check=()=>fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v&&j.v!==BUILD){newest=j.v;$('upd').hidden=false}}).catch(()=>{});
   $('upd').onclick=()=>{const q=new URLSearchParams(location.search);q.set('v',newest||Date.now());location.replace(location.pathname+'?'+q.toString())};
