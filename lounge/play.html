@@ -7962,7 +7962,7 @@ function vChan(b,ax,az,bx,bz,y0,y1,nx,nz,c,ch=.24,dep=.06){const l=Math.hypot(bx
   const fl=((bz-az)*nx-(bx-ax)*nz)>0;b.grid('velvet',R,(q,j,i)=>{const r=Math.pow(Math.abs(Math.sin(i/n*k*Math.PI)),.45);return cc.map(v=>v*(.34+.66*r))},null,fl)}
 /* equalizer screen, drawn on the graphics chip: bars jump with the DJ's music */
 const VEQ={u:{t:{value:0},b:{value:0}},m:{}};
-function vEqMat(cols,rows){const k=cols+'x'+rows;return VEQ.m[k]||(VEQ.m[k]=new THREE.ShaderMaterial({uniforms:VEQ.u,vertexShader:'varying vec2 q;void main(){q=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`precision mediump float;varying vec2 q;uniform float t;uniform float b;float h(float n){return fract(sin(n*91.7)*43758.5);}
+function vEqMat(cols,rows){const k=cols+'x'+rows;return VEQ.m[k]||(VEQ.m[k]=new THREE.ShaderMaterial({uniforms:VEQ.u,vertexShader:'varying vec2 q;void main(){q=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`precision highp float;varying vec2 q;uniform float t;uniform float b;float h(float n){return fract(sin(n*91.7)*43758.5);}
   void main(){vec2 g=q*vec2(${cols}.,${rows}.),c=floor(g),f=fract(g);float x=c.x,m=abs(x-${cols/2-.5})/${cols/2}.;float s=floor(t*3.),e=fract(t*3.);float r=mix(h(x+s*7.),h(x+(s+1.)*7.),smoothstep(0.,1.,e));float lv=(.26+.13*sin(t*1.3+x*.55)+.08*sin(t*.7-x*.9))*(1.-b)+b*(.18+.75*r*(1.-.45*m));
   float y=(c.y+.5)/${rows}.;float on=step(y,lv);float ed=smoothstep(.0,.14,f.x)*smoothstep(1.,.86,f.x)*smoothstep(.0,.2,f.y)*smoothstep(1.,.8,f.y);vec3 a=mix(vec3(.55,.18,1.),vec3(1.,.12,.55),y*1.5);a=mix(a,vec3(1.,.72,.3),smoothstep(.55,.95,y));vec3 col=vec3(.012,.006,.022)+vec3(.022,.012,.045)*ed;col+=a*on*ed*1.15;float w=smoothstep(.10,.0,abs(q.y-.78-.07*sin(q.x*9.+t*1.4)*(.4+b)));col+=vec3(.25,.5,1.)*w*.30*ed*(1.-on);gl_FragColor=vec4(col,1.);}`.replace(/(\d+\.\d+)\./g,'$1')}))}
 const vTopT=()=>LGT.vtop||(LGT.vtop=(()=>{const t=ctex(512,512,x=>{x.fillStyle='#120d1a';x.fillRect(0,0,512,512);const r=R0(8);r();for(let i=0;i<900;i++){x.fillStyle=`rgba(${r()<.5?'255,190,240':'190,190,255'},${r()*.35})`;const s=r()*1.6;x.fillRect(r()*512,r()*512,s,s)}x.strokeStyle='rgba(0,0,0,.9)';x.lineWidth=4;x.strokeRect(0,0,512,512);x.strokeStyle='rgba(180,130,230,.20)';x.lineWidth=1.5;x.strokeRect(4,4,504,504)});t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;t.userData={shared:1};return t})());
@@ -8411,6 +8411,28 @@ function ldHush(){if(LD.src){try{LD.src.stop()}catch(_){}LD.src=null}}
 /* its poster hangs by the cinema door in the lounge */
 try{const a=POSTER.tex[0];LW.WL.traverse(m=>{if(m.isMesh&&m.material&&m.material.map&&m.material.map===a)m.material.map=posterTex(LD.i)})}catch(_){}
 
+/* ---------- VIP wave screen: neon ribbons on a big TV above the private rooms ---------- */
+const vwLogo=()=>csTex('vwlg',640,560,(x,W,H)=>{x.clearRect(0,0,W,H);x.lineCap='round';x.lineJoin='round';const P=()=>{x.beginPath();x.moveTo(140,120);x.lineTo(262,424);x.quadraticCurveTo(272,446,284,420);x.lineTo(372,134);x.quadraticCurveTo(388,88,410,112);x.quadraticCurveTo(420,124,412,150);x.lineTo(336,412);x.quadraticCurveTo(328,442,362,442);x.quadraticCurveTo(470,446,512,372)};
+  x.shadowColor='#3fa8ff';for(const b of[90,60,34]){x.shadowBlur=b;x.strokeStyle='#58c8ff';x.lineWidth=66;P();x.stroke()}x.shadowBlur=0;x.strokeStyle='#e4fbff';x.lineWidth=62;P();x.stroke();x.strokeStyle='#2a0a4a';x.lineWidth=48;P();x.stroke();const g=x.createLinearGradient(0,90,0,450);g.addColorStop(0,'#f29cff');g.addColorStop(.38,'#c044ea');g.addColorStop(.72,'#7a22c0');g.addColorStop(1,'#b86cff');x.strokeStyle=g;x.lineWidth=38;P();x.stroke();x.save();x.translate(-6,-6);x.strokeStyle='rgba(255,235,255,.62)';x.lineWidth=7;P();x.stroke();x.restore()},8);
+const VWV={g:null,l:null};
+const vwMat=()=>SLG.vwm2||(SLG.vwm2=new THREE.ShaderMaterial({uniforms:{t:VEQ.u.t,b:VEQ.u.b},vertexShader:'varying vec2 q;void main(){q=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`precision highp float;varying vec2 q;uniform float t;uniform float b;
+  float h(float n){return fract(sin(n*91.7)*4375.85);}
+  float ln(float y,float w){float d=abs(q.y-y);return smoothstep(w,w*.3,d)*1.15+exp(-d*55.)*.42+exp(-d*13.)*.11;}
+  float run(float k,float v){float p=fract(q.x*.9-t*v+k);return pow(p,7.)*smoothstep(1.,.965,p);}
+  void main(){float x=q.x*6.2832,s=t*1.15,A=1.+b*.75+.10*sin(t*.9);float r=length((q-vec2(.42,.80))*vec2(1.1,1.));vec3 c=mix(vec3(.150,.030,.290),vec3(.022,.008,.060),smoothstep(0.,.85,r));c+=vec3(.012,.012,.05)*smoothstep(.7,.0,length(q-vec2(.72,.18)));
+    for(int i=0;i<15;i++){float n=float(i)+1.;vec2 p=vec2(fract(h(n)+t*.006*(h(n+3.)-.5)),fract(h(n+7.)+t*.009*(.3+h(n+5.))));float R=i<9?.012+.024*h(n+11.):.0035;vec2 d=(q-p)*vec2(1.72,1.);float l=length(d);c+=(i<9?vec3(.10,.03,.19):vec3(.75,.35,.95))*smoothstep(R,R*.82,l)*(i<9?.55:.5+.5*sin(t*1.7+n));}
+    float en=.072*A;
+    for(int i=0;i<4;i++){float f=float(i);float y=.60+en*(1.25*sin(x*.95+1.4-s+f*.16)+.55*sin(x*1.9-s*1.3+f*.30))-.022*f*sin(x*.5+s*.4);float u=run(f*.27,.30+f*.035);c+=vec3(1.,.24,.86)*ln(y,.0078)*(i==0?.85:.52)*(1.+u*1.6)+vec3(1.,.80,.97)*ln(y,.0095)*u*1.5;}
+    for(int i=0;i<2;i++){float f=float(i);float y=.615+en*1.5*sin(x*1.55-1.2-s*.8+f*1.5)+en*.4*sin(x*.6+s);float u=run(.45+f*.4,.24);c+=vec3(.62,.24,1.)*ln(y,.0072)*(.75+u*1.4)+vec3(.92,.80,1.)*ln(y,.009)*u*1.2;}
+    for(int i=0;i<5;i++){float f=float(i);float y=.525+en*(1.05*sin(x*1.12+.7-s*1.1+f*.13)+.5*sin(x*2.1+1.-s*.7+f*.24))-.014*f*(1.+sin(x*.8-s*.5));float u=run(.12+f*.21,.36+f*.03);c+=vec3(.20,.70,1.)*ln(y,.0066)*.50*(1.+u*1.6)+vec3(.78,.97,1.)*ln(y,.0085)*u*1.3;}
+    vec2 e=smoothstep(vec2(0.),vec2(.012,.02),q)*smoothstep(vec2(0.),vec2(.012,.02),1.-q);c=1.-exp(-c*1.35);gl_FragColor=vec4(c*(.55+.45*e.x*e.y),1.);}`}));
+function vipWave(RF){const W=8.5,H=4.95,g=new THREE.Group();g.position.set(ROOMX+16.5,6.95,ROOM.z1-.44);g.rotation.y=Math.PI;RF.add(g);
+  VWV.g=csAdd(g,null,0x18b8a8,.42,0,0,-.33,0,W+4.6,H+3.8,2);
+  lgPiece('vwtv',b=>{b.add('vg',csSlab(csRR(W+.22,H+.22,.16),.16).rotateX(Math.PI/2),0x08070c,0,0,-.12);b.add('vg',csSlab(csRR(W-.5,H-.5,.2),.22).rotateX(Math.PI/2),0x0c0b12,0,0,-.30);b.tube('vm',csLoop(W+.22,H+.22,.16,0).map(p=>[p[0],p[2],.045]),.020,0x8f86a8,true,90,6);b.tube('e',csLoop(W-.10,H-.10,.2,0).map(p=>[p[0],p[2],-.17]),.045,lgC(0x4ff0e6,1.3),true,90,5);b.box('vg',1.1,.07,.10,0x0c0b12,0,-H/2-.15,-.04)},g);g.children.forEach(m=>{m.castShadow=false});
+  const s=new THREE.Mesh(slPlane(W,H),vwMat());s.position.z=.052;s.renderOrder=5;g.add(s);const l=new THREE.Mesh(slPlane(1.16,1.015),SLG.vwlm||(SLG.vwlm=new THREE.MeshBasicMaterial({map:vwLogo(),transparent:true,depthWrite:false})));l.position.set(0,-1.82,.062);l.renderOrder=6;g.add(l);VWV.l=l;lgSpill(RF,9,5,0x46d0e0,.10,1,.036,ROOMX+16.5,14.6)}
+{const _v=vipShell;vipShell=function(G){_v(G);const RF=WALLS.filter(w=>w.area==='room').map(w=>w.g)[1];vipWave(RF)}}
+{const _c=clubFrame,A=new THREE.Color(0x18c4b0),B=new THREE.Color(0x8a3cff);clubFrame=function(dt,t){_c(dt,t);if(!inVip()||!VWV.g)return;const m=VWV.g.material,k=.5+.5*Math.sin(t*.8);m.color.copy(A).lerp(B,k*.55);m.opacity=.34+.16*Math.sin(t*1.9)+.22*VEQ.u.b.value;if(VWV.l){const z=1+.035*Math.sin(t*1.9);VWV.l.scale.set(z,z,1)}}}
+
 
 function enter(){$('hello').hidden=true;if(!SAVE.ccDone&&!window.__noCC)setTimeout(()=>{if(!SAVE.ccDone&&!CC.open&&$('sheet').hidden)ccOpen(true)},2000);setTimeout(()=>{checkBadges();pushOnline(true);lvUI();atmInterest()},5000);setTimeout(smokeUI,800);setTimeout(()=>{publishRoom();publishLounge()},3000);document.body.classList.remove('inmenu');if(ME)return;ME=addPerson(SAVE.id,SAVE.name,SAVE.look,'me');{const sp=[[-1,4],[2.5,3.8],[-4,3.2],[4,1.2],[-3,-2],[2,-3]];const k=sp[Math.floor(Math.random()*sp.length)];ME.x=k[0]+(Math.random()-.5);ME.z=k[1]+(Math.random()-.5)}ME.yaw=Math.PI;CAM.yaw=.25;
   $('coinN').textContent=SAVE.coins.toLocaleString();refreshDot();updBots();
@@ -8447,7 +8469,7 @@ hello();setTimeout(()=>{try{djPreload()}catch(_){}},800);   /* the main menu sho
 requestAnimationFrame(loop);
 
 /* auto-update: the published copy is stamped with a build id; version.json on the site names the newest one */
-const BUILD='20261231022107';
+const BUILD='20261231023331';
 (function(){if(BUILD.startsWith('__')||location.protocol==='file:')return;let newest=null;
   const check=()=>fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v&&j.v!==BUILD){newest=j.v;$('upd').hidden=false}}).catch(()=>{});
   $('upd').onclick=()=>{const q=new URLSearchParams(location.search);q.set('v',newest||Date.now());location.replace(location.pathname+'?'+q.toString())};
